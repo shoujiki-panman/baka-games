@@ -14,6 +14,7 @@
 - [仕事してるフリ](https://shoujiki-panman.github.io/baka-games/sabori/): 会社員の群れに紛れてサボり、サボっている同僚を通報する。
 - [社長、1階です](https://shoujiki-panman.github.io/baka-games/daruma/): 社長室だけ残して、ビルを一瞬で引き抜く。指1回の勝負。
 - [スマホ、顔に落ちる](https://shoujiki-panman.github.io/baka-games/kao/): 寝る前のスマホが、顔に落ちてくる。鼻まで何mmで受け止められるか。
+- [トイレまで、300m](https://shoujiki-panman.github.io/baka-games/toire/): 波が来た。人混みを縫って、駅のトイレまで走れ。
 
 ## 作り方
 
