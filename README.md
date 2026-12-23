@@ -12,6 +12,7 @@
 - [乗車率1000%](https://shoujiki-panman.github.io/baka-games/rush/): 帰省ラッシュの電車に、押し込めるだけ押し込む。
 - [サンタ、投げる](https://shoujiki-panman.github.io/baka-games/santa/): 夜明けまで45秒。プレゼントを、全部投げて配る。
 - [仕事してるフリ](https://shoujiki-panman.github.io/baka-games/sabori/): 会社員の群れに紛れてサボり、サボっている同僚を通報する。
+- [社長、1階です](https://shoujiki-panman.github.io/baka-games/daruma/): ビルをだるま落としして、社長室をお茶ごと1階へ。毎日ちがうビル。
 
 ## 作り方
 
