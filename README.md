@@ -15,6 +15,7 @@
 - [社長、1階です](https://shoujiki-panman.github.io/baka-games/daruma/): 社長室だけ残して、ビルを一瞬で引き抜く。指1回の勝負。
 - [スマホ、顔に落ちる](https://shoujiki-panman.github.io/baka-games/kao/): 寝る前のスマホが、顔に落ちてくる。鼻まで何mmで受け止められるか。
 - [トイレまで、300m](https://shoujiki-panman.github.io/baka-games/toire/): 波が来た。人混みを縫って、駅のトイレまで走れ。
+- [ちょっと散歩](https://shoujiki-panman.github.io/baka-games/sanpo/): 柴犬の散歩に出たら、時速200km。飼い主が飛び、街のものがなぎ倒される。
 
 ## 作り方
 
