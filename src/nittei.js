@@ -121,5 +121,5 @@ addEventListener('keydown',e=>{if(G.mode!=='run'||e.repeat)return;const k={Arrow
 if(foe){$('ht').innerHTML='';$('ht').append(`${foe.name}の秘書（${HEADS[foe.h].n}）が、`,document.createElement('br'),'日程調整に来ました。')}
 reset();tick(.016);frame(.016);rooms.forEach(r=>r.visible=true);cloudI.visible=strap.visible=belt.visible=lamp.visible=true;await K.R.compileAsync(scene,cam);K.comp.render();setStage(stage);document.body.classList.add('ready');$('go').disabled=false;$('go').textContent=foe?'受けて立つ':'調整する';K.loop(frame);
 /* everyone else gets dressed while you read the title */
-{let i=0;const more=()=>{if(i<8){const k=i++;const f=cast(k,SUIT[(k+1)%8],1);if(f!==en.f)f.g.visible=false;setTimeout(more,G.mode==='run'?140:40)}};setTimeout(more,400)}
+{let i=0;const more=()=>{if(i<8){const k=i++;const f=cast(k,SUIT[(k+1)%8],1);if(f!==en.f&&f!==me.f){f.g.position.set(0,1.2,-.4);f.g.scale.setScalar(.0006);f.g.visible=true;setTimeout(()=>{if(f!==en.f)f.g.visible=false},70)}setTimeout(more,G.mode==='run'?140:40)}};setTimeout(more,400)}
 window.game={G,K,A,HEADS,me:()=>me,en:()=>en,setStage,jab,dodge,hold,heavy,launch,f:frame,stop:()=>K.go=false,start:()=>{start();auto=true},auto:b=>auto=b,run:(n,d=1/60)=>{for(let i=0;i<n;i++)frame(d);K.comp.render()},until:(f,m=20000)=>{let n=0;while(!f(G)&&n++<m)frame(1/60);K.comp.render();return n}};
