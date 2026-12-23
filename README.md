@@ -16,6 +16,7 @@
 - [スマホ、顔に落ちる](https://shoujiki-panman.github.io/baka-games/kao/): 寝る前のスマホが、顔に落ちてくる。鼻まで何mmで受け止められるか。
 - [トイレまで、300m](https://shoujiki-panman.github.io/baka-games/toire/): 波が来た。人混みを縫って、駅のトイレまで走れ。
 - [ちょっと散歩](https://shoujiki-panman.github.io/baka-games/sanpo/): 柴犬の散歩に出たら、時速200km。飼い主が飛び、街のものがなぎ倒される。
+- [日程調整](https://shoujiki-panman.github.io/baka-games/nittei/): AI秘書どうしが、殴り合って予定を決める。字幕だけは、丁寧なビジネス敬語。
 
 ## 作り方
 
