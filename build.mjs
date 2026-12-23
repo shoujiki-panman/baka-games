@@ -1,10 +1,10 @@
 // src/ をまとめて圧縮し、assets/ に書き出す。使い方: npm i && npm run build
 import {build} from 'esbuild';import {createHash} from 'crypto';import {rmSync,readFileSync,writeFileSync,readdirSync,existsSync} from 'fs';
 // 嵐喰いは three.js をほぼ丸ごと使うので、ほかのゲームの共通部分に混ぜず単独で固める
-const solo=['arashi','ari'];
+const solo=['arashi','ari','cake'];
 const games=['somen','dogeza','joya','mochi','neko','santa','rush','sabori','daruma','kao','toire','sanpo','nittei'].filter(g=>existsSync(`src/${g}.js`));
 rmSync('assets',{recursive:true,force:true});
-const opt={bundle:true,minify:true,format:'esm',target:'es2022',outdir:'assets',entryNames:'[name]-[hash]',metafile:true,legalComments:'none'};
+const opt={bundle:true,minify:true,format:'esm',target:'es2022',outdir:'assets',entryNames:'[name]-[hash]',metafile:true,legalComments:'none',loader:{'.hdr':'binary'}};
 const r=await build({entryPoints:Object.fromEntries(games.map(g=>[g,`src/${g}.js`])),bundle:true,splitting:true,minify:true,format:'esm',target:'es2022',outdir:'assets',entryNames:'[name]-[hash]',chunkNames:'three-[hash]',metafile:true,legalComments:'none'});
 for(const g of solo)Object.assign(r.metafile.outputs,(await build({...opt,entryPoints:[`src/${g}.js`]})).metafile.outputs);
 for(const g of [...games,...solo]){const [f,o]=Object.entries(r.metafile.outputs).find(([,o])=>o.entryPoint===`src/${g}.js`);

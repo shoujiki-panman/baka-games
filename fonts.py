@@ -1,7 +1,7 @@
 # ゲーム内で使う文字だけを抜き出して、小さなフォントを assets/fonts に作る（元フォントは SIL OFL）
 import subprocess,os,re,sys,glob
 SRC=os.environ.get('FONT_SRC','/tmp/fonts');os.makedirs('fonts',exist_ok=True)
-D={'somen':'ReggaeOne-Regular','dogeza':'DelaGothicOne-Regular','joya':'YujiBoku-Regular','mochi':'PottaOne-Regular','neko':'HachiMaruPop-Regular','santa':'MochiyPopOne-Regular','rush':'RocknRollOne-Regular','sabori':'DelaGothicOne-Regular','daruma':'ReggaeOne-Regular','kao':'RocknRollOne-Regular','toire':'DelaGothicOne-Regular','sanpo':'YuseiMagic-Regular','nittei':'RocknRollOne-Regular','arashi':'YujiBoku-Regular','ari':'ZenOldMincho-Bold','index':'DelaGothicOne-Regular'}
+D={'somen':'ReggaeOne-Regular','dogeza':'DelaGothicOne-Regular','joya':'YujiBoku-Regular','mochi':'PottaOne-Regular','neko':'HachiMaruPop-Regular','santa':'MochiyPopOne-Regular','rush':'RocknRollOne-Regular','sabori':'DelaGothicOne-Regular','daruma':'ReggaeOne-Regular','kao':'RocknRollOne-Regular','toire':'DelaGothicOne-Regular','sanpo':'YuseiMagic-Regular','nittei':'RocknRollOne-Regular','arashi':'YujiBoku-Regular','ari':'ZenOldMincho-Bold','cake':'MPLUSRounded1c-ExtraBold','index':'DelaGothicOne-Regular'}
 ONLY=sys.argv[1:]  # 例: python3 fonts.py ari index（body は毎回作る）
 base=''.join(chr(c) for c in range(32,127))
 allt=''

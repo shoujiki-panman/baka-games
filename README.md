@@ -20,6 +20,7 @@
 - [らくがき発車](https://shoujiki-panman.github.io/baka-games/rakugaki/): 机に指で車を描くと、ヘタなまま走りだす。煙が出たら叩いて直し、壊れたらつまんで積む。カメラで遊ぶAR。
 - [3ミリの一日](https://shoujiki-panman.github.io/baka-games/ari/): 3ミリのアリになって、スミレの種を巣の奥の女王まで運ぶ。点数も時間制限もない、4分の一生。
 - [嵐喰い](https://shoujiki-panman.github.io/baka-games/arashi/): 飛ばされた鯉のぼりが、食べて、げっぷで焼いて、竜になる。雷さまから雨を取り返せ。
+- [ケーキが乗っています](https://shoujiki-panman.github.io/baka-games/cake/): 深夜の峠で、ホールケーキを配達する。峠を走っているのは、やけに速い大根と、焼き芋と、終バスと、……こたつ。
 
 ## 作り方
 
@@ -39,3 +40,5 @@ python3 tools/blender/arashi.py arashi/models.js
 3ミリの一日のアリ・女王・幼虫・種・巣の形と質感は Blender と Python で作り、`ari/a/` に書き出しています。光は [@pmndrs/assets](https://github.com/pmndrs/assets)（CC0）の実写データです。生態の出典は、遊び終わったあとの画面に載せています。
 
 `fonts/` は使う文字だけを抜き出したもの（元フォントは SIL Open Font License、`fonts.py` で作成）。
+
+ケーキが乗っています（`cake/*.webp`）の車内・腕・木・こたつなどは Blender で描いた絵です（元は `tools/cake-blender/`、詰め込みは `tools/cake-night.py` と `tools/cake-pack.py`、難しさの調整は `node tools/cake-bot.mjs`）。人の体は [MakeHuman / MPFB](https://github.com/makehumancommunity/mpfb2) の CC0 モデルです。
