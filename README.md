@@ -17,8 +17,9 @@
 - [トイレまで、300m](https://shoujiki-panman.github.io/baka-games/toire/): 波が来た。人混みを縫って、駅のトイレまで走れ。
 - [ちょっと散歩](https://shoujiki-panman.github.io/baka-games/sanpo/): 柴犬の散歩に出たら、時速200km。飼い主が飛び、街のものがなぎ倒される。
 - [日程調整](https://shoujiki-panman.github.io/baka-games/nittei/): AI秘書どうしが、殴り合って予定を決める。字幕だけは、丁寧なビジネス敬語。
+- [らくがき発車](https://shoujiki-panman.github.io/baka-games/rakugaki/): 机に指で車を描くと、ヘタなまま走りだす。煙が出たら叩いて直す。カメラで遊ぶAR。
 
 ## 作り方
 
-`src/` を直したら `npm i && npm run build` で `assets/` に圧縮版を書き出します。描画は [three.js](https://threejs.org/) です。
+`rakugaki/` は `index.html` を直接編集します。ほかは `src/` を直したら `npm i && npm run build` で `assets/` に圧縮版を書き出します。描画は [three.js](https://threejs.org/) です。
 `fonts/` は使う文字だけを抜き出したもの（元フォントは SIL Open Font License、`fonts.py` で作成）。
