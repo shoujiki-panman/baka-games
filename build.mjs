@@ -1,6 +1,6 @@
 // src/ をまとめて圧縮し、assets/ に書き出す。使い方: npm i && npm run build
 import {build} from 'esbuild';import {rmSync,readFileSync,writeFileSync,readdirSync,existsSync} from 'fs';
-const games=['somen','dogeza','joya','mochi','neko'].filter(g=>existsSync(`src/${g}.js`));
+const games=['somen','dogeza','joya','mochi','neko','santa','rush'].filter(g=>existsSync(`src/${g}.js`));
 rmSync('assets',{recursive:true,force:true});
 const r=await build({entryPoints:Object.fromEntries(games.map(g=>[g,`src/${g}.js`])),bundle:true,splitting:true,minify:true,format:'esm',target:'es2022',outdir:'assets',entryNames:'[name]-[hash]',chunkNames:'three-[hash]',metafile:true,legalComments:'none'});
 for(const g of games){const [f,o]=Object.entries(r.metafile.outputs).find(([,o])=>o.entryPoint===`src/${g}.js`);

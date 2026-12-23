@@ -9,6 +9,8 @@
 - [除夜の鐘、月で突く](https://shoujiki-panman.github.io/baka-games/joya/): 丸太、マグロ、軽トラ、新幹線。最後は月で突く。
 - [宇宙鏡餅](https://shoujiki-panman.github.io/baka-games/mochi/): 鏡餅を積んで、雲を抜けて、月まで行け。
 - [猫が膝にいるので](https://shoujiki-panman.github.io/baka-games/neko/): 動けないので、腕だけ伸ばして用事を済ませる。
+- [乗車率1000%](https://shoujiki-panman.github.io/baka-games/rush/): 帰省ラッシュの電車に、押し込めるだけ押し込む。
+- [サンタ、投げる](https://shoujiki-panman.github.io/baka-games/santa/): 夜明けまで45秒。プレゼントを、全部投げて配る。
 
 ## 作り方
 
