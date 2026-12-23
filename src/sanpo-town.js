@@ -144,7 +144,7 @@ export const SKY={
  night:{e:2,p:'夜の',top:'#060a22',mid:'#16224e',hor:'#3a4a84',sun:'#b8c8ff',dir:V(-.4,.6,-.7),cl:.25,st:1,dk:.25,fog:'#1e2a54',fn:34,ff:190,si:1.7,hi:1.9,h1:'#8aa4f0',h2:'#4a4468',ex:1.12,ei:.9,pk:.75,pt:'#7078a8'},
  dusk:{e:2,p:'',top:'#141a4a',mid:'#5a3a80',hor:'#f07a6a',sun:'#ffb08a',dir:V(.4,.3,-1),cl:.5,st:.6,dk:.6,fog:'#6a3a70',fn:36,ff:190,si:2.0,hi:1.9,h1:'#c8a0e8',h2:'#7a5060',ex:1.02,ei:.9,pk:.9,pt:'#8a82b8'},
  space:{e:4,p:'',top:'#0c1244',mid:'#4a3a9a',hor:'#f0a0d0',sun:'#fff0ff',dir:V(-.4,.5,-.8),cl:.25,st:1,dk:.7,fog:'#b890e0',fn:50,ff:230,si:2.7,hi:1.5,h1:'#e8e0ff',h2:'#c8a0e8',ex:0.91,ei:.8,pk:1.35,pt:'#f6f8ff'},
- heaven:{e:3,p:'朝の',top:'#3a90e8',mid:'#a8e0ff',hor:'#fff0d0',sun:'#fff4c8',dir:V(.4,.5,-.8),cl:.4,st:0,dk:.9,fog:'#e8f0ff',fn:50,ff:230,si:3.0,hi:1.5,h1:'#fff8ec',h2:'#c8d8f0',ex:0.82,ei:.7,pk:1.35,pt:'#f6f8ff'},
+ heaven:{e:3,p:'朝の',top:'#3a90e8',mid:'#a8e0ff',hor:'#fff0d0',sun:'#fff4c8',dir:V(.4,.5,-.8),cl:.4,st:0,dk:.9,fog:'#e8f0ff',fn:50,ff:230,si:3.0,hi:1.2,h1:'#fff8ec',h2:'#c8d8f0',ex:.70,ei:.7,pk:1.35,pt:'#f6f8ff'},
  ocean:{e:0,p:'',top:'#1a70d0',mid:'#70c8f4',hor:'#e4f8fa',sun:'#fff8e0',dir:V(-.5,.7,.3),cl:.6,st:0,dk:.6,fog:'#bfe8f0',fn:60,ff:260,si:3.6,hi:1.3,h1:'#e8f8ff',h2:'#5ab0b8',ex:0.87,ei:.7,pk:1.35,pt:'#f6f8ff'},
  snow:{e:5,p:'',top:'#7a9ac0',mid:'#b8cce0',hor:'#eef4fa',sun:'#fff4e8',dir:V(-.5,.6,.4),cl:.95,st:0,dk:.3,fog:'#dce6f0',fn:30,ff:150,si:2.3,hi:1.5,h1:'#eef4ff',h2:'#c0ccdc',ex:0.82,ei:.6},pk:1.35,pt:'#f6f8ff'};
 const run=f=>{const b=new Block();f(b);return b.done()};
