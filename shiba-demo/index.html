@@ -1,0 +1,155 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>爆走柴犬 | 横浜商店街</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#170e0b;color:white;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-weight:900;overflow:hidden;touch-action:none}
+canvas,main,#hud,#load{position:fixed;inset:0;width:100%;height:100%}
+main,#load{display:flex;align-items:center;justify-content:space-between;flex-direction:column;padding:6svh 0 4svh;background:linear-gradient(#16080387,transparent 43%,transparent 66%,#090704bd)}
+#load{justify-content:center;background:#170e0b;letter-spacing:.2em}
+header{text-align:center;transform:rotate(-5deg) skew(-10deg);filter:drop-shadow(2px 5px 0 #231209)}
+small{display:inline-block;background:#dd2c12;letter-spacing:.22em;font-size:clamp(12px,2svh,22px);padding:.32em .9em;transform:rotate(2deg);border:2px solid white}
+h1{margin:.06em 0 0;font-size:min(18vw,17svh);line-height:1.1;letter-spacing:-.07em;paint-order:stroke fill;-webkit-text-stroke:.09em #21140f;text-shadow:.015em .05em #21140f;white-space:nowrap}
+em{font-style:normal;color:#ffcf31}
+footer{text-align:center;text-shadow:0 2px 5px black}
+button{font:inherit;color:inherit;cursor:pointer;border:none}
+#go{font-size:clamp(18px,3svh,34px);background:#ffce2c;color:#211307;padding:.55em 2em;transform:skew(-10deg);border:3px solid #201713;box-shadow:0 5px #201713,0 0 0 2px white;letter-spacing:.08em}
+#go:active{transform:translateY(4px) skew(-10deg)}
+p{font-size:clamp(11px,1.85svh,20px);margin:1.2em 0 0}
+#sound{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));border-radius:50%;background:#150d09aa;border:1px solid #fff8;width:42px;height:42px;padding:9px}
+#hud{pointer-events:none;padding:4svh 4vw;text-shadow:1px 2px 4px #160900;display:flex;justify-content:space-between;background:linear-gradient(#190e07ba,transparent 24%);font:italic 900 clamp(26px,5svh,60px) Arial}
+#hud span{display:block;font-size:.43em;letter-spacing:.11em;margin-top:.3em}
+#hud div:last-child{text-align:right}
+#combo{position:absolute;top:21%;left:50%;transform:translateX(-50%) rotate(-6deg);color:#ffda3c;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:.13em #24150c}
+[hidden]{display:none!important}
+@media(max-aspect-ratio:3/4){main{padding:14svh 0 10svh}#hud{font-size:7vw}h1{font-size:21vw}}
+@media(max-height:500px){main{padding:3svh 0}#go{padding:.28em 1.5em}p{margin:.7em 0 0}}
+</style>
+<canvas></canvas><main><header><small>横浜商店街 ・ 夕方の部</small><h1>爆走<em>柴犬</em></h1></header><footer><button id="go">散歩に出る　▶</button><p>長押しで飼い主が浮く。離して吹っ飛ばせ！</p></footer></main>
+<div id="hud" hidden><div><b id="score">0</b><span>POINTS</span></div><div id="combo"></div><div><b id="time">30.0</b><span id="speed"></span></div></div>
+<button id="sound" aria-label="音をオンにする"></button><div id="load">読み込み中…</div>
+<script>
+const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d'),menu=$('main'),hud=$('#hud')
+let W,H,S,dpr,playing=false,held=false,t=0,elapsed=0,road=0,phase=0,lift=0,velocity=0,shake=0,score=0,combo=0,last=-5,next=0,objects=[],particles=[],speed=0,ac,muted=true
+function resize(){
+ W=innerWidth;H=innerHeight;S=Math.min(H/660,W/690);dpr=Math.min(devicePixelRatio,2)
+ canvas.width=W*dpr;canvas.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0)
+}
+resize();onresize=resize
+function audioIcon(){
+ $('#sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 9H7L12 5V19L7 15H3Z" fill="white"/><path d="'+(muted?'M16 9L22 15M22 9L16 15':'M16 8Q20 12 16 16M19 5Q26 12 19 19')+'"/></svg>'
+ $('#sound').ariaLabel=muted?'音をオンにする':'音をオフにする'
+}
+audioIcon()
+function tone(freq,end,dur,vol=.09,type='triangle'){
+ if(muted||!ac)return
+ let a=ac.currentTime,o=ac.createOscillator(),g=ac.createGain()
+ o.type=type;o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(end,a+dur)
+ g.gain.setValueAtTime(vol,a);g.gain.exponentialRampToValueAtTime(.0001,a+dur)
+ o.connect(g).connect(ac.destination);o.start();o.stop(a+dur)
+}
+$('#sound').onclick=()=>{ac??=new AudioContext();ac.resume();muted=!muted;audioIcon();tone(450,850,.2)}
+const frames=[[0,29,157,90],[154,27,146,97],[305,28,144,101],[455,28,145,101],[10,173,141,95],[151,173,143,95],[282,173,158,98],[434,173,166,95]]
+const items=[[53,11,109,179,79],[232,5,137,185,196],[399,31,201,147,122],[3,235,198,121,182],[229,205,142,193,105],[434,207,132,185,96]]
+let [street,dog,man,props]=Array.from({length:4},()=>new Image())
+Promise.all([street,dog,man,props].map((im,i)=>{im.src='assets/'+['street','dog','man','props'][i]+'.png';return im.decode()})).then(()=>{$('#load').hidden=true;requestAnimationFrame(loop)}).catch(()=>$('#load').textContent='画像を読み込めませんでした')
+function start(){
+ if(playing||!$('#load').hidden)return
+ playing=true;held=false;elapsed=score=combo=lift=velocity=shake=0;last=-5;next=.8;objects=[];particles=[];menu.hidden=true;hud.hidden=false;tone(190,860,.35)
+}
+$('#go').onclick=start
+onpointerdown=e=>{if(playing&&!e.target.closest('button'))held=true}
+onpointerup=onpointercancel=onblur=()=>held=false
+onkeydown=e=>{if(e.code==='Space'&&!e.repeat&&e.target.id!=='sound'){e.preventDefault();if(playing)held=true;else start()}}
+onkeyup=e=>{if(e.code==='Space')held=false}
+function finish(){
+ playing=false;held=false;menu.hidden=false;hud.hidden=true
+ let best=score;try{best=Math.max(score,Number(localStorage.shibaBest)||0);localStorage.shibaBest=best}catch{}
+ $('small').textContent='散歩終了　自己ベスト '+best.toLocaleString()
+ $('h1').innerHTML=score.toLocaleString()+'<em> 点</em>'
+ $('h1').style.fontSize='min(15vw,14svh)';$('#go').textContent='もう一度走る　▶';tone(880,220,.6)
+}
+const rand=Math.random
+function spray(x,y,n,hit=false){
+ for(let i=0;i<n;i++)particles.push({x,y,u:hit?(rand()-.48)*900:-100-rand()*400,v:-rand()*(hit?550:190),life:.15+rand()*.3,hit})
+}
+function update(dt){
+ elapsed+=dt;speed=460+430*Math.min(1,elapsed/24);phase+=dt*(16+speed/100);road+=speed*dt*S
+ velocity+=((held?1:0)-lift)*dt*85-velocity*dt*10
+ lift+=velocity*dt;if(lift<0){lift=0;velocity=0}
+ shake*=Math.exp(-13*dt)
+ if(elapsed>=next){
+ let i=Math.floor(rand()*6),a=items[i];objects.push({x:W/S*.49+180,y:0,i,h:a[4],w:a[4]*a[2]/a[3],rot:0,hit:false});next=elapsed+.58+rand()*.4
+ }
+ let hx=-200+lift*136,hy=48+lift*207
+ for(let o of objects){
+ if(o.hit){o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy-=1560*dt;o.rot+=dt*o.spin;continue}
+ o.x-=speed*dt
+ if(velocity<-.95&&Math.abs(o.x-hx)<o.w*.5+87&&hy<o.h+26){
+ o.hit=true;o.vx=210+rand()*340;o.vy=560+rand()*360;o.spin=4+rand()*5
+ combo=elapsed-last<1.65?combo+1:1;last=elapsed
+ score+=Math.round(o.h/10)*10*Math.min(10,combo)*(velocity<-4?2:1)
+ shake=10;spray(o.x,o.h*.6,27,true);tone(150,34,.24,.28,'sawtooth');tone(440+combo*32,980,.18)
+ }
+ }
+ objects=objects.filter(o=>o.x>-W/S&&o.y>-300&&o.x<W/S+500)
+ if(rand()<dt*55)spray(61,4,2)
+ for(let p of particles){p.life-=dt;p.x+=p.u*dt;p.y-=p.v*dt;p.v+=dt*1100}
+ particles=particles.filter(p=>p.life>0)
+ $('#score').textContent=score.toLocaleString();$('#time').textContent=Math.max(0,30-elapsed).toFixed(1);$('#speed').textContent=Math.round(speed/890*200)+' km/h'
+ $('#combo').textContent=elapsed-last<1.65?'×'+combo+' COMBO':''
+ if(elapsed>=30)finish()
+}
+function shadow(x,w,alpha){
+ c.save();c.translate(x,0);c.scale(w,10);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(15,6,3,'+alpha+')');g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+}
+function sprite(im,a,x,y,w,h){
+ let k=im.width/600;c.drawImage(im,a[0]*k,a[1]*k,a[2]*k,a[3]*k,x,y,w,h)
+}
+function prop(o){
+ shadow(o.x,o.w*.66,.82);c.save();c.translate(o.x,-o.h/2-o.y);c.rotate(o.rot);sprite(props,items[o.i],-o.w/2,-o.h/2,o.w,o.h);c.restore()
+}
+function pair(x,y,idx,reflection=false){
+ let a=frames[idx],h=playing?97:113,w=h*a[2]/a[3],dx=playing?115:167
+ shadow(dx,w*.6,.85);shadow(x-96,140,.52)
+ c.save();c.translate(x,-y);c.rotate(playing?.11-lift*.62+.07*Math.sin(t*15):.18+.015*Math.sin(t*4))
+ c.drawImage(man,-233,-39,238,79);c.restore()
+ c.beginPath();c.moveTo(x-2,-y);c.quadraticCurveTo((dx+x)/2,-(y+h*.76)/2+9,dx+w*.145,-h*.57)
+ c.lineWidth=6;c.strokeStyle='#3e120a';c.stroke();c.lineWidth=3.5;c.strokeStyle='#f42c15';c.stroke()
+ sprite(dog,a,dx-w/2,-h-(playing?Math.sin(idx*Math.PI/4)*4:2),w,h)
+}
+function draw(){
+ let bgH=Math.max(H*1.03,W/2.95),bw=bgH*3,base=playing?H*.81:H*(W<H?.727:.778)
+ c.save();c.translate((rand()-.5)*shake*S,(rand()-.5)*shake*S)
+ let by=Math.min(-6,Math.max(H-bgH+6,base-bgH*.804)),off=(road*.64+bgH*.59)%bw
+ for(let i=-1;i<2;i++){
+ let left=i*bw-off;c.drawImage(street,left,by,bw+1,bgH)
+ if(left>0&&left<W){
+ let pole=bgH*.024
+ let shade=c.createLinearGradient(left-pole,0,left+pole,0)
+ shade.addColorStop(0,'#25110a');shade.addColorStop(.63,'#534034');shade.addColorStop(1,'#a97450')
+ c.fillStyle=shade;c.fillRect(left-pole,by,pole*2,bgH*.749)
+ for(let j of [.14,.26,.61,.7]){c.fillStyle='#201912';c.fillRect(left-pole*1.12,by+bgH*j,pole*2.24,pole*.55)}
+ }
+ }
+ let g=c.createLinearGradient(0,base-H*.37,0,H);g.addColorStop(0,'#230c0000');g.addColorStop(.6,'#16070159');g.addColorStop(1,'#130805ab');c.fillStyle=g;c.fillRect(0,0,W,H)
+ let s=playing?S:Math.min(W/605,H/415)
+ c.translate(W*(playing?.52:.515),base);c.scale(s,s)
+ if(playing){
+ for(let o of objects)if(!o.hit)prop(o)
+ let ready=objects.some(o=>!o.hit&&Math.abs(o.x+176-speed*.16)<o.w*.5+90)
+ if(ready&&held||(!held&&elapsed<3&&score===0&&lift<.1)){
+ c.save();c.translate(-130,-Math.min(370,base/s*.62));c.rotate(-.05);c.fillStyle=held?'#ffcf31':'#22170de8';c.fillRect(-92,-28,184,56)
+ c.fillStyle=held?'#22170d':'white';c.textAlign='center';c.font='900 30px sans-serif';c.fillText(held?'離せ！':'長押し！',0,11);c.restore()
+ }
+ }
+ let x=playing?-91+lift*136:-38,y=playing?53+lift*207:94+Math.sin(t*4)*3,idx=playing?Math.floor(phase)%8:7
+ c.save();c.scale(1,-.57);c.globalAlpha=.17;pair(x,y,idx,true);c.restore();pair(x,y,idx)
+ if(playing){
+ for(let o of objects)if(o.hit)prop(o)
+ for(let p of particles){c.globalAlpha=Math.min(1,p.life*4);c.fillStyle=p.hit?'#ffd46b':'#fff';c.fillRect(p.x,-p.y,p.hit?7:4,p.hit?4:2)}
+ c.globalAlpha=1
+ }
+ c.restore()
+}
+let prev=0
+function loop(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;t+=dt;if(playing)update(dt);draw();requestAnimationFrame(loop)}
+</script></html>
