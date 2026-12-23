@@ -119,6 +119,6 @@ function frame(rdt){const dt=rdt*G.slow;K.uT.value+=rdt;tick(dt);
 function start(){audio();hum??=drone(260,.8);reset();num=108;$('n').textContent=108;auto=false;G.mode='run';show('hud')}
 $('go').onclick=start;$('re').onclick=start;copyBtn($('cp'),()=>`除夜の鐘、月で突く\n${G.left?`煩悩 残り${G.left}\n消えなかったもの：${G.rest.join('、')}`:'煩悩108個、全滅'}\n会心 ${G.perfect}/5\nhttps://shoujiki-panman.github.io/baka-games/joya/`);
 $('c').addEventListener('pointerdown',tap);addEventListener('keydown',e=>{if(e.key===' '&&G.mode==='run'){e.preventDefault();tap()}});
-reset();hits.forEach(h=>h.visible=true);words.forEach(w=>w.m.visible=true);K.R.compile(scene,cam);reset();$('go').disabled=false;$('go').textContent='突く';
+reset();hits.forEach(h=>h.visible=true);words.forEach(w=>w.m.visible=true);await K.R.compileAsync(scene,cam);reset();document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='突く';
 K.loop(frame);
 window.game={G,K,f:frame,stop:()=>K.go=false,start:()=>{start();auto=true},auto:b=>auto=b,tap,run:(n,d=1/60)=>{for(let i=0;i<n;i++)frame(d);K.comp.render()},until:(r,s,x=0)=>{let n=0;while(!(G.r===r&&G.st===s&&G.pt>=x)&&n++<6000)frame(1/60);K.comp.render()}};

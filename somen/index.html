@@ -6,7 +6,8 @@
 <meta property="og:title" content="逃げそうめん"><meta property="og:description" content="そうめんになって、空から降ってくる巨大な箸から逃げ切れ。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/somen/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/somen/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="逃げそうめん"><meta name="twitter:description" content="そうめんになって、空から降ってくる巨大な箸から逃げ切れ。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/somen/thumb.jpg">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<style>
+<link rel="preload" href="../fonts/somen.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Reggae One";src:url(../fonts/somen.woff2) format("woff2");font-display:swap}@font-face{font-family:"Zen Kaku Gothic New";src:url(../fonts/body.woff2) format("woff2");font-weight:700;font-display:swap}
+body{background-image:url(bg.webp);background-size:cover;background-position:center}canvas{opacity:0;transition:opacity .5s}body.ready canvas{opacity:1}
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#dfeccb;color:#fff;font:700 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -26,12 +27,10 @@ button.g{background:#0005;color:#fff;box-shadow:inset 0 0 0 2px #fffb}
 #over h2{font-size:clamp(56px,17vw,140px)}#big{font-size:clamp(40px,12vw,80px);margin-top:14px}#over p{margin:8px 0 0}#over .b{display:grid;gap:12px;justify-items:center;width:100%}
 @media(prefers-reduced-motion:reduce){#call.a{animation:n .85s}@keyframes n{0%,80%{opacity:1}100%{opacity:0}}}
 button[hidden]{display:none}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reggae+One&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <canvas id="c" aria-label="竹の水路を滑るそうめん"></canvas>
 <div class="p on" id="home"><h1 class="k">逃げ<br>そうめん</h1><p>あなたは麺。箸に捕まるな。</p><div class="s"></div><button id="go" disabled>水を流しています</button><small>左右になぞって避ける。上にはじいて跳ぶ。</small></div>
 <div class="p" id="hud"><div class="r"><div class="k" id="len">0<i>cm</i></div><div id="prog" role="img" aria-label="器までの進み具合"><b></b></div></div><div class="k" id="call" aria-live="polite"></div><div id="hint"></div></div>
 <div class="p" id="over"><h2 class="k" id="ot"></h2><div class="k" id="big"></div><p id="os"></p><div class="s"></div><div class="b"><button id="ck" hidden></button><button id="re">最初から流れる</button><button class="g" id="cp">結果をコピー</button></div></div>
-<script type="module" src="main.js"></script>
+<!--js--><link rel="modulepreload" href="../assets/somen-23I5RMR3.js"><link rel="modulepreload" href="../assets/three-H237K4NW.js"><script type="module" src="../assets/somen-23I5RMR3.js"></script><!--/js-->
 </body></html>

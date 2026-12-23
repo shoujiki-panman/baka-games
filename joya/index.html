@@ -6,7 +6,8 @@
 <meta property="og:title" content="除夜の鐘、月で突く"><meta property="og:description" content="丸太、マグロ、軽トラ、新幹線。最後は月で突く。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/joya/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/joya/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="除夜の鐘、月で突く"><meta name="twitter:description" content="丸太、マグロ、軽トラ、新幹線。最後は月で突く。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/joya/thumb.jpg">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<style>
+<link rel="preload" href="../fonts/joya.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Yuji Boku";src:url(../fonts/joya.woff2) format("woff2");font-display:swap}@font-face{font-family:"Zen Kaku Gothic New";src:url(../fonts/body.woff2) format("woff2");font-weight:700;font-display:swap}
+body{background-image:url(bg.webp);background-size:cover;background-position:center}canvas{opacity:0;transition:opacity .5s}body.ready canvas{opacity:1}
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#0a1230;color:#fff;font:700 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -22,12 +23,10 @@ button.g{background:#0006;color:#fff;box-shadow:inset 0 0 0 2px #fffb}.s{flex:1}
 #home h1{font-size:clamp(56px,17vw,150px)}#home>p{margin-top:12px;font-size:18px}#home small{font-size:14px;margin-top:12px}
 #hud{align-items:stretch;padding-top:max(14px,env(safe-area-inset-top))}#hud .r{display:flex;justify-content:space-between;align-items:flex-start;text-align:left}#n{font-size:clamp(60px,18vw,120px);line-height:.95;font-variant-numeric:tabular-nums}#hud .r p{font-size:14px}#w{font-size:clamp(26px,7.5vw,48px);text-align:right}
 #over h2{font-size:clamp(60px,18vw,140px)}#over>p{font-size:18px;margin-top:8px}#left{font-size:clamp(25px,7vw,44px);margin-top:14px;line-height:1.35}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <canvas id="c" aria-label="雪の夜の寺と大きな鐘"></canvas>
 <div class="p on" id="home"><h1 class="k">除夜の鐘、<br>月で突く</h1><p>普通に突いていたら、<br>煩悩108個は消えない。</p><div class="s"></div><button id="go" disabled>雪を積もらせています</button><small>輪が重なった瞬間にタップ。全部で5回。</small></div>
 <div class="p" id="hud"><div class="r"><div><p>残りの煩悩</p><div class="k" id="n">108</div></div><div><p style="text-align:right" id="wn"></p><div class="k" id="w"></div></div></div><div class="k" id="call" aria-live="polite"></div><div id="hint"></div></div>
 <div class="p" id="over"><h2 class="k" id="ot"></h2><p id="os"></p><div class="k" id="left"></div><div class="s"></div><div class="b"><button id="re">来年まで待たずに突く</button><button class="g" id="cp">結果をコピー</button></div></div>
-<script type="module" src="game.js"></script>
+<!--js--><link rel="modulepreload" href="../assets/joya-2DOXFXCS.js"><link rel="modulepreload" href="../assets/three-WTDBXPQM.js"><link rel="modulepreload" href="../assets/three-H237K4NW.js"><script type="module" src="../assets/joya-2DOXFXCS.js"></script><!--/js-->
 </body></html>

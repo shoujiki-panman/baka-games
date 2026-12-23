@@ -4,8 +4,8 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {at,mk,lie,inT,yaw,pitch,ground,END,LAST,LOOP,TUN,WY,RR} from './course.js';
-import {build,U,DAY,NOISE,lacquer,ice,water} from './world.js';
+import {at,mk,lie,inT,yaw,pitch,ground,END,LAST,LOOP,TUN,WY,RR} from './somen-course.js';
+import {build,U,DAY,NOISE,lacquer,ice,water} from './somen-world.js';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ss=(a,b,t)=>{t=clamp((t-a)/(b-a));return t*t*(3-2*t)};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,lite=matchMedia('(pointer:coarse)').matches;
 const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;
@@ -197,6 +197,6 @@ let last=0,go=true,slowN=0,fr=0;const loop=n=>{if(!go)return;const d=(n-last)/10
  frame(Math.min(.04,d));comp.render();
  // drop resolution on phones that cannot keep up
  if(d<.2){fr++;if(d>.0235)slowN++;if(fr===90){if(slowN>50&&dpr>.8){dpr=Math.max(.75,dpr*.8);size()}fr=slowN=0}}requestAnimationFrame(loop)};
-size();cam.fov=cam.aspect<1?76:58;reset();for(const i of [2,1,0]){W.day(i);if(i===2){firework();W.shells.forEach(p=>p.visible=true)}chops[0].g.visible=chops[0].ring.visible=lost[0].visible=true;evs.forEach(e=>{if(e.m)e.m.visible=true});R.compile(scene,cam)}reset();$('go').disabled=false;$('go').textContent='流れる';requestAnimationFrame(loop);
+size();cam.fov=cam.aspect<1?76:58;reset();for(const i of [2,1,0]){W.day(i);if(i===2){firework();W.shells.forEach(p=>p.visible=true)}chops[0].g.visible=chops[0].ring.visible=lost[0].visible=true;evs.forEach(e=>{if(e.m)e.m.visible=true});await R.compileAsync(scene,cam)}reset();document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='流れる';requestAnimationFrame(loop);
 window.claude?.hot?.ready?.(()=>{});
 window.somen={C:chops,evs,S,stop:()=>go=false,start:()=>{start();auto=true},manual:()=>auto=false,f:frame,run:(n,d=1/30)=>{for(let i=0;i<n;i++)frame(d);comp.render()},warp:s=>{for(const e of evs)if(e.s<s)e.done=true;S.s=s;S.h=0;snapCam=true;for(let i=0;i<s*4+8;i++){tx[i]=S.a;th[i]=0}},R,setSize:(d)=>{dpr=d;size()}};
