@@ -50,6 +50,10 @@ button:disabled{opacity:.4}
 </section>
 
 <style>
+#hold{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);height:96px;max-width:520px;margin:0 auto;font-size:22px;background:#fff;touch-action:none;flex-direction:column;gap:2px;border-radius:22px}
+#hold{white-space:nowrap;padding:6px}#hold small{font-size:13px}#hold.on{background:var(--red);color:#fff}
+#hud.cam #bar{bottom:calc(env(safe-area-inset-bottom) + 120px)}#hud.cam #bar .main,#hud.cam #bar button{min-height:52px}#hud.cam #tip{bottom:calc(env(safe-area-inset-bottom) + 186px)}
+@media(max-height:520px){#hold{right:auto;width:150px;height:112px}#hud.cam #bar{bottom:calc(env(safe-area-inset-bottom) + 12px)}#hud.cam #tip{bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:46vw}}
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud>*{pointer-events:auto}
 #top{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);display:flex;justify-content:space-between;gap:8px}
@@ -68,6 +72,7 @@ button:disabled{opacity:.4}
   <div id="top"><button id="bHome">もどる</button><button id="bSnd" aria-pressed="true">音 オン</button><button id="bRec">録画</button></div>
   <div id="tip" role="status"></div>
   <div id="bar"><button id="bUndo">1本消す</button><button id="bGo" class="main" disabled>発車！</button><button id="bClr">全部消す</button></div>
+  <button id="hold" class="hold" hidden><span>押して描く</span><small>物の上なら、つかむ</small></button>
 </section>
 <section id="done" hidden>
   <video id="clip" controls playsinline loop></video>
@@ -90,7 +95,7 @@ class Tracker{
     const L=[];let w=this.w,h=this.h,g=new Float32Array(w*h);
     for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=rgba[j]*.3+rgba[j+1]*.59+rgba[j+2]*.11;
     L.push({w,h,g});
-    for(let l=1;l<4;l++){const W=w>>1,Ht=h>>1,o=new Float32Array(W*Ht);
+    for(let l=1;l<(Math.max(this.w,this.h)>300?4:3);l++){const W=w>>1,Ht=h>>1,o=new Float32Array(W*Ht);
       for(let y=0;y<Ht;y++)for(let x=0;x<W;x++){const k=y*2*w+x*2;o[y*W+x]=(g[k]+g[k+1]+g[k+w]+g[k+w+1])*.25}
       L.push({w:W,h:Ht,g:o});g=o;w=W;h=Ht}
     return L}
@@ -260,11 +265,11 @@ function carSprite(car,k){ // 車体(奥行きつき)を1枚絵に
 const $=i=>document.getElementById(i),cv=$('view'),cx=cv.getContext('2d'),cam=$('cam');
 const mk=(w,h,o)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',o)]};
 let CW=0,CH=0,S=1,gw=0,gh=0,frame,fx,small,sx,maskC,mx,trk,mode='title',still=null;
-let strokes=[],live=null,cars=[],puffs=[],hand=null,palm=0,colN=0,demoT=0,demoN=0,now=performance.now();
+let strokes=[],live=null,cars=[],puffs=[],hand=null,colN=0,demoT=0,demoN=0,now=performance.now();
 function size(){
-  const W=innerWidth,H=innerHeight,k=Math.min(2,1280/Math.max(W,H));CW=Math.round(W*k);CH=Math.round(H*k);cv.width=CW;cv.height=CH;
+  const W=innerWidth,H=innerHeight,k=Math.min(2,(mode=='cam'?960:1280)/Math.max(W,H));CW=Math.round(W*k);CH=Math.round(H*k);cv.width=CW;cv.height=CH;
   const q=Math.min(1,320/Math.max(CW,CH));gw=Math.round(CW*q);gh=Math.round(CH*q);S=CW/gw;
-  [frame,fx]=mk(CW,CH);[small,sx]=mk(gw,gh,{willReadFrequently:true});[maskC,mx]=mk(CW,CH);trk=new Tracker(gw,gh);strokes=[];live=null;cars=[];puffs=[];card=null;bub=null;phyReset();paintStill();ui()}
+  [frame,fx]=mk(CW,CH);[small,sx]=mk(gw,gh,{willReadFrequently:true});[maskC,mx]=mk(CW>>1,CH>>1);mx.setTransform(.5,0,0,.5,0,0);trk=new Tracker(gw,gh);strokes=[];live=null;cars=[];puffs=[];card=null;bub=null;phyReset();paintStill();ui()}
 function cover(g,src,w,h,W,H){const k=Math.max(W/w,H/h);g.drawImage(src,(W-w*k)/2,(H-h*k)/2,w*k,h*k)}
 function counter(g,W,H){ // 見本の台
   const r=(s=>()=>(s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),((s^s>>>14)>>>0)/4294967296))(7),hz=H*.4;
@@ -284,47 +289,50 @@ const busy=()=>strokes.length||live||cars.length||things.length;
 
 /* ===== 4. 手の検出(MediaPipe Hands)：人差し指だけ立てると描く、開くと止まる ===== */
 const HB='https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
-let hands=null,hBusy=false,hState='off',hc,hx,hSent=null,pen=0,hMiss=0;
+let hands=null,wk=null,hBusy=false,hState='off',hc,hx,hSent=null,hMiss=0,hMs=0,hLag=0,hN=0;
+function startWorker(){return new Promise((ok,ng)=>{ // 別スレッドなら検出中も画面が止まらない
+  if(!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap)return ng(Error('no worker'));
+  const w=new Worker('hand-worker.js?v=1'),T=setTimeout(()=>{w.terminate();ng(Error('timeout'))},45000);
+  w.onerror=e=>{clearTimeout(T);w.terminate();ng(Error(e.message||'worker'))};
+  w.onmessage=e=>{const m=e.data;if(m.ready){clearTimeout(T);wk=w;ok()}else if(m.error&&m.id==null){clearTimeout(T);w.terminate();ng(Error(m.error))}else{hBusy=false;gotHand(m.l,m.ms)}};
+  w.postMessage({base:new URL(HB,location.href).href,level:0})})}
 async function loadHands(){
   if(hState!='off')return;hState='load';ui();
-  try{await new Promise((ok,ng)=>{const s=document.createElement('script');s.src=HB+'hands.js';s.crossOrigin='anonymous';s.onload=ok;s.onerror=ng;document.head.append(s)});
-    hands=new Hands({locateFile:f=>HB+f});hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.55,minTrackingConfidence:.55});hands.onResults(onHand);
-    await hands.initialize();hState='on'}catch(e){console.error('hands',e);hState='fail'}ui()}
+  try{try{await startWorker()}catch(e){console.warn('worker',e);
+      await new Promise((ok,ng)=>{const q=document.createElement('script');q.src=HB+'hands.js';q.crossOrigin='anonymous';q.onload=ok;q.onerror=ng;document.head.append(q)});
+      hands=new Hands({locateFile:f=>HB+f});hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.5,minTrackingConfidence:.5});hands.onResults(r=>{const l=r.multiHandLandmarks&&r.multiHandLandmarks[0];gotHand(l?l.map(q=>[q.x,q.y,q.z]):null,performance.now()-hSent.p)});await hands.initialize()}
+    hState='on'}catch(e){console.error('hands',e);hState='fail'}ui()}
 function sendHand(){
-  if(hState!='on'||hBusy||mode!='cam')return;const k=Math.min(1,512/Math.max(CW,CH)),w=Math.round(CW*k),h=Math.round(CH*k);
-  if(!hc||hc.width!=w||hc.height!=h)[hc,hx]=mk(w,h);hx.drawImage(frame,0,0,w,h);hSent={H:trk.H.slice(),t:now};hBusy=true;
-  hands.send({image:hc}).catch(e=>{console.error('hands',e);hState='fail';ui()}).finally(()=>hBusy=false)}
-let ft=null,jump=0,seen=0,pin=false,pinN=0,hSpd=0,hLast=null;
-function onHand(r){
-  const l=r.multiHandLandmarks&&r.multiHandLandmarks[0];
+  if(hState!='on'||hBusy||mode!='cam')return;const k=Math.min(1,448/Math.max(CW,CH)),w=Math.round(CW*k),h=Math.round(CH*k);
+  if(!hc||hc.width!=w||hc.height!=h)[hc,hx]=mk(w,h);hx.drawImage(frame,0,0,w,h);hSent={H:trk.H.slice(),p:performance.now()};hBusy=true;
+  if(wk)createImageBitmap(hc).then(b=>wk.postMessage({id:1,img:b},[b])).catch(()=>hBusy=false);
+  else hands.send({image:hc}).catch(e=>{console.error('hands',e);hState='fail';ui()}).finally(()=>hBusy=false)}
+function gotHand(l,ms){hN++;hMs+=(ms-hMs)*.15;hLag+=(performance.now()-hSent.p-hLag)*.15;onHand(l)}
+/* 指先のカーソル。「押す」=ボタンを押す、または親指と人差し指をつまむ。押した場所に物があればつかみ、なければ線を描く */
+let ft=null,fv=0,pin=false,pinN=0,btn=false,prs=false,hSpd=0,hT=0,pd=9,skip=0,aim=null;
+function lost(){hand=null;ft=null;pin=false;pinN=0;aim=null;press()}
+function onHand(l){
   if(mode!='cam')return;
-  if(!l){if(++hMiss>5){hand=null;ft=null;palm=0;seen=0;pen=0;pin=false;pinN=0;hLast=null;if(held&&held.by=='hand')drop();endStroke('hand')}return}hMiss=0;seen++;
-  const p=l.map(q=>[q.x*gw,q.y*gh]),d=(a,b)=>Math.hypot((l[a].x-l[b].x)*gw,(l[a].y-l[b].y)*gh,(l[a].z-l[b].z)*gw),up=(t,j)=>d(t,0)>d(j,0)*1.12;
-  // 手の甲側からだと人差し指と小指が入れ替わって検出されることがある。いちばん伸びている指を筆先にする
-  const F=[8,12,16,20].map(t=>({t,d:dist(p[t],p[0]),up:up(t,t-2)})).sort((a,b)=>b.d-a.d),tipI=F[0].t,nUp=F.filter(f=>f.up).length,open=nUp>=4,draw=F[0].up&&nUp<3&&F[0].d>F[1].d*1.08;
-  if(!open&&!draw&&F[0].d<=F[1].d*1.08&&F[0].up&&live)return; // どちらの指か迷うコマは飛ばす
-  // つまむ：親指と、人差し指か中指の先がくっついたら。握りこぶしは指先が手首に近いので除く
-  const sz=dist(p[0],p[9]),pt=[8,12,20].map(t=>({t,d:dist(p[4],p[t])})).sort((a,b)=>a.d-b.d)[0],mid=[(p[4][0]+p[pt.t][0])/2,(p[4][1]+p[pt.t][1])/2],point=F[0].t!=pt.t&&F[0].d>F[1].d*1.08,near=!point&&(pin?pt.d<sz*.62:pt.d<sz*.34&&dist(mid,p[0])>sz*1.02); // 1本だけ伸びていれば指さし
-  pinN=Math.max(-2,Math.min(2,pinN+(near?1:-1)));const was=pin;if(pinN>=2)pin=true;if(pinN<=-1)pin=false;
-  {const H0=inv(hSent.H),pw=app(H0,...mid),dtH=(now-(hLast?hLast.t:now))/1000||.05;if(hLast)hSpd=dist(pw,hLast.p)/dtH;const q=hand&&hand.pp&&pin&&was?hand.pp:pw;hLast={p:pw,t:now};
-   if(pin){const pp=[q[0]+(pw[0]-q[0])*.6,q[1]+(pw[1]-q[1])*.6];ft=null;pen=0;palm=0;endStroke('hand');hand={w:p.map(q=>app(H0,...q)),size:sz,pp,tip:pp,draw:false,open:false,t:now};ft=pp;
-     if(!was&&!held){if(card)closeCard();const v=view(...pp),t=pickAt(v[0],v[1],gw*.09);if(t&&(t.b||t===(cars[0]&&cars[0].man)))grab(t,v[0],v[1],'hand')}return}
-   if(was){if(held&&held.by=='hand')drop();ft=null}}
-  pen=Math.max(-4,Math.min(4,pen+(draw?1:-1)));
-  const Hi=inv(hSent.H),w=app(Hi,...p[tipI]);
-  const far=ft&&dist(ft,w)>Math.max(dist(p[0],p[9])*.75,gw*.05);
-  if(far&&++jump<3)return; // 1〜2回だけの飛びは誤検出として捨てる
-  if(far){endStroke('hand');pen=Math.min(pen,0)}jump=0;
-  if(!ft||far)ft=w;else{const v=dist(ft,w),a=Math.min(.9,.28+v/gw*16);ft=[ft[0]+(w[0]-ft[0])*a,ft[1]+(w[1]-ft[1])*a]} // 遅い時ほど手ぶれを消す
-  const size=dist(p[0],p[9]);
-  hand={w:p.map(q=>app(Hi,...q)),size,tip:w,draw:pen>1,open,t:now};
-  if(racing())return;
-  if(pen>1&&seen>4){if(card)closeCard();
-    if(!live)live={pts:[ft],by:'hand'};else if(live.by=='hand'&&dist(live.pts[live.pts.length-1],ft)>gw*.004)live.pts.push(ft)}
-  else if(pen<-1)endStroke('hand');
-  palm=open&&strokes.length&&!live?palm+1:0}
+  if(!l){if(++hMiss>(prs?9:4))lost();return}hMiss=0;
+  const p=l.map(q=>[q[0]*gw,q[1]*gh]),d3=(a,b)=>Math.hypot(p[a][0]-p[b][0],p[a][1]-p[b][1],(l[a][2]-l[b][2])*gw),sz=Math.max(dist(p[0],p[9]),d3(0,9)*.9,1),
+    F=[8,12,16,20].map(t=>({t,d:dist(p[t],p[0])})).sort((a,b)=>b.d-a.d),I=F[0].t==20&&dist(p[8],p[0])<F[0].d*.8?20:8, // 人差し指と小指が入れ替わって検出されたとき
+    mid=[(p[4][0]+p[I][0])/2,(p[4][1]+p[I][1])/2];pd=d3(4,I)/sz;
+  const fist=dist(mid,p[0])<sz*.8,near=!fist&&pd<(pin?.72:.46);
+  pinN=near==pin?0:pinN+1;if(pinN>=(near&&pd<.34?1:2)){pin=near;pinN=0}
+  // カーソルは人差し指の先。つまみに近づくにつれて2本の指の間へ寄る
+  const m=Math.max(0,Math.min(1,(1-pd)/.5)),c=[p[I][0]+(mid[0]-p[I][0])*m,p[I][1]+(mid[1]-p[I][1])*m],Hi=inv(hSent.H),w=app(Hi,...c),t=performance.now(),dt=Math.max(.012,Math.min(.2,(t-hT)/1000));hT=t;
+  if(ft&&dist(ft,w)>Math.max(sz*1.3,gw*.25)&&!skip){skip=1;return}
+  if(!ft||skip&&dist(ft,w)>Math.max(sz*1.3,gw*.25)){ft=w;fv=0}
+  else{const v=dist(ft,w)/gw/dt;fv+=(v-fv)*.5;const f=1.6+fv*11,a=1/(1+1/(6.283*f*dt));hSpd=v*gw;ft=[ft[0]+(w[0]-ft[0])*a,ft[1]+(w[1]-ft[1])*a]} // 止まっていれば滑らかに、速ければ遅れなく
+  skip=0;hand={w:p.map(q=>app(Hi,...q)),size:sz,t:now};press();
+  if(live&&live.by=='hand'&&dist(live.pts[live.pts.length-1],ft)>gw*.004)live.pts.push(ft)}
+const reach=()=>Math.min(gw,gh)*(racing()?.3:.1);
+function press(){const q=!!((pin||btn)&&hand&&ft);if(q==prs)return;prs=q;
+  if(!q){if(held&&held.by=='hand')drop();endStroke('hand');return}
+  if(card)closeCard();if(held||live)return;const v=view(...ft),t=pickAt(v[0],v[1],reach());
+  if(t){const c=cars[0];if(t===c&&c.tr)slap(c);else grab(t,v[0],v[1],'hand')}else if(!racing())live={pts:[ft],by:'hand'}}
 function endStroke(by){if(!live||by&&live.by!=by)return;let s=live.pts;const byHand=live.by=='hand';live=null;
-  if(plen(s)>gw*.03){if(byHand&&s.length>5){s=smooth(resample(s,64),7,false);const w=asWheel(s);if(w)s=s.map(p=>{const a=Math.atan2(p[1]-w.y,p[0]-w.x);return[p[0]*.35+(w.x+Math.cos(a)*w.r)*.65,p[1]*.35+(w.y+Math.sin(a)*w.r)*.65]})}strokes.push(s)}ui()}
+  if(plen(s)>gw*.03){if(byHand&&s.length>5){s=smooth(resample(s,64),4,false);const w=asWheel(s);if(w)s=s.map(p=>{const a=Math.atan2(p[1]-w.y,p[0]-w.x);return[p[0]*.35+(w.x+Math.cos(a)*w.r)*.65,p[1]*.35+(w.y+Math.sin(a)*w.r)*.65]})}strokes.push(s)}ui()}
 function handMask(){ // 手を絵の手前に出す
   if(!hand||now-hand.t>300)return false;const p=hand.w.map(q=>view(...q)),z=hand.size*S;
   mx.globalCompositeOperation='source-over';mx.clearRect(0,0,CW,CH);mx.lineCap=mx.lineJoin='round';mx.strokeStyle=mx.fillStyle='#000';mx.shadowBlur=0;
@@ -332,7 +340,8 @@ function handMask(){ // 手を絵の手前に出す
   ln([1,2,3,4],.24);ln([5,6,7,8],.19);ln([9,10,11,12],.2);ln([13,14,15,16],.19);ln([17,18,19,20],.17);
   mx.lineWidth=z*.26;path(mx,[0,1,5,9,13,17].map(i=>p[i]));mx.fill();mx.stroke();
   const e=[p[0][0]+(p[0][0]-p[9][0])*3,p[0][1]+(p[0][1]-p[9][1])*3];mx.lineWidth=z*.62;mx.beginPath();mx.moveTo(...p[0]);mx.lineTo(...e);mx.stroke();
-  mx.globalCompositeOperation='source-in';mx.drawImage(frame,0,0);return true}
+  mx.globalCompositeOperation='source-in';mx.drawImage(frame,0,0,CW,CH);return true}
+
 
 /* ===== 5. 音 ===== */
 let ac=null,eng=null,snd=true,out,recDest;
@@ -375,7 +384,7 @@ function drop(){if(!held)return;const b=held.t.b,v=b.velocity,k=Math.min(1,13/(M
 function manThing(c){const m=c.man,h=c.sp.u*.13;if(m.th)return m.th;m.th=add({k:'man',h,d:m.d||1},[[-.95,0],[.95,0],[.95,-3.2],[.6,-4.55],[-.6,-4.55],[-.95,-3.2]].map(p=>[p[0]*h,p[1]*h]),m.x*PS,-h*2.3*PS);return m.th}
 function physics(dt){
   if(!EN||planeY==null)return;acc=Math.min(acc+dt,.07);
-  while(acc>=1/60){acc-=1/60;if(held){const b=held.t.b,p=toPlane(held.px,held.py),tx=p[0]+held.ox,ty=Math.min(p[1]+held.oy,-4),dx=(tx-b.position.x)*.32,dy=(ty-b.position.y)*.32,k=Math.min(1,26/(Math.hypot(dx,dy)||1));M.Body.setVelocity(b,{x:dx*k,y:dy*k-.3});M.Body.setAngularVelocity(b,-nrm(b.angle)*.16+dx*k*.0025)}
+  while(acc>=1/60){acc-=1/60;if(held){const b=held.t.b,p=toPlane(held.px,held.py),tx=p[0]+held.ox,ty=Math.min(p[1]+held.oy,-4),g0=held.by=='hand'&&(held.ox*=.86,held.oy+=((b.bounds.max.y-b.bounds.min.y)*.3-held.oy)*.14),dx=(tx-b.position.x)*.32,dy=(ty-b.position.y)*.32,k=Math.min(1,26/(Math.hypot(dx,dy)||1));M.Body.setVelocity(b,{x:dx*k,y:dy*k-.3});M.Body.setAngularVelocity(b,-nrm(b.angle)*.16+dx*k*.0025)}
     M.Engine.update(EN,1000/60)}
   for(const t of things.slice())if(t.b.position.y>900||Math.abs(t.b.position.x)>30000)rid(t);
   if(++cnt%5==0)measure()}
@@ -420,7 +429,7 @@ const NICE=['意外と快適','ナビつけていい？','この車、買おう�
 function launch(){
   endStroke();const b=build(strokes);if(!b){say('もう少し大きく描いてみて');return}
   const car={...b,x:b.at[0],y:b.at[1],y0:b.at[1],col:colN++,ghost:strokes,born:now,v:0,dir:b.face,flip:b.face,roll:0,by:0,bv:0,pitch:0,tilt:0,hop:0,hv:0,brake:0,tx:null,ty:0,st:'run',dmg:0,run:0,dist:0,foot:0,fix:0,hurt:0,miss:0,drop:0,next:4.2,sq:0,shake:0,lastG:0,hb:0};
-  car.sp=carSprite(car,S*1.4);car.ws=car.wh.map(w=>wheelSprite(w,S*1.4));car.rough=(100-b.round)/100;strokes=[];cars=[car];card=null;bub=null;palm=0;if(mode!='title')setPlane(car.y);
+  car.sp=carSprite(car,S*1.4);car.ws=car.wh.map(w=>wheelSprite(w,S*1.4));car.rough=(100-b.round)/100;strokes=[];cars=[car];card=null;bub=null;if(mode!='title')setPlane(car.y);
   beep(300,1200,.18,'triangle',.2,.35);beep(600,1800,.2,'triangle',.15,.5);ui()}
 function lane(c){ // 今見えている範囲を往復する
   const w=box(c.body).w,a=world(0,view(c.x,c.y)[1])[0],b=world(CW,view(c.x,c.y)[1])[0];let l=Math.min(a,b)+w*.62,r=Math.max(a,b)-w*.62;if(r-l<w*.7){const m=(l+r)/2;l=m-w*.35;r=m+w*.35}c.lane=[l,r]}
@@ -463,7 +472,7 @@ function stepCar(c,dt){
   if(!L&&c.tx==null){lane(c);c.tx=c.dir>0?(c.x>c.lane[1]-u*.25?c.lane[0]:c.lane[1]):(c.x<c.lane[0]+u*.25?c.lane[1]:c.lane[0]);c.ty=c.y}
   const old=c.v;
   if(c.tx!=null){const dx=c.tx-c.x,dy=(c.ty-c.y)*1.7,d=Math.hypot(dx,dy);if(Math.abs(dx)>u*.12)c.dir=Math.sign(dx);
-    const A=u*2.8*grow,vm=u*2*grow*(1-c.rough*.45),stop=c.v*c.v/(2*A*1.5);c.braking=d<=stop+.5;c.v+=(c.braking?-A*1.5:A)*dt;c.v=Math.max(c.braking?u*.05:0,Math.min(vm,c.v));
+    const A=u*2.8*grow,vm=u*2*grow*(1-c.rough*.45)*(now-(c.scare||-1e9)<350?.3:1),stop=c.v*c.v/(2*A*1.5);c.braking=d<=stop+.5;c.v+=(c.braking?-A*1.5:A)*dt;c.v=Math.max(c.braking?u*.05:0,Math.min(vm,c.v));
     const m=Math.min(d,c.v*dt);if(d>.01){c.x+=dx/d*m;c.y+=dy/d*m/1.7}c.roll+=m/ps;if(!L)c.dist+=m/u*4;
     if(d<.6){c.tx=null;c.v=u*.05;c.brake=now}
     if(c.v>u*.3&&Math.random()<dt*14)puffs.push({x:c.x-c.dir*u*.5,y:c.y,vx:-c.dir*u*.25,s:u*(.03+Math.random()*.04),t:0,k:c.braking?1:0})}
@@ -545,25 +554,27 @@ function tick(t){
   const dt=Math.min(.05,Math.max(0,(t-now)/1000));now=t;
   if(mode=='cam'&&cam.readyState>=2&&cam.currentTime!=lastV){lastV=cam.currentTime;cover(fx,cam,cam.videoWidth,cam.videoHeight,CW,CH);sx.drawImage(frame,0,0,gw,gh);
     let m=null;if(hand&&now-hand.t<400){const q=hand.w.map(p=>app(trk.H,...p)),b=box(q),z=hand.size*.45;const e=[q[0][0]+(q[0][0]-q[9][0])*3,q[0][1]+(q[0][1]-q[9][1])*3];m=(x,y)=>{if(x>b.x0-z&&x<b.x1+z&&y>b.y0-z&&y<b.y1+z)return true;const vx=e[0]-q[0][0],vy=e[1]-q[0][1],k=Math.max(0,Math.min(1,((x-q[0][0])*vx+(y-q[0][1])*vy)/(vx*vx+vy*vy||1)));return Math.hypot(x-q[0][0]-vx*k,y-q[0][1]-vy*k)<z*1.3}}
-    trk.step(sx.getImageData(0,0,gw,gh).data,m);if(!busy())trk.anchor();
+    if(busy())trk.step(sx.getImageData(0,0,gw,gh).data,m);else{trk.H=I3();trk.pts=[];trk.prev=null}
     if(trk.inl<8&&busy()){if(++warn==20)say('模様や小物のある台を映すと、絵が動きにくいよ')}else warn=0;sendHand()}
   if(mode=='title')demo(dt);
-  if(palm>16&&strokes.length)launch();
+  
   cx.drawImage(frame,0,0);
   for(const c of cars)stepCar(c,dt);
   for(const s of strokes)strokeLine(s);if(live)strokeLine(live.pts);
   physics(dt);if(planeY!=null)things.forEach(t=>held&&held.t===t||drawThing(t));cars.forEach(drawCar);cars.forEach(c=>c.man&&drawMan(c));if(held&&held.t.k)drawThing(held.t);
   puffs=puffs.filter(p=>(p.t+=dt*1.8)<1);for(const p of puffs){p.x+=p.vx*dt;const[x,y]=view(p.x,p.y);cx.globalAlpha=Math.min(1,1-p.t)*.8;cx.fillStyle=p.k?'#6d665b':'#fffaf0';cx.strokeStyle=INK;cx.lineWidth=S*.5;cx.beginPath();cx.arc(x,y-p.t*p.s*(p.up||2)*2*S,p.s*S*Math.max(.1,.6+p.t),0,7);cx.fill();if(!p.k)cx.stroke();cx.globalAlpha=1}
-  if(handMask())cx.drawImage(maskC,0,0);
-  if(mode=='cam'&&cars[0]&&cars[0].st=='run'&&cars[0].started&&!cars[0].phys&&!held&&!pin){const c=cars[0],L=local(c),b=c.sp.b,p=view(...ft||[0,0]),x=(p[0]-L.x)/L.k,y=(p[1]-L.y)/L.k,on=!!ft&&!!hand&&now-hand.t<300&&Math.abs(x)<b.w*.62&&y<b.h*.25&&y>b.y0*1.55;if(on&&c.touch===false&&(c.tr||hSpd>gw*1.6))slap(c);c.touch=on} // 本物の手で叩ける
-  if(held&&held.by=='hand'){if(hand&&hand.pp&&now-hand.t<500){const q=view(...hand.pp);held.px=q[0];held.py=q[1]}else drop()}
+  if(handMask())cx.drawImage(maskC,0,0,CW,CH);
+  if(mode=='cam'&&cars[0]&&cars[0].st=='run'&&cars[0].started&&!cars[0].phys&&!held&&!prs){const c=cars[0],L=local(c),b=c.sp.b,p=view(...ft||[0,0]),x=(p[0]-L.x)/L.k,y=(p[1]-L.y)/L.k,on=!!ft&&!!hand&&now-hand.t<300&&Math.abs(x)<b.w*.62&&y<b.h*.25&&y>b.y0*1.55;if(on&&c.touch===false&&c.tr)slap(c);c.touch=on} // 本物の手で叩ける
+  if(held&&held.by=='hand'){if(hand&&ft){const q=view(...ft);held.px=q[0];held.py=q[1]}else drop()}
   pops=pops.filter(p=>now-p.t<900);for(const p of pops){const q=(now-p.t)/900,[x,y]=p.sx!=null?[p.sx,p.sy]:view(p.x,p.y-p.up),f=Math.min(CW*.1,CH*.08)*(1+.5*Math.max(0,1-q*6));cx.save();cx.translate(p.sx!=null?p.sx:Math.max(CW*.2,Math.min(CW*.8,x)),y-q*f);cx.rotate(-.08);cx.globalAlpha=Math.min(1,(1-q)*3);cx.font=f+'px '+FONT;cx.textAlign='center';cx.lineJoin='round';cx.lineWidth=f*.24;cx.strokeStyle=INK;cx.strokeText(p.s,0,0,CW*.92);cx.fillStyle=p.f;cx.fillText(p.s,0,0,CW*.92);cx.restore()}
   if(mode!='title')ruler();bubble();drawCard();
-  if(mode=='cam'&&hand&&ft&&now-hand.t<300)tipGlow(view(...(pin&&hand.pp||ft)),pin||hand.draw&&!racing());
+  aim=null;if(mode=='cam'&&hand&&ft&&now-hand.t<400){const v=view(...ft);if(!prs&&!live){aim=pickAt(v[0],v[1],reach());if(aim){aimRing(aim);if(aim===cars[0]&&!aim.phys){if(now-(aim.scare||-1e9)>5000)talk(pick(['うわ、手が来た！','でかい手！','こっち来ないで！']),1300,2);aim.scare=now}}}tipGlow(v,prs)}
+  if(DBG)debug();
   if(eng){const f=Math.max(0,...cars.map(c=>c.started&&c.st=='run'?Math.min(1.3,c.v/(c.sp.u*2.3)):0)),T=ac.currentTime;eng.o.frequency.setTargetAtTime(48+f*95,T,.05);eng.o2.frequency.setTargetAtTime(24+f*48,T,.05);eng.f.frequency.setTargetAtTime(260+f*500,T,.05);eng.g.gain.setTargetAtTime(snd&&mode!='title'?(f>0?.05+f*.07:0):0,T,.06)}
 }
-function tipGlow([x,y],on){const r=S*(on?9:6),g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,on?'rgba(255,235,150,1)':'rgba(255,255,255,.9)');g.addColorStop(.35,on?'rgba(255,170,20,.75)':'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,170,20,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
-  if(palm>2){cx.strokeStyle='#ffc61a';cx.lineWidth=S*2;cx.beginPath();cx.arc(x,y,S*12,-1.57,-1.57+Math.min(1,palm/16)*6.28);cx.stroke()}}
+function tipGlow([x,y],on){const r=gw*(CW>CH?.02:.034)*S;cx.lineWidth=r*.3;cx.strokeStyle=INK;cx.beginPath();cx.arc(x,y,r*(on?.7:1),0,7);cx.stroke();cx.lineWidth=r*.16;cx.strokeStyle='#fff';cx.stroke();if(on){cx.fillStyle='#ffc61a';cx.fill()}cx.fillStyle=on?INK:'#fff';cx.beginPath();cx.arc(x,y,r*.14,0,7);cx.fill()}
+function aimRing(t){const c=t===cars[0],o=c||!t.b?[t.x,-(c?t.sp.b.h*.5:cars[0].sp.u*.3)]:[t.b.position.x/PS,t.b.position.y/PS],L=c&&t.phys?local(t):loc(o[0]),w=c?t.sp.b.w*.62:t.b?Math.max(t.b.bounds.max.x-t.b.bounds.min.x,t.b.bounds.max.y-t.b.bounds.min.y)/PS*.62:cars[0].sp.u*.3,x=L.x,y=L.y+(c&&t.phys?-t.sp.b.h*.5:o[1])*L.k;
+  cx.save();cx.translate(x,y);cx.rotate(now/500);cx.setLineDash([w*L.k*.35,w*L.k*.18]);cx.lineCap='round';for(const[q,f]of[[.13,INK],[.07,'#ffc61a']]){cx.lineWidth=w*L.k*q;cx.strokeStyle=f;cx.beginPath();cx.arc(0,0,w*L.k,0,7);cx.stroke()}cx.restore()}
 /* 表紙：見本が自分で描いて走る */
 const circ=(x,y,r)=>Array.from({length:30},(_,i)=>[x+Math.cos(i/29*6.3-1.6)*r*(1+.03*Math.sin(i)),y+Math.sin(i/29*6.3-1.6)*r]);
 const lump=(x,y,r)=>circ(0,0,1).map(([a,b],i)=>{const q=r*(1+.2*Math.sin(i/29*6.3*3));return[x+a*q,y+b*q]});
@@ -579,19 +590,19 @@ function demo(dt){demoT+=dt;const z=Math.min(gw*.42,gh*.2),X=gw*.42,Y=gh*.66;
 
 /* ===== 8. 操作 ===== */
 let sayT=0;function say(s){sayT=now+3200;$('tip').textContent=s;$('tip').hidden=false}
-function ui(){if(mode=='title')return;$('bGo').disabled=!strokes.length&&!live&&!card;$('bGo').textContent=card?'積む！':racing()?'走行中':'発車！';$('bUndo').textContent=strokes.length?'1本消す':'差し入れ';$('bClr').disabled=!busy()}
+function ui(){if(mode=='title')return;$('hold').firstElementChild.textContent=racing()?'押してつかむ':'押して描く';$('hold').lastElementChild.textContent=racing()?'指を車に近づけて':'物の上なら、つかむ';$('bGo').disabled=!strokes.length&&!live&&!card;$('bGo').textContent=card?'積む！':racing()?'走行中':'発車！';$('bUndo').textContent=strokes.length?'1本消す':'差し入れ';$('bClr').disabled=!busy()}
 function guide(){if(mode=='title')return;ui();if(now<sayT)return;let s;
   const c=cars[cars.length-1],H=hState=='on';
-  if(strokes.length)s=hState=='on'?'手をパーに開いて待つか、「発車！」で走る':'描けたら「発車！」';
+  if(strokes.length)s='描けたら「発車！」';
   else if(live)s='';
   else if(held)s='';
-  else if(c)s=c.st=='run'&&c.started&&!c.phys&&c.run<14?(c.run%9<4.5?(H?'親指と人差し指で、車をつまめる':'車をつまんで持ち上げられる（ドラッグ）'):(H?'煙が出たら、手で車を叩いて直す':'煙が出たら、車をタップで叩いて直す')):'';
-  else if(things.length)s=tower.n>2?'':H?'つまんで積む。もう1台描いてもいい':'ドラッグで積む。もう1台描いてもいい';
-  else if(mode=='cam')s=hState=='load'?'指の検出を準備中。画面をなぞっても描けるよ':hState=='on'?(hand?'人差し指を立てて、丸を2つと車体を描く':'台の上に手を出して、人差し指で描いて'):'画面をなぞって描いて。丸を2つと車体';
+  else if(c)s=c.st=='run'&&c.started&&!c.phys&&c.run<14?(c.run%9<4.5?(H?'指を車に近づけて、ボタンを押すとつかめる':'車をつまんで持ち上げられる（ドラッグ）'):(H?'煙が出たら、手で車を叩いて直す':'煙が出たら、車をタップで叩いて直す')):'';
+  else if(things.length)s=tower.n>2?'':H?'指を近づけてボタンでつかむ。離すと落ちる':'ドラッグで積む。もう1台描いてもいい';
+  else if(mode=='cam')s=hState=='load'?'指の検出を準備中。画面をなぞっても描けるよ':hState=='on'?(hand?'下のボタンを押しながら、丸2つと車体を描く':'人差し指を台の上に出して'):'画面をなぞって描いて。丸を2つと車体';
   else s='丸を2つと、その上に車体を描いて';
   if($('tip').textContent!=s)$('tip').textContent=s;$('tip').hidden=!s}
 setInterval(guide,200);
-function enter(m){mode=m;demoT=0;demoS=null;strokes=[];cars=[];puffs=[];card=null;bub=null;pops=[];phyReset();live=null;hand=null;pin=false;ft=null;colN=0;trk=new Tracker(gw,gh);sayT=0;$('title').hidden=true;$('hud').hidden=false;audio();paintStill();guide()}
+function enter(m){const was=mode;mode=m;if((was=='cam')!=(m=='cam'))size();btn=prs=false;demoT=0;demoS=null;strokes=[];cars=[];puffs=[];card=null;bub=null;pops=[];phyReset();live=null;hand=null;pin=false;ft=null;colN=0;trk=new Tracker(gw,gh);sayT=0;$('title').hidden=true;$('hud').hidden=false;$('hud').classList.toggle('cam',m=='cam');$('hold').hidden=m!='cam';audio();paintStill();guide()}
 $('bCam').onclick=async()=>{audio();const b=$('bCam');b.disabled=true;b.textContent='カメラを準備中';
   try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Error('none');
     cam.srcObject=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});await cam.play();enter('cam');loadHands()}
@@ -599,13 +610,15 @@ $('bCam').onclick=async()=>{audio();const b=$('bCam');b.disabled=true;b.textCont
   b.disabled=false;b.textContent='カメラで描く'};
 $('bTry').onclick=()=>{still=null;enter('photo')};
 $('fPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1920/Math.max(i.naturalWidth,i.naturalHeight)),[c,g]=mk(Math.round(i.naturalWidth*k),Math.round(i.naturalHeight*k));g.drawImage(i,0,0,c.width,c.height);still=c;enter('photo');URL.revokeObjectURL(u)};i.onerror=()=>{URL.revokeObjectURL(u);const b=$('fPhoto').nextElementSibling;b.textContent='開けない写真です';setTimeout(()=>b.textContent='写真に描く',2500)};i.src=u};
-$('bHome').onclick=()=>{if(rec)rec.stop();if(cam.srcObject){cam.srcObject.getTracks().forEach(t=>t.stop());cam.srcObject=null}mode='title';still=null;hand=null;trk=new Tracker(gw,gh);strokes=[];cars=[];live=null;puffs=[];card=null;bub=null;pops=[];phyReset();demoT=0;demoS=null;$('title').hidden=false;$('hud').hidden=true;paintStill()};
+$('bHome').onclick=()=>{if(rec)rec.stop();if(cam.srcObject){cam.srcObject.getTracks().forEach(t=>t.stop());cam.srcObject=null}mode='title';size();still=null;hand=null;trk=new Tracker(gw,gh);strokes=[];cars=[];live=null;puffs=[];card=null;bub=null;pops=[];phyReset();demoT=0;demoS=null;$('title').hidden=false;$('hud').hidden=true;paintStill()};
 $('bGo').onclick=()=>{audio();if(card)closeCard();else launch()};
 function closeCard(){card=null;cars=[];ui()}
 function wipe(){strokes=[];cars=[];live=null;puffs=[];card=null;bub=null;pops=[];phyReset();ui()}
 $('bUndo').onclick=()=>{audio();if(strokes.length)strokes.pop();else{if(card)closeCard();gift()}ui()};
 $('bClr').onclick=wipe;
 $('bSnd').onclick=()=>{snd=!snd;$('bSnd').textContent=snd?'音 オン':'音 オフ';$('bSnd').setAttribute('aria-pressed',snd)};
+{const h=$('hold'),on=e=>{e.preventDefault();audio();try{h.setPointerCapture(e.pointerId)}catch(_){}btn=true;h.classList.add('on');if(!hand)say(hState=='on'?'人差し指をカメラに映してね':'指の検出を準備中。画面をなぞっても描けるよ');press()},off=()=>{btn=false;h.classList.remove('on');press()};h.onpointerdown=on;h.onpointerup=h.onpointercancel=h.onlostpointercapture=off;h.oncontextmenu=e=>e.preventDefault()}
+const DBG=location.hash=='#debug';let fps=0,fT=0,hz=0,hzT=0,hzN=0;function debug(){const t=performance.now();fps+=(1000/Math.max(1,t-fT)-fps)*.1;fT=t;if(t-hzT>1000){hz=hN-hzN;hzN=hN;hzT=t}cx.save();cx.font=CW*.032+'px monospace';cx.fillStyle='rgba(0,0,0,.65)';cx.fillRect(0,CH*.1,CW,CW*.09);cx.fillStyle='#fff';cx.textBaseline='top';cx.fillText('画面'+fps.toFixed(0)+'fps 手'+hz+'回/秒 計算'+hMs.toFixed(0)+'ms 遅れ'+hLag.toFixed(0)+'ms '+(wk?'別':'同'),4,CH*.1+4);cx.fillText('つまみ'+pd.toFixed(2)+(pin?' ON':'')+' 追跡'+trk.inl+' '+hState,4,CH*.1+CW*.045);cx.restore()}
 let down=null;const pos=e=>[e.clientX*CW/innerWidth,e.clientY*CH/innerHeight];
 cv.onpointerdown=e=>{if(mode=='title'||down)return;audio();try{cv.setPointerCapture(e.pointerId)}catch(_){}endStroke();const p=pos(e);down={id:e.pointerId,p,moved:false};if(card){closeCard();down=null;return}
   const t=pickAt(p[0],p[1],gw*.05),c=cars[0];if(t){if(t===c){if(c.tr){slap(c);down.done=true}else down.car=c}else{grab(t,p[0],p[1],'touch');down.moved=true}return}
