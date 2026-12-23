@@ -31,9 +31,9 @@ export function studio(canvas,fovP,fovL){
  K.warm=()=>{R.setRenderTarget(comp.readBuffer);const p=R.compileAsync(scene,cam);R.setRenderTarget(null);return p};
  let last=0,fr=0,sl=0;K.go=true;K.loop=f=>{const L=n=>{if(!K.go)return;const d=(n-last)/1000||0;last=n;f(Math.min(.04,d));comp.render();if(d<.2){fr++;if(d>.0235)sl++;if(fr===90){if(sl>50&&K.dpr>.8){K.dpr=Math.max(.75,K.dpr*.8);K.size()}fr=sl=0}}requestAnimationFrame(L)};requestAnimationFrame(L)};
  // sky dome doubles as the source of every reflection
- const su=K.sky={top:{value:new T.Color()},mid:{value:new T.Color()},hor:{value:new T.Color()},sun:{value:new T.Color()},dir:{value:V(0,1,0)},cl:{value:0},st:{value:0},dk:{value:1},uT:{value:0}};K.uT=su.uT;
- const sm=new T.ShaderMaterial({uniforms:su,side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',fragmentShader:NOISE+`varying vec3 d;uniform vec3 top,mid,hor,sun,dir;uniform float cl,st,uT,dk;
- void main(){vec3 v=normalize(d);float y=v.y;vec3 c=mix(hor,mid,smoothstep(-.02,.25,y));c=mix(c,top,smoothstep(.15,.8,y));c=mix(c,hor*.6,smoothstep(0.,-.4,y));float m=max(dot(v,dir),0.);
+ const su=K.sky={top:{value:new T.Color()},mid:{value:new T.Color()},hor:{value:new T.Color()},sun:{value:new T.Color()},dir:{value:V(0,1,0)},cl:{value:0},st:{value:0},dk:{value:1},gd:{value:1},uT:{value:0}};K.uT=su.uT;
+ const sm=new T.ShaderMaterial({uniforms:su,side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',fragmentShader:NOISE+`varying vec3 d;uniform vec3 top,mid,hor,sun,dir;uniform float cl,st,uT,dk,gd;
+ void main(){vec3 v=normalize(d);float y=v.y;vec3 c=mix(hor,mid,smoothstep(-.02,.25,y));c=mix(c,top,smoothstep(.15,.8,y));c=mix(c,mix(mid,hor,gd)*mix(.2,.6,gd),smoothstep(0.,mix(-.12,-.4,gd),y));float m=max(dot(v,dir),0.);
  if(y>.01){vec2 p=v.xz/(y+.12);float n=fb(p*1.1+uT*.01),n2=fb(p*2.9-uT*.008+n);float k=smoothstep(.46,.74,n*.65+n2*.4)*cl*smoothstep(.01,.18,y);vec3 lit=mix(mix(hor,vec3(dot(hor,vec3(.33))),.4)*.72,sun*.95,smoothstep(0.,.9,m)*.6+.25*n2+.1);c=mix(c,lit,k*.9);}
  c+=dk*sun*(pow(m,1100.)*24.+pow(m,40.)*.4+pow(m,7.)*.2);
  if(st>0.){vec2 g=v.xz/(abs(y)+.25)*95.;float r=h12(floor(g));c+=st*step(.984,r)*smoothstep(.45,0.,length(fract(g)-.5))*(.6+.6*sin(uT*3.+r*90.))*smoothstep(.02,.3,y);}gl_FragColor=vec4(c,1.);}`});
