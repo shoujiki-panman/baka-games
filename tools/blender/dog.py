@@ -4,7 +4,10 @@
 import sys, os, math, numpy as np, cv2
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tubes import cr
-rs = np.random.RandomState(5); PH = cv2.imread('/home/claude/bl/dog_solid.png').astype(np.float32)      # colours spread past the outline
+rs = np.random.RandomState(5)
+def solid(n):                                             # colours spread past the outline, so that edges never pick up background
+    c = cv2.imread(n, cv2.IMREAD_UNCHANGED); a = c[..., 3]; b = c[..., :3].copy(); core = cv2.erode((a > 236).astype(np.uint8), np.ones((3, 3), np.uint8)); _, l = cv2.distanceTransformWithLabels(1-core, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.where(core > 0); LX = np.zeros(l.max()+1, int); LY = LX.copy(); LX[l[ys, xs]] = xs; LY[l[ys, xs]] = ys; f = b[LY[l], LX[l]]; g = cv2.GaussianBlur(f, (0, 0), 3); return np.where((core > 0)[..., None], b, g)
+PH = solid('shiba-demo/assets/dog.png').astype(np.float32)
 BODY, HN, HF, FN, FF, TAIL, HEAD, JAW, EAR = range(9)
 G = []                                                    # every part is a grid: rings x (around + 1)
 def add(P, bone, fur, src=None, t=None, mirror=1, tex=None, share=None): G.append(dict(P=np.asarray(P, float), b=bone, f=np.asarray(fur, float), s=src, t=t, m=mirror, tex=tex, share=share)); return len(G)-1
@@ -103,10 +106,10 @@ def painted_rear():                                        # the peach
     X, Y = grid_(-62, 62, 150, 330); A = np.abs(X); c = np.ones(X.shape+(3,), np.float32)*O1; c = mixc(c, CR*1.02, np.clip(1.25*blob(A, Y, 15, 246, 21, 40, 1.4), 0, 1)); c = mixc(c, WH, .75*np.clip(1.1*blob(A, Y, 13, 256, 12, 24, 1.3), 0, 1)); c = mixc(c, O2, .35*sm((A-38)/12)[..., None]); c = mixc(c, O2*.9, .75*blob(X, Y, 0, 214, 7, 7)); c = mixc(c, O1*.9, .6*np.exp(-(A/3.2)**2)[..., None]*sm((Y-222)/10)[..., None]*sm((282-Y)/12)[..., None]); c = mixc(c, O1, .85*sm((Y-276)/14)[..., None]*sm((A-10)/8)[..., None])
     D = np.stack([.42*np.sign(X)*np.minimum(1, A/16), np.ones_like(X)], -1); im = c.copy(); strokes(im, c*.84, D, 15000, 5.5, 5, 14, 8); strokes(im, c, D, 26000, 4.8, 3.6, 16, 9); strokes(im, np.clip(c*1.08+7, 0, 255), D, 16000, 4.2, 2, 20, 10); im = im.astype(np.uint8); cv2.circle(im, (int(62*S), int(66.5*S)), int(1.3*S), (44, 62, 96), -1, cv2.LINE_AA); im = np.where(blob(X, Y, 0, 216.5, 4.5, 4.5, 3) > .5, cv2.GaussianBlur(im, (0, 0), 5), im)
     return im.astype(np.float32), (-62, 150)
-FACE, TOP, REAR = painted_face(), painted_top(), painted_rear(); [cv2.imwrite(f'/tmp/w/pt_{n}.png', a[0]) for n, a in (('face', FACE), ('top', TOP), ('rear', REAR))]
+FACE, TOP, REAR = painted_face(), painted_top(), painted_rear(); [cv2.imwrite(f'{OUT}/paint_{n}.png', a[0]) for n, a in (('face', FACE), ('top', TOP), ('rear', REAR))]
 def samp(im, x, y): return cv2.remap(im, x.astype(np.float32), y.astype(np.float32), cv2.INTER_AREA if False else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 view = lambda V, a, b: samp(cv2.GaussianBlur(V[0], (0, 0), 1.6), (a-V[1][0])*S, (b-V[1][1])*S)
-try: sys.path.insert(0, '/home/claude/baka/art2'); from up import up; q = up(PH[90:380, 925:1330].astype(np.uint8), 2.); PH2 = q.astype(np.float32); side = lambda x, y: samp(PH2, (x-925)*2, (y-90)*2)
+try: sys.path.insert(0, os.environ.get('UPSCALER', '.')); from up import up; q = up(PH[90:380, 925:1330].astype(np.uint8), 2.); PH2 = q.astype(np.float32); side = lambda x, y: samp(PH2, (x-925)*2, (y-90)*2)
 except Exception as e: print('no upscaler', e); side = lambda x, y: samp(PH, x, y)
 # ---------- bake: every texel knows where it is and which way it faces, and takes the best picture
 W = H = 1024; AT = np.zeros((H, W, 3), np.float32); X0 = Y0 = rh = 0; own = [g for g in G if g['share'] is None]

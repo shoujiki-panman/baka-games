@@ -15,5 +15,5 @@ c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.
 B = np.array(P); mid = Vector((B.min(0)+B.max(0))/2); R = np.linalg.norm(B.max(0)-B.min(0))
 import subprocess; fs = []
 for i, d in enumerate(((0, -1, .08), (-.8, -.6, .45), (-1, -.05, .5), (-.75, .7, .6), (.8, -.65, .25), (1, .02, .12))):
-    c.location = mid + Vector(d).normalized()*R*(1.55 if i else 1.5)*float(os.environ.get('Z', 1)); c.rotation_euler = (mid-c.location).to_track_quat('-Z', 'Y').to_euler(); f = f'/tmp/w/look{i}.png'; sc.render.filepath = f; bpy.ops.render.render(write_still=True); fs.append(f)
+    c.location = mid + Vector(d).normalized()*R*(1.55 if i else 1.5)*float(os.environ.get('Z', 1)); c.rotation_euler = (mid-c.location).to_track_quat('-Z', 'Y').to_euler(); f = f'/tmp/look{i}.png'; sc.render.filepath = f; bpy.ops.render.render(write_still=True); fs.append(f)
 subprocess.run(['montage', *fs, '-tile', '2x', '-geometry', '760x+3+3', out])

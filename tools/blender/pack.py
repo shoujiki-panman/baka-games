@@ -23,7 +23,7 @@ rs = np.random.RandomState(3); so = np.full((230, 100, 3), (34, 44, 62), np.floa
 cv2.ellipse(so, (50, 150), (30, 48), 0, 0, 360, (58, 74, 98), -1); so = cv2.GaussianBlur(so, (0, 0), 1.5); cv2.rectangle(so, (0, 0), (100, 62), (24, 26, 30), -1); [cv2.circle(so, (22+i*28, 14+j*17), 2, (120, 130, 140), -1) for i in range(3) for j in range(3)]; cv2.line(so, (0, 64), (100, 64), (12, 14, 18), 4); [cv2.line(so, (e, 70), (e, 226), (90, 110, 130), 1) for e in (7, 93)]
 AT[556:786, 1400:1500, :3] = np.clip(so, 0, 255).astype(np.uint8)
 from PIL import Image
-Image.fromarray(cv2.cvtColor(AT, cv2.COLOR_BGRA2RGBA)).save(OUT+'/cast3.webp', quality=84, method=6, alpha_quality=80, exact=True); cv2.imwrite('/tmp/w/cast3.png', AT)
+Image.fromarray(cv2.cvtColor(AT, cv2.COLOR_BGRA2RGBA)).save(OUT+'/cast3.webp', quality=84, method=6, alpha_quality=80, exact=True)
 def tris(F): return np.array([(f[0], f[i], f[i+1]) for f in F for i in range(1, len(f)-1)], np.int32)
 def normals(v, t): n = np.zeros_like(v); c = np.cross(v[t[:, 1]]-v[t[:, 0]], v[t[:, 2]]-v[t[:, 0]]); [np.add.at(n, t[:, i], c) for i in range(3)]; return n/(np.linalg.norm(n, axis=1, keepdims=True)+1e-9)
 def ao(v, n, t, far, skip=None):                          # share of the sky each point sees
