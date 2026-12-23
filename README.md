@@ -18,6 +18,7 @@
 - [ちょっと散歩](https://shoujiki-panman.github.io/baka-games/sanpo/): 柴犬の散歩に出たら、飼い主が鉄球になった。ふりまわして、屋台も看板もこわせ。
 - [日程調整](https://shoujiki-panman.github.io/baka-games/nittei/): AI秘書どうしが、殴り合って予定を決める。字幕だけは、丁寧なビジネス敬語。
 - [らくがき発車](https://shoujiki-panman.github.io/baka-games/rakugaki/): 机に指で車を描くと、ヘタなまま走りだす。煙が出たら叩いて直し、壊れたらつまんで積む。カメラで遊ぶAR。
+- [嵐喰い](https://shoujiki-panman.github.io/baka-games/arashi/): 飛ばされた鯉のぼりが、食べて、げっぷで焼いて、竜になる。雷さまから雨を取り返せ。
 
 ## 作り方
 
@@ -28,5 +29,10 @@
 python3 tools/blender/spill.py sanpo/spill.bin        # 中身が飛び散る動き（剛体シミュレーション）
 python3 tools/blender/goods.py OUT                    # 軽トラ・屋台など（光を焼き込んで goods.bin / goods.png）
 python3 tools/blender/man.py OUT && python3 tools/blender/dog.py OUT && python3 tools/blender/pack.py OUT sanpo   # 飼い主と柴犬
+```
+嵐喰いの鯉・竜・てるてる坊主なども Blender で作っています（陰影を焼き込んで `arashi/models.js` に書き出し）。
+
+```
+python3 tools/blender/arashi.py arashi/models.js
 ```
 `fonts/` は使う文字だけを抜き出したもの（元フォントは SIL Open Font License、`fonts.py` で作成）。

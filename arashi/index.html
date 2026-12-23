@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>嵐喰い</title>
+<meta name="description" content="飛ばされた鯉のぼりが、雷さまの一味を食べて、げっぷで焼いて、竜になる。">
+<meta property="og:title" content="嵐喰い"><meta property="og:description" content="飛ばされた鯉のぼりが、雷さまの一味を食べて、げっぷで焼いて、竜になる。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/arashi/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/arashi/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="嵐喰い"><meta name="twitter:description" content="飛ばされた鯉のぼりが、雷さまの一味を食べて、げっぷで焼いて、竜になる。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/arashi/thumb.jpg">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="../fonts/arashi.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>@font-face{font-family:"Yuji Boku";src:url(../fonts/arashi.woff2) format("woff2");font-display:swap}@font-face{font-family:"Zen Kaku Gothic New";src:url(../fonts/body.woff2) format("woff2");font-weight:700;font-display:swap}
+body{background-image:url(bg.webp);background-size:cover;background-position:center}
+
+:root{--ink:#fff3e2;--hot:#ff8a4c;--bolt:#8ff0ff;--bad:#ff4b3e;--pan:rgba(14,42,68,.66)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a78bc;color:var(--ink);font:500 15px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{pointer-events:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:24px;text-align:center}
+.scr[hidden]{display:none}
+#title{justify-content:space-between;background:linear-gradient(#14314a44,transparent 30%,transparent 66%,#14314acc 88%)}
+h1{font:400 clamp(76px,25vw,150px)/1 "Yuji Boku",serif;margin:5vh 0 0;text-shadow:0 4px 30px #14314a,0 0 40px #14314a66}
+#title p{margin:6px 0;text-shadow:0 1px 8px #14314a}
+.go{background:var(--ink);color:#2b1530;font-weight:900;font-size:20px;padding:15px 52px;border-radius:4px;min-height:56px}
+.go:active{transform:scale(.96)}
+.how{display:grid;gap:3px;text-align:left;margin:0 auto 18px;max-width:340px;font-size:15px}
+.how b{color:var(--hot)}
+#pick,#end{justify-content:center;background:#14314ab8}
+#pick h2,#end h2{font:400 46px/1.1 "Yuji Boku",serif;margin:0 0 8px}
+.cards{display:grid;gap:10px;width:min(100%,360px);margin-top:14px}
+.card{background:#fff4dcf5;border-left:0;padding:14px 18px;text-align:left;border-radius:5px;min-height:70px}
+.card:active{background:#ffe2a8}
+.card b{display:block;font-size:19px;font-weight:900}
+.card{color:#33261f;box-shadow:0 3px 0 #c9a877}.card span{font-size:14px;color:#6a5548}
+#sum{display:grid;grid-template-columns:auto auto;gap:4px 26px;margin:14px 0 22px;font-size:16px;text-align:left}
+#sum b{text-align:right;font-variant-numeric:tabular-nums}
+#rank{font:400 120px/1 "Yuji Boku",serif;color:var(--hot)}
+.sub{background:none;text-decoration:underline;padding:12px;min-height:44px}
+#ctl[hidden]{display:none}
+#ctl button{position:fixed;border-radius:50%;background:var(--pan);display:grid;place-items:center;font-weight:900;font-size:15px;line-height:1.1;width:60px;height:60px;box-shadow:inset 0 0 0 1.5px #fff3e255}
+#ctl button.on{background:#ffb98a;color:#2b1530}
+#ctl #bZ{right:22px;bottom:44px;width:104px;height:104px;font-size:22px;background:conic-gradient(#3fa9b8 var(--p,0%),#14314abb 0)}
+#bZ.full{background:var(--bolt)!important;color:#12233a;animation:pu .7s infinite alternate}
+@keyframes pu{to{box-shadow:0 0 26px 6px #8ff0ffaa}}
+#mute{position:fixed;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:var(--pan);font-size:12px;font-weight:700;z-index:5}
+#msg{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;font:400 40px/1.15 "Yuji Boku",serif;text-shadow:0 2px 16px #14314a,0 0 4px #14314a;opacity:0;transition:opacity .3s}
+#msg small{display:block;font:700 16px/1.5 "Zen Kaku Gothic New",sans-serif}
+#talk{position:fixed;left:14px;right:14px;max-width:420px;top:134px;background:#14314ac9;padding:9px 14px 10px;border-radius:5px;pointer-events:none;opacity:0;transition:opacity .3s;font-weight:700;font-size:15px}
+#talk b{display:block;font-size:13px;color:#8ff0ff}#talk.foe b{color:#ff8a78}#talk.haru b{color:#ffd27a}
+#story{justify-content:flex-end;padding-bottom:max(84px,11vh);background:linear-gradient(transparent 40%,#14314ad0 74%);cursor:pointer}
+#line{font:400 clamp(22px,6.2vw,38px)/1.75 "Yuji Boku",serif;white-space:pre-line;margin:0 0 26px;text-shadow:0 2px 18px #14314a,0 0 5px #14314a}
+#line.in{animation:li .9s both}@keyframes li{from{opacity:0;transform:translateY(10px)}}
+#ctl #bR{right:132px;bottom:40px;width:84px;height:84px;font-size:17px;background:conic-gradient(#2f9e6a var(--p,0%),#14314abb 0)}#ctl #bR[hidden]{display:none}#bR.full{background:#9af0b8!important;color:#12331f;animation:pu .7s infinite alternate}
+#evo{justify-content:flex-end;background:linear-gradient(transparent 42%,#14314ae0 66%);cursor:pointer;padding-bottom:max(30px,5vh)}
+#evo h2{font:400 clamp(40px,12vw,64px)/1.1 "Yuji Boku",serif;margin:6px 0 0;text-shadow:0 2px 16px #14314a}#evo p{margin:2px 0 14px;font-weight:700}
+#ed{display:flex;gap:9px}#ed i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff4dc}#ed i.on{background:#ffd23e;box-shadow:none}
+#el{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;text-align:left;max-width:400px;margin-bottom:18px;font-size:15px}#el b{color:#ffd23e;white-space:nowrap}
+.card canvas{position:static;width:72px;height:72px;border-radius:8px;flex:none}.card u{display:block;text-decoration:none;font-size:13px;font-weight:900;color:#1f6fae}.card strong{display:block;font-size:14px;color:#b8381f}.card small{display:block;font-size:13px;color:#7a6a20;font-weight:700}
+#skip{position:fixed;right:14px;bottom:24px}
+#pick h2{font-size:32px}
+.card{display:flex;align-items:center;gap:12px;padding:10px 12px}.card div{flex:1;min-width:0}
+.card i{font:400 30px/52px "Yuji Boku",serif;width:52px;height:52px;border-radius:50%;background:#a8302a;text-align:center;flex:none;color:#fff4dc}.card.pas i{background:#2c5a66}
+.card em{align-self:flex-start;font-style:normal;font-size:13px;font-weight:700;color:#b04a22;flex:none}
+.card.ev{background:#ffdf7a;box-shadow:0 0 0 2px #ffd23e,0 0 30px #ffb02e88}.card.ev i{background:#ffd23e;color:#5a1a10}
+#hint{position:fixed;left:14px;bottom:160px;width:min(calc(100vw - 28px),280px);pointer-events:none;font-weight:700;font-size:15px;background:var(--pan);padding:7px 12px;border-radius:4px;opacity:0;transition:opacity .3s}
+@media(prefers-reduced-motion:reduce){#line.in{animation:none}}
+@media(max-height:520px){h1{font-size:72px;margin:0}#title{padding:12px}.cards{grid-template-columns:repeat(3,1fr);width:min(100%,800px)}.card{flex-wrap:wrap;gap:8px}.card div{flex-basis:100%;order:3}#rank{font-size:52px}#end h2{font-size:28px}#sum{margin:4px;grid-template-columns:repeat(4,auto)}.go{padding:8px 40px;min-height:46px}#msg{top:22%}#evo{background:linear-gradient(90deg,transparent 30%,#14314ae0 58%);align-items:flex-end;justify-content:center}#el{max-width:46vw}#ed,#evo h2,#evo p,#evo .go{margin-right:4vw}#talk{left:50%;right:auto;width:400px;transform:translateX(-50%);top:auto;bottom:16px}.how{margin-bottom:8px}}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="hud"></canvas>
+<div id="msg"></div><div id="hint"></div>
+<div id="talk"><b id="tw"></b><span id="tt"></span></div>
+<div id="ctl" hidden><button id="bZ">げっぷ</button><button id="bR" hidden>雨ごい</button></div>
+<button id="mute">音 入</button>
+<div id="title" class="scr"><div><h1>嵐喰い</h1><p>飛ばされた鯉のぼり、おなかをすかせて空へ</p></div>
+<div><div class="how">
+<div><b>なぞる</b>　泳ぐ。口に入った敵を食べる</div>
+<div><b>たたく</b>　近くの敵に飛びかかる</div>
+<div><b>はじく</b>　その方向へ飛ぶ。真後ろも</div>
+<div><b>げっぷ</b>　まわりを焼いて、ごちそうにする</div></div>
+<button class="go" id="start" disabled>読み込み中</button><p id="best"></p></div></div>
+<div id="story" class="scr" hidden><p id="line"></p><small>タップで進む</small><button class="sub" id="skip">飛ばす</button></div>
+<div id="evo" class="scr" hidden><div id="ed"></div><h2 id="en"></h2><p id="es"></p><div id="el"></div><div class="go">つづける</div></div>
+<div id="pick" class="scr" hidden><h2 id="plv"></h2><div class="cards" id="cards"></div></div>
+<div id="end" class="scr" hidden><h2 id="eh"></h2><div id="rank"></div><div id="sum"></div><button class="go" id="again">もう一度</button><button class="sub" id="top">最初から</button><button class="sub" id="copy">結果をコピー</button></div>
+<script src="models.js"></script>
+<!--js--><link rel="modulepreload" href="../assets/arashi-KN7LUQ3K.js"><script type="module" src="../assets/arashi-KN7LUQ3K.js"></script><!--/js-->
+</body></html>
