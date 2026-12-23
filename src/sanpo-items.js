@@ -4,6 +4,7 @@ import {T,R1,tex} from './kit.js';
 import {PROPS} from './sanpo-props.js';
 import {Photo} from './sanpo-photo.js';
 import {good,shatter,pool,solid,spill} from './sanpo-cast3.js';
+import {things} from './sanpo-secret.js';
 const F='"Yusei Magic","Noto Sans CJK JP",sans-serif',hp=Math.PI/2;
 const CARD=tex(512,256,(x,w,h)=>{for(const o of [0,256]){x.fillStyle='#a9835a';x.fillRect(o,0,256,256);for(let i=0;i<256;i+=3){x.fillStyle=`rgba(${Math.random()<.5?'80,54,30':'206,170,124'},.10)`;x.fillRect(o,i,256,2)}for(let i=0;i<110;i++){x.fillStyle=`rgba(60,40,22,${R1(.03,.12)})`;x.beginPath();x.ellipse(o+R1(256),R1(256),R1(4,34),R1(2,12),R1(3),0,7);x.fill()}x.strokeStyle='#6a4c2c';x.lineWidth=5;x.strokeRect(o+2,2,252,252);x.fillStyle='#cdb388cc';x.fillRect(o+104,0,48,o?256:70);x.fillStyle='#ffffff30';x.fillRect(o+108,0,6,o?256:70)}x.fillStyle='#4a2218';x.font=`44px ${F}`;x.textAlign='center';x.fillText('われもの',128,150);x.font=`24px ${F}`;x.fillText('（たぶん）',128,184);x.fillStyle='#4a2218';for(const q of [44,212]){x.beginPath();x.moveTo(q,206);x.lineTo(q-11,222);x.lineTo(q+11,222);x.fill();x.fillRect(q-4,220,8,20)}});
 const white=(g,c=[1,1,1])=>{const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set(c,i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
@@ -23,6 +24,8 @@ export const items=scene=>{
  P('hyd','あじさい',4200,plant('hyd',1.1),'wall',10,8,{snd:'pot',c:'#7a80c8',w:.4,d:.4}),P('bush','植木鉢',3800,plant('bush',1.45),'wall',11,8,{snd:'pot',c:'#5a7a34',w:.34,d:.34}),P('oak','高い植木',28000,plant('oak',1.6),'wall',11,6,{snd:'pot',c:'#4a6a9a',w:.34,d:.34}),
  ...[0,1,2,3,4,5,6,7].map(i=>P('vb'+i,'電飾看板',64000,blade('vb'+i),'wall',10,3,{snd:'glass',c:['#b21e16','#183c78','#1c543c','#143a6e','#c48414','#6e1e5a','#147850','#78461e'][i],w:.3,d:.36})),
  S('vend','自販機',680000,face(PROPS.vend.g()),'wall',7,{hz:1,c:'#c81a1c',sp:'can'}),S('kei','軽トラ',1280000,good('kei'),'goods',5,{hz:1,c:'#e6e2da',sp:'load'}),S('rope','',0,rope(),'wall',60)]);
+ // strays from the other games
+ const Z=things();for(const [k,n,yen,cut,o] of [['bell','除夜の鐘',3200000,18,{snd:'bell',c:'#6a7452',d:.85,w:.5}],['mochi','鏡餅',3800,14,{snd:'soft',c:'#f4efe6'}],['daruma','だるま',12000,16,{snd:'pot',c:'#c02018'}],['toire','トイレ',240000,16,{snd:'glass',c:'#f0ece6'}],['neko','まねき猫',55000,16,{snd:'pot',c:'#f4efe6'}],['santa','サンタの袋',2400000,14,{snd:'soft',c:'#c02018'}]]){I[k]=P(k,n,yen,Z[k],Z.tex,cut,1,{...o,tag:1})[1];I[k].sec=1}I.gold=S('gold','金の自販機',7777777,Z.gold,Z.tex,1,{hz:1,c:'#f0c040',sp:'can'})[1];I.gold.sec=1;I.gold.w=I.gold.d=.5;
  I.vend.w=I.vend.d=.48;I.kei.w=1.66;I.kei.d=.74;
  // what comes out
  const C=T.CylinderGeometry,can=new C(.056,.056,.2,12,3),cp=can.attributes.position;white(can);for(let i=0;i<cp.count;i++){const y=cp.getY(i);if(Math.abs(y)>.09){cp.setX(i,cp.getX(i)*.86);cp.setZ(i,cp.getZ(i)*.86)}}const cg=can.toNonIndexed(),cc=cg.attributes.color,cy=cg.attributes.position;for(let i=0;i<cc.count;i+=3)if(Math.abs(cy.getY(i)+cy.getY(i+1)+cy.getY(i+2))>.24)for(let j=i;j<i+3;j++)cc.setXYZ(j,.5,.52,.54);cg.computeVertexNormals();
