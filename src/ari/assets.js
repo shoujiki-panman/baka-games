@@ -1,0 +1,35 @@
+// 素材の読み込み：写真からの光、焼き込んだ質感、Blenderのメッシュ
+import{THREE,renderer}from'./core.js';
+export const A={};let M;
+const TX={ant:2,rocks:2,queen:2,brood:2,soil:2,grass:1,leaf:1,bark:1,petal:1};
+const img=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);const b=URL.createObjectURL(await r.blob());return new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ng(new Error(u));i.src=b})};
+export async function load(prog){const L=[];for(const k in TX)for(const s of TX[k]==2?['c','n','r']:['c','n'])L.push([k+'_'+s,k+'_'+s+'.webp']);L.push(['straw_c','straw_c.webp'],['soil_h','soil_h.png'],['park','park.png']);let n=0;const tot=L.length+3,tick=k=>prog((n+=k)/tot);
+ const jm=import(/* 巣とアリの形 */ new URL('a/models.js?v=1',document.baseURI).href).then(m=>{M=m.MODELS;A.nest=m.NEST;tick(3)});
+ await Promise.all(L.map(async([k,f])=>{const i=await img(new URL('a/'+f+'?v=1',document.baseURI).href);if(k==='soil_h'||k==='park'){const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true,colorSpace:'srgb'});x.drawImage(i,0,0);A[k]={d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}}else{const t=new THREE.Texture(i);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(k.endsWith('_c'))t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;A[k]=t}tick(1)}));await jm;
+ // 光
+ {const{d,w}=A.park,h=256,f=new Float32Array(w*h*4);for(let i=0;i<w*h;i++){const e=2**(d[(i+w*h)*4]-128)/255,r=d[i*4]*e,g=d[i*4+1]*e,b=d[i*4+2]*e,l=(r+g+b)/3,k=Math.min(1,7/Math.max(r,g,b,.001));f[i*4]=(r*.72+l*.28)*k;f[i*4+1]=(g*.72+l*.28)*k;f[i*4+2]=(b*.72+l*.28)*k;f[i*4+3]=1}
+  // 画像は上から、テクスチャは下から
+  const q=new Float32Array(f.length);for(let y=0;y<h;y++)q.set(f.subarray(y*w*4,(y+1)*w*4),(h-1-y)*w*4);
+  const t=new THREE.DataTexture(q,w,h,THREE.RGBAFormat,THREE.FloatType);t.mapping=THREE.EquirectangularReflectionMapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;const P=new THREE.PMREMGenerator(renderer);A.env=P.fromEquirectangular(t).texture;P.dispose();t.dispose()}}
+const un=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+export function geo(name,part){const m=M[name],k='g_'+name;const B=A[k]??=(()=>{const p=un(m.p,Int16Array),P=new Float32Array(p.length);for(let i=0;i<p.length;i++)P[i]=p[i]/32767*m.s;const o={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(un(m.n,Int8Array),3,true),...(m.u?{uv:new THREE.BufferAttribute(un(m.u,Uint16Array),2,true)}:{}),...(m.a?{ao:new THREE.BufferAttribute(un(m.a,Uint8Array),1,true)}:{}),i:un(m.i,m.w?Uint32Array:Uint16Array)};if(m.l){const l=un(m.l,Int16Array),L=new Float32Array(l.length);for(let i=0;i<l.length;i++)L[i]=l[i]/32767*4.5;o.leg=new THREE.BufferAttribute(L,4)}return o})();
+ const g=new THREE.BufferGeometry();for(const a of['position','normal','uv','leg','ao'])if(B[a])g.setAttribute(a,B[a]);let ix=B.i;if(typeof part==='number'){let o=0;for(let i=0;i<part;i++)o+=m.g[i];ix=ix.slice(o,o+m.g[part])}else if(part){const o=[];for(let i=0;i<ix.length;i+=3)if(part(B.leg.getX(ix[i]),B.leg.getY(ix[i]),B.leg.getZ(ix[i]),Math.round(B.leg.getW(ix[i]))))o.push(ix[i],ix[i+1],ix[i+2]);ix=new ix.constructor(o)}
+ g.setIndex(new THREE.BufferAttribute(ix,1));g.computeBoundingSphere();return g}
+export const pbr=(n,o={})=>new THREE.MeshStandardMaterial({map:A[n+'_c'],normalMap:A[n+'_n'],...(A[n+'_r']?{roughnessMap:A[n+'_r'],aoMap:A[n+'_r'],roughness:1}:{}),...o});
+// 葉の裏へ光が抜ける
+export function leafy(m,k,tint='vec3(1.15,1.25,.45)',wind){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_pars_fragment>',THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',`reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );reflectedLight.directDiffuse += saturate(-dot(geometryNormal,directLight.direction)*.9+.1)*directLight.color*BRDF_Lambert(material.diffuseColor)*${tint}*${k.toFixed(2)};`));
+ if(wind){s.uniforms.wt=wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wt;').replace('#include <begin_vertex>','vec3 transformed=position;transformed.z+=position.y*position.y*.035*sin(wt*1.2+instanceMatrix[3].x*.4);')}};return m}
+// 見える範囲だけ描く
+export class Field{constructor(scene,g,m,max,far=70,sh=true){this.L=[];this.m=new THREE.InstancedMesh(g,m,max);this.m.frustumCulled=false;this.m.castShadow=this.m.receiveShadow=sh;this.m.count=0;this.far=far;this.n=max;scene.add(this.m);if(m.alphaTest){this.m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:m.map,alphaTest:m.alphaTest,side:THREE.DoubleSide})}}
+ add(mt,c=[1,1,1],r=1){const e=mt.elements;this.L.push({mt:mt.clone(),c,x:e[12],z:e[14],r})}
+ cull(px,pz,fx,fz,skip){let n=0;for(const o of this.L){if(skip?.(o))continue;const dx=o.x-px,dz=o.z-pz,d=Math.hypot(dx,dz);if(d>this.far+o.r)continue;if(d>13+o.r&&dx*fx+dz*fz<d*.05)continue;if(n>=this.n)break;this.m.setMatrixAt(n,o.mt);this.m.setColorAt(n,TC.setRGB(...o.c));n++}this.m.count=n;this.m.instanceMatrix.needsUpdate=true;if(this.m.instanceColor)this.m.instanceColor.needsUpdate=true}}
+const TC=new THREE.Color();
+
+// アリの群れ：向きと足もとの面、歩いている度合いを1匹ずつ指定できる
+const X=new THREE.Vector3(),Y=new THREE.Vector3(),Z=new THREE.Vector3(),MM=new THREE.Matrix4(),SV=new THREE.Vector3();
+export class Ants{constructor(scene,name,n,clk,o={}){const g=geo(name);this.mv=new THREE.InstancedBufferAttribute(new Float32Array(n),1);g.setAttribute('mv',this.mv);const m=pbr(name==='queen'?'queen':'ant',{envMapIntensity:.95,...o});
+  m.onBeforeCompile=s=>{s.uniforms.ct=clk;const f='float fi=float(gl_InstanceID),ph=ct*19.+fi*2.1+leg.w*3.14159,lg=step(.5,leg.w)*step(leg.w,2.5),ag=step(2.5,leg.w)*step(leg.w,3.5),aa=(lg*mv*.34*sin(ph)*sign(leg.x)+ag*.2*sin(ct*4.3+fi*3.+leg.x*4.)),ca=cos(aa),sa=sin(aa);';s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float ct;attribute vec4 leg;attribute float mv;').replace('#include <beginnormal_vertex>',f+'vec3 objectNormal=normal;objectNormal.xz=vec2(ca*normal.x+sa*normal.z,-sa*normal.x+ca*normal.z);').replace('#include <begin_vertex>','vec3 transformed=position-leg.xyz*(lg+ag);transformed.xz=vec2(ca*transformed.x+sa*transformed.z,-sa*transformed.x+ca*transformed.z);transformed+=leg.xyz*(lg+ag);transformed.y+=lg*mv*smoothstep(.2,1.6,abs(position.x))*.26*max(0.,cos(ph));transformed.y+=(1.-lg)*.03*sin(ct*1.7+fi*2.);')};
+  this.m=new THREE.InstancedMesh(g,m,n);this.m.frustumCulled=false;this.m.castShadow=this.m.receiveShadow=true;this.m.count=0;scene.add(this.m)}
+ clear(){this.m.count=0}
+ put(p,fwd,up,s,mv=1){const i=this.m.count;if(i>=this.mv.count)return;Y.copy(up).normalize();Z.copy(fwd).negate();Z.addScaledVector(Y,-Z.dot(Y)).normalize();X.crossVectors(Y,Z);MM.makeBasis(X,Y,Z).scale(SV.setScalar(s)).setPosition(p);this.m.setMatrixAt(i,MM);this.mv.array[i]=mv;this.m.count++}
+ done(){this.m.instanceMatrix.needsUpdate=true;this.mv.needsUpdate=true}}

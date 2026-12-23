@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>3ミリの一日</title>
+<meta name="description" content="3ミリのアリになって、スミレの種を巣の奥の女王のもとまで運ぶ。点数も時間制限もない、4分の一生。">
+<meta property="og:title" content="3ミリの一日"><meta property="og:description" content="3ミリのアリになって、スミレの種を巣の奥の女王のもとまで運ぶ。点数も時間制限もない、4分の一生。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/ari/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/ari/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="3ミリの一日"><meta name="twitter:description" content="3ミリのアリになって、スミレの種を巣の奥の女王のもとまで運ぶ。点数も時間制限もない、4分の一生。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/ari/thumb.jpg">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="../fonts/ari.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>@font-face{font-family:"Zen Old Mincho";src:url(../fonts/ari.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:500 17px/1.8 "Zen Old Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;user-select:none;-webkit-user-select:none;word-break:auto-phrase}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+[hidden]{display:none!important}
+#black,#flash{position:fixed;inset:0;background:#000;pointer-events:none}#flash{opacity:0}
+.ui{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 14px #000,0 0 3px #000a}
+h1{font-weight:700;font-size:clamp(44px,13.5vw,92px);line-height:1.15;margin:0;letter-spacing:.02em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:48px;pointer-events:auto;text-shadow:inherit}
+button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#title{display:flex;flex-direction:column;justify-content:space-between;padding:15vh 26px 44px;background:linear-gradient(#0008,#0000 45%,#000b)}
+#title p{margin:14px 0 0;font-size:18px;max-width:22em}
+.big{font-size:22px;font-weight:700;border:1px solid #fffc;border-radius:99px;padding:8px 40px;align-self:flex-start;background:#0005}
+#line{position:absolute;left:24px;right:24px;top:15%;text-align:center;font-size:clamp(20px,5.4vw,30px);font-weight:700;line-height:1.7;opacity:0;transition:opacity .7s;text-wrap:balance;white-space:pre-line}
+#line.mid{top:42%}
+#act{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:16px;opacity:0;transition:opacity .5s}
+#ring{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;opacity:0;transition:opacity .4s}
+#ring circle{fill:none;stroke:#fff5;stroke-width:3}#ring .p{stroke:#fff;stroke-dasharray:283;stroke-dashoffset:283;transform:rotate(-90deg);transform-origin:50% 50%}
+#end{overflow-y:auto;pointer-events:auto;padding:12vh 26px 50px;background:#0009}
+#end h2{font-size:30px;margin:0 0 4px;font-weight:700}#end h3{font-size:19px;margin:26px 0 2px}#end p{margin:0;max-width:34em}#end .big{text-decoration:none}#end a{color:#fff;text-underline-offset:4px}
+#end .row{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0 6px}
+#mute{position:fixed;right:8px;top:8px;width:48px;z-index:5;padding:12px;opacity:.8}#mute svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;display:block}
+#mute[aria-pressed=true] .w,#mute[aria-pressed=false] .x{display:none}
+#pops{display:none}
+#load{position:fixed;inset:0;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="black"></div><div id="flash"></div><div id="load">…</div>
+<div class="ui" id="play" hidden><div id="line"></div><div id="act"></div><div id="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="45"/><circle class="p" cx="48" cy="48" r="45"/></svg></div><div id="pops"></div></div>
+<section class="ui" id="title" hidden><div><h1>3ミリの一日</h1><p>あなたは、一匹のアリ。<br>点数も、時間制限もありません。</p></div><button class="big" id="go">はじめる</button></section>
+<section class="ui" id="end" hidden>
+ <h2>3ミリの一日</h2><p>あなたが運んだのは、スミレでした。</p>
+ <div class="row"><button class="big" id="again">もう一度</button><a class="big" href="../">ほかのゲーム</a></div>
+ <h3>スミレは、アリを雇っている</h3><p>種に付いた白いかたまりは「エライオソーム」。種が育つためには要らない、アリへのごちそうです。アリは巣に運んで白い所だけを食べ、かたい種は傷つけずに捨てます。日本にいるトビイロシワアリの観察でも、白い所を外された種が巣穴から捨てられました。北海道では、あなたが演じたトビイロケアリの仲間も、スミレの種を運ぶアリとして調べられています。</p>
+ <h3>匂いの道</h3><p>良いエサを見つけたアリほど、帰り道に匂いを濃く付けます。仲間はその匂いをたどって出てきます。</p>
+ <h3>のびあがる幼虫</h3><p>幼虫は自分で歩けません。ヤマアリの仲間などでは、体をのばして空腹を伝えることが確かめられています。</p>
+ <h3>外で働くのは、年をとったアリ</h3><p>若いアリは巣の奥で子守りをし、年をとると外へ出ます。オオアリの全員に番号を付けて41日間追った研究で、はっきり示されました。外は危ないので、残りの命が短いアリが出ていく、と考えられています。</p>
+ <h3>女王は20年以上生きることもある</h3><p>働きアリの寿命は、それよりずっと短いものです。</p>
+ <h3>つくりごとの部分</h3><p>巣の中は本当は真っ暗です。触角で感じる世界を、光に置きかえて見せています。部屋の形と時間の長さも、短い物語に合わせて縮めました。</p>
+ <h3>もとにした資料</h3><p><a href="https://www.hitohaku.jp/publication/book/kyousei7_063.pdf">アリに種子を運ばせる植物たち（人と自然の博物館）</a><br><a href="https://www.mdpi.com/2075-4450/17/7/677">アリによる種子散布の総説（Insects, 2026）</a><br><a href="https://link.springer.com/article/10.1007/BF01201674">匂いの道の実験（Beckersほか）</a><br><a href="https://www.frontiersin.org/article/10.3389/fevo.2019.00398/full">幼虫のおねだり（Peignierほか, 2019）</a><br><a href="https://www.nature.com/articles/nature.2013.12833">年齢と仕事（Merschほか, Nature News）</a><br><a href="https://www.rug.nl/research/gelifes/tres/publications/_pdf/Kramer_etal_ExpGerontol_2016.pdf">寿命（Kramerほか, 2016）</a></p>
+</section>
+<button id="mute" aria-label="音を消す" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="w" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="x" d="m17 9.500 5 5m0-5-5 5"/></svg></button>
+<!--js--><link rel="modulepreload" href="../assets/ari-RSFMPUM2.js"><script type="module" src="../assets/ari-RSFMPUM2.js"></script><!--/js-->
+</body>
+</html>

@@ -18,6 +18,7 @@
 - [ちょっと散歩](https://shoujiki-panman.github.io/baka-games/sanpo/): 柴犬の散歩に出たら、飼い主が鉄球になった。犬を動かすと、遅れて飛んでくる。勢いがつけば1周する。隠し要素16個。
 - [日程調整](https://shoujiki-panman.github.io/baka-games/nittei/): AI秘書どうしが、殴り合って予定を決める。字幕だけは、丁寧なビジネス敬語。
 - [らくがき発車](https://shoujiki-panman.github.io/baka-games/rakugaki/): 机に指で車を描くと、ヘタなまま走りだす。煙が出たら叩いて直し、壊れたらつまんで積む。カメラで遊ぶAR。
+- [3ミリの一日](https://shoujiki-panman.github.io/baka-games/ari/): 3ミリのアリになって、スミレの種を巣の奥の女王まで運ぶ。点数も時間制限もない、4分の一生。
 - [嵐喰い](https://shoujiki-panman.github.io/baka-games/arashi/): 飛ばされた鯉のぼりが、食べて、げっぷで焼いて、竜になる。雷さまから雨を取り返せ。
 
 ## 作り方
@@ -35,4 +36,6 @@ python3 tools/blender/man.py OUT && python3 tools/blender/dog.py OUT && python3 
 ```
 python3 tools/blender/arashi.py arashi/models.js
 ```
+3ミリの一日のアリ・女王・幼虫・種・巣の形と質感は Blender と Python で作り、`ari/a/` に書き出しています。光は [@pmndrs/assets](https://github.com/pmndrs/assets)（CC0）の実写データです。生態の出典は、遊び終わったあとの画面に載せています。
+
 `fonts/` は使う文字だけを抜き出したもの（元フォントは SIL Open Font License、`fonts.py` で作成）。

@@ -1,0 +1,18 @@
+// スミレ：花・葉・はじけた実
+import{THREE,R,V,mesh,limb,std,lump}from'./core.js';
+import{A,geo,pbr,leafy}from'./assets.js';
+let mats;const M=()=>mats??={petal:leafy(new THREE.MeshStandardMaterial({map:A.petal_c,normalMap:A.petal_n,side:THREE.DoubleSide,roughness:.55,alphaTest:.5}),1.1,'vec3(1.25,.8,1.35)'),leaf:leafy(pbr('leaf',{side:THREE.DoubleSide,roughness:.42,alphaTest:.5,color:'#cfe8b8'}),1.1),stem:std({color:'#6f8f45',roughness:.5}),pod:std({color:'#a99a5e',roughness:.6,side:THREE.DoubleSide}),yel:std({color:'#f2b01e',roughness:.5}),seed:pbr('brood')};
+const petalG=(b,c)=>{const g=new THREE.PlaneGeometry(1,1,12,16),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i)+.5;p.setXYZ(i,x*.95,y*(1-.12*b*y),b*y*y*.45-c*x*x*.9+.02*Math.sin(y*19+x*14)*y)}g.computeVertexNormals();return g};
+const leafG=()=>{const g=new THREE.PlaneGeometry(1,1,12,14),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i)*2,y=p.getY(i)+.5;p.setXYZ(i,x*.42,y*(1-.1*y),.16*Math.abs(x)-.35*y*y+.02*Math.sin(y*20+x*6));u.setXY(i,.5+u.getX(i)*.5,u.getY(i)*.5)}g.computeVertexNormals();return g};
+let G;const put=(m,s)=>{m.traverse(o=>{if(o.isMesh&&o.material.alphaTest)o.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:o.material.map,alphaTest:.5,side:THREE.DoubleSide})});return m};
+export function bloom(){const m=M();G??={up:petalG(-.5,.15),low:petalG(.55,-.12),leaf:leafG()};const g=new THREE.Group();
+ // 上2枚・横2枚・下1枚（奥に距がある）
+ for(const[z,s,t]of[[.42,7.4,-.35],[-.42,7.4,-.35],[1.95,7.2,.25],[-1.95,7.2,.25],[Math.PI,8.6,.38]]){const q=mesh(z===Math.PI?G.low:G.up,m.petal,null,g);q.scale.set(s*(z===Math.PI?1.02:.92),s,s);q.rotation.set(t,0,z,'ZYX')}
+ const c=mesh(new THREE.SphereGeometry(.62,14,10),m.yel,[0,-.25,.75],g);c.scale.set(1,1.1,.8);mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(0,-.3,-.2),V(0,-.2,-3.4),V(0,1.3,-5)),12,.72,10),std({color:'#7a55bd',roughness:.6}),null,g);mesh(new THREE.SphereGeometry(.74,12,10),std({color:'#7a55bd',roughness:.6}),[0,1.3,-5],g);for(let i=0;i<5;i++){const s=mesh(new THREE.ConeGeometry(.8,3.2,5),m.stem,[Math.cos(i*1.257)*1,Math.sin(i*1.257)*1,-.9],g);s.scale.z=.3;s.rotation.set(1.2,0,i*1.257)}
+ return put(g)}
+const arc=(a,b,w,h)=>new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a,V((a.x+b.x)/2*.7,b.y*h,(a.z+b.z)/2*.7),b),18,w,8);
+export function violet({flowers=2,leaves=7,h=30,pod=false}={}){const m=M(),g=new THREE.Group();G??={up:petalG(-.5,.15),low:petalG(.55,-.12),leaf:leafG()};g.fl=[];
+ for(let i=0;i<leaves;i++){const a=i*2.4+R(.5),L=R(.32,.62)*h,r=R(.25,.45)*h,e=V(Math.cos(a)*r,L,Math.sin(a)*r);mesh(arc(V(Math.cos(a)*.6,-1,Math.sin(a)*.6),e,.42,1.05),m.stem,null,g);const l=mesh(G.leaf,m.leaf,e.toArray(),g);l.scale.setScalar(R(.42,.6)*h);l.rotation.set(-1.15+R(-.2,.2),Math.PI/2-a,0,'YXZ');l.rotation.y=Math.atan2(Math.cos(a),Math.sin(a));l.rotation.x=.95+R(-.2,.2)}
+ for(let i=0;i<flowers;i++){const a=i*2.1+.6,e=V(Math.cos(a)*h*.22,h*R(.86,1.12),Math.sin(a)*h*.22);mesh(arc(V(0,-1,0),e,.38,1.12),m.stem,null,g);const f=bloom();f.position.copy(e);f.rotation.set(.12,a*.0+R(-.5,.5),R(-.1,.1),'YXZ');g.add(f);g.fl.push(f)}
+ if(pod){const e=V(-4,h*.62,3);mesh(arc(V(0,-1,0),e,.4,1.25),m.stem,null,g);const p=new THREE.Group();for(let i=0;i<3;i++){const v=new THREE.Group(),s=mesh(new THREE.SphereGeometry(1,18,10,0,Math.PI),m.pod,null,v);s.scale.set(1.5,3.4,1.1);s.rotation.x=0;for(let k=0;k<4;k++){const q=mesh(geo('brood',1),m.seed,[0,-1.8+k*1.2,.1],v);q.scale.setScalar(.62);q.rotation.set(R(3),R(3),R(3))}v.rotation.set(1.25,i*2.094,0,'YXZ');v.position.set(Math.sin(i*2.094)*2.4,.6,Math.cos(i*2.094)*2.4);p.add(v)}p.position.copy(e);g.add(p)}
+ return put(g)}
