@@ -4,6 +4,7 @@
 
 遊ぶ: https://shoujiki-panman.github.io/baka-games/
 
+- [布団から出社](https://shoujiki-panman.github.io/baka-games/futon/): 始業60秒前。布団から出ずに、腕だけを会社まで伸ばす。つかんだ物は、全部部屋に帰ってくる。称号は32種類。
 - [徒歩5分（広告による）](https://shoujiki-panman.github.io/baka-games/toho/): 「徒歩5分」と書いてしまった不動産屋が、本当に5分で着く。走ったら失格。お客様の声は41種類。
 - [逃げそうめん](https://shoujiki-panman.github.io/baka-games/somen/): そうめんになって、空から降ってくる巨大な箸から逃げ切れ。
 - [超音速土下座](https://shoujiki-panman.github.io/baka-games/dogeza/): 時速1200kmで滑って、社長の靴の直前で止まれ。
@@ -39,6 +40,8 @@ python3 tools/blender/man.py OUT && python3 tools/blender/dog.py OUT && python3 
 python3 tools/blender/arashi.py arashi/models.js
 ```
 3ミリの一日のアリ・女王・幼虫・種・巣の形と質感は Blender と Python で作り、`ari/a/` に書き出しています。光は [@pmndrs/assets](https://github.com/pmndrs/assets)（CC0）の実写データです。生態の出典は、遊び終わったあとの画面に載せています。
+
+布団から出社の手・人・猫・たぬきなどの形は `tools/futon-shapes.py` で作り、`src/futon-meshes.js` に書き出しています。
 
 `fonts/` は使う文字だけを抜き出したもの（元フォントは SIL Open Font License、`fonts.py` で作成）。
 

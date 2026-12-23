@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>布団から出社</title>
+<meta name="description" content="始業60秒前、布団から出ずに、腕だけを会社まで1.6km伸ばす。つかんだ物は、全部部屋に帰ってくる。親指1本で遊べます。">
+<meta property="og:title" content="布団から出社"><meta property="og:description" content="始業60秒前、布団から出ずに、腕だけを会社まで1.6km伸ばす。つかんだ物は、全部部屋に帰ってくる。親指1本で遊べます。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/futon/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/futon/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="布団から出社"><meta name="twitter:description" content="始業60秒前、布団から出ずに、腕だけを会社まで1.6km伸ばす。つかんだ物は、全部部屋に帰ってくる。親指1本で遊べます。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/futon/thumb.jpg">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:"Shippori Mincho B1";src:url(../fonts/futon.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Zen Kaku Gothic New";src:url(../fonts/futon-k.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Zen Kaku Gothic New";src:url(../fonts/body.woff2) format("woff2");font-weight:500 700;font-display:swap}
+:root{--ink:#fff8ea;--blue:#2f6fd0;--red:#e2452f;--paper:#f6efdd;--dark:#17202e;--g:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP",sans-serif;--m:"Shippori Mincho B1","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1420;color:var(--ink);font:500 16px/1.5 var(--g);overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}button{font:inherit;color:inherit;border:0;cursor:pointer}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 60%,#060b1655)}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 12px) 16px 0;text-align:center}
+#clk{font:900 clamp(44px,13vw,68px)/1 var(--g);font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #0009}#clk.hot{color:#ff6a4f}
+#way{position:relative;height:6px;margin:10px auto 0;max-width:420px;background:#0007;border-radius:3px}#way i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:repeating-linear-gradient(90deg,#fff3da 0 8px,var(--blue) 8px 16px)}
+#way b{position:absolute;top:10px;font:700 13px/1 var(--g);text-shadow:0 1px 4px #000}
+#len{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);font:900 24px/1 var(--g);font-variant-numeric:tabular-nums;text-shadow:0 2px 8px #000a}
+#msg{position:absolute;left:12px;right:12px;top:24%;font:900 clamp(26px,8vw,42px)/1.15 var(--g);text-shadow:0 3px 0 #0b1322,0 0 18px #0b1322aa}#msg small{display:block;font:700 17px/1.4 var(--g)}
+#msg.p{animation:pop .9s both}@keyframes pop{0%{transform:scale(.6);opacity:0}14%{transform:scale(1.12);opacity:1}26%{transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#hint{position:absolute;left:16px;right:16px;bottom:19%;font:900 20px/1.4 var(--g);text-shadow:0 2px 8px #000}
+#ring{position:absolute;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;border:4px solid #fff;border-radius:50%;opacity:0;will-change:transform}#ring.ok{border-color:#5dffa0;border-width:8px}
+#film{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;text-align:center;font:800 clamp(25px,7.2vw,44px)/1.6 var(--m);text-shadow:0 2px 16px #000}
+#film::before,#film::after{content:"";position:absolute;left:0;right:0;height:11%;background:#000}#film::before{top:0}#film::after{bottom:0}
+#ttl{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 7vh) 20px calc(env(safe-area-inset-bottom) + 5vh);text-align:center;background:linear-gradient(#0a1222cc,transparent 46%,transparent 62%,#0a1222dd)}
+h1{margin:0;font:800 clamp(56px,17.5vw,120px)/1.08 var(--m);text-shadow:0 5px 26px #050a14}#ttl p{margin:.5em 0 0;font:700 17px/1.6 var(--g);text-shadow:0 1px 8px #000}
+.go{min-height:58px;padding:12px 34px;border-radius:6px;background:var(--red);color:#fff;font:900 21px/1.2 var(--g);box-shadow:0 5px 0 #8f2314}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8f2314}
+button:focus-visible{outline:3px solid #ffd23e;outline-offset:3px}
+#best{font:700 15px/1.5 var(--g);margin-top:14px}
+#snd{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);min-width:44px;height:44px;padding:0 10px;background:#0006;border-radius:6px;font:700 13px/1 var(--g)}
+#fl{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#end{position:fixed;left:0;right:0;bottom:0;max-height:64%;overflow-y:auto;touch-action:pan-y;background:var(--paper);color:var(--dark);padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);border-top:12px solid;border-image:repeating-linear-gradient(90deg,#fff3da 0 14px,var(--blue) 14px 28px) 12;animation:up .5s cubic-bezier(.2,.9,.3,1) both}@keyframes up{from{transform:translateY(100%)}}
+#end>div{max-width:560px;margin:auto}#end .t{display:flex;justify-content:space-between;align-items:center;gap:10px;font:900 16px/1.2 var(--g)}
+#st{flex:none;border:3px solid var(--red);color:var(--red);padding:5px 10px;border-radius:4px;transform:rotate(-4deg);font:900 21px/1.1 var(--g)}
+#end h2{margin:12px 0 2px;font:800 clamp(30px,9vw,44px)/1.15 var(--m);text-wrap:balance}#why{margin:0 0 12px;font:700 15px/1.5 var(--g)}
+#say{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}#say li{background:#fff;padding:8px 12px;border-radius:4px;font:500 15px/1.5 var(--g)}#say b{display:block;font:700 13px/1.4 var(--g);color:#5a6475}
+#got{margin:16px 0 0;font:500 14px/1.7 var(--g)}#end .b{display:flex;gap:10px}#end .b button{flex:1}#cp{background:#dcd2b8;border-radius:6px;font:900 16px/1.2 var(--g);min-height:58px}
+@media(orientation:landscape) and (max-height:560px){#end{left:auto;width:min(480px,56%);max-height:100%;height:100%;border-top:0}#msg{top:34%}h1{font-size:64px}#ttl{padding-top:4vh}#hint{bottom:12%}}
+</style></head><body>
+<canvas id="c"></canvas><div id="vig"></div>
+<div id="hud" hidden><div id="clk">8:59:00</div><div id="way"><i></i><b style="left:0">布団</b><b style="right:0">会社</b></div><div id="ring"></div><div id="msg"></div><div id="hint" hidden></div><div id="len"></div></div>
+<div id="film" hidden></div>
+<div id="ttl"><div><h1>布団から<br>出社</h1><p>始業60秒前。布団からは出ない。<br>腕だけ、会社まで伸ばす。</p></div>
+<div><p id="how" style="margin-bottom:16px">なぞって曲がる。指を離すと跳びつく。<br>何かをつかむと、引っぱって加速する。</p><button class="go" id="go" disabled>読み込み中</button><div id="best"></div></div></div>
+<div id="end" hidden><div><div class="t"><span id="tm"></span><span id="st"></span></div><h2 id="nm"></h2><p id="why"></p><ul id="say"></ul><div class="b"><button class="go" id="re">もう一回寝る</button><button id="cp">結果をコピー</button></div><p id="got"></p><p style="margin:12px 0 0"><a href="../" style="color:var(--dark);font:700 15px/2.6 var(--g)">ほかのバカゲー</a></p></div></div>
+<button id="snd">音 入</button><div id="fl"></div>
+<!--in--><script>addEventListener('error',e=>{var g=document.getElementById('go');if(g&&g.disabled)g.textContent='開けません。Safariなどで開いてください'},true);setTimeout(function(){var g=document.getElementById('go');if(g&&g.disabled)g.textContent='時間がかかっています…'},12000)</script><!--/in--><!--js--><link rel="modulepreload" href="../assets/futon-OBMALAWC.js"><script type="module" src="../assets/futon-OBMALAWC.js"></script><!--/js-->
+</body></html>
