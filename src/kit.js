@@ -27,6 +27,8 @@ export function studio(canvas,fovP,fovL){
   s*=ex*(1.-.4*smoothstep(.3,.95,d));s=aces(s);s=mix(vec3(dot(s,vec3(.3,.6,.1))),s,sat);s=mix(s,s*s*(3.-2.*s),.35);s=pow(max(s,0.),vec3(1./2.2));s+=(j-.5)*.016;gl_FragColor=vec4(mix(s,fc,fl),1.);}`});comp.addPass(fin);
  const K={R,scene,cam,comp,fin:fin.uniforms,dpr:Math.min(devicePixelRatio||1,lite?1.5:1.75),W:1,H:1,fov:60};
  K.size=()=>{K.W=innerWidth;K.H=innerHeight;R.setPixelRatio(K.dpr);R.setSize(K.W,K.H,false);comp.setPixelRatio(K.dpr);comp.setSize(K.W,K.H);bloom.setSize(K.W*K.dpr*.5,K.H*K.dpr*.5);cam.aspect=K.W/K.H;K.fov=cam.aspect<1?fovP:fovL;K.por=cam.aspect<1;fin.uniforms.asp.value=cam.aspect;cam.updateProjectionMatrix()};addEventListener('resize',K.size);K.size();cam.fov=K.fov;
+ /* compile for the buffer we really draw into, or every shader is built twice */
+ K.warm=()=>{R.setRenderTarget(comp.readBuffer);const p=R.compileAsync(scene,cam);R.setRenderTarget(null);return p};
  let last=0,fr=0,sl=0;K.go=true;K.loop=f=>{const L=n=>{if(!K.go)return;const d=(n-last)/1000||0;last=n;f(Math.min(.04,d));comp.render();if(d<.2){fr++;if(d>.0235)sl++;if(fr===90){if(sl>50&&K.dpr>.8){K.dpr=Math.max(.75,K.dpr*.8);K.size()}fr=sl=0}}requestAnimationFrame(L)};requestAnimationFrame(L)};
  // sky dome doubles as the source of every reflection
  const su=K.sky={top:{value:new T.Color()},mid:{value:new T.Color()},hor:{value:new T.Color()},sun:{value:new T.Color()},dir:{value:V(0,1,0)},cl:{value:0},st:{value:0},dk:{value:1},uT:{value:0}};K.uT=su.uT;

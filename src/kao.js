@@ -68,5 +68,5 @@ function frame(rdt){const dt=rdt;K.uT.value+=dt;tick(dt);cam.position.set(Math.s
 function start(){audio();hum??=drone(140,.6);reset();auto=false;G.mode='run';show('hud');$('call').textContent='';$('lab').className='k';note('');ui()}
 $('go').onclick=start;$('re').onclick=start;copyBtn($('cp'),()=>`スマホ、顔に落ちる\n${G.res.c}に${G.how} / 残り睡眠 ${G.res.s}${G.res.m!==null?`\n鼻まで最小 ${G.res.m}mm（${G.res.n}回受け止めた）`:''}\nhttps://shoujiki-panman.github.io/baka-games/kao/`);
 $('c').addEventListener('pointerdown',()=>{if(G.mode==='run')tap()});addEventListener('keydown',e=>{if(G.mode==='run'&&!e.repeat&&(e.key===' '||e.key==='Enter')){e.preventDefault();tap()}});
-reset();tick(.016);await K.R.compileAsync(scene,cam);document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='布団に入る';K.loop(frame);
+reset();tick(.016);await K.warm();document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='布団に入る';K.loop(frame);
 window.game={G,K,A,f:frame,tap,lim,phone,hand,stop:()=>K.go=false,start:()=>{start();auto=true},auto:b=>auto=b,run:(n,d=1/60)=>{for(let i=0;i<n;i++)frame(d);K.comp.render()},until:(f,m=20000)=>{let n=0;while(!f(G)&&n++<m)frame(1/60);K.comp.render();return n}};

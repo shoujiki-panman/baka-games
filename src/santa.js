@@ -92,5 +92,5 @@ function frame(rdt){const dt=rdt*G.slow;K.uT.value+=dt;tick(dt);const por=K.por;
 function start(){audio();hum??=drone(700,.5);reset();auto=false;G.mode='run';beat=0;show('hud');$('call').textContent=''}
 $('go').onclick=start;$('re').onclick=start;copyBtn($('cp'),()=>`サンタ、投げる\n${G.res.t}\n配達 ${G.n}軒 / 煙突命中 ${G.res.acc}%\n割った窓 ${G.win}枚 / 目撃 ${G.seen}回\nhttps://shoujiki-panman.github.io/baka-games/santa/`);
 $('c').addEventListener('pointerdown',e=>{if(G.mode==='run')tap(e.clientX,e.clientY)});
-reset();pool.forEach(a=>a[0].visible=true);await K.R.compileAsync(scene,cam);pool.forEach(a=>a[0].visible=false);document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='投げに行く';K.loop(frame);
+reset();pool.forEach(a=>a[0].visible=true);await K.warm();pool.forEach(a=>a[0].visible=false);document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='投げに行く';K.loop(frame);
 window.game={G,K,H,f:frame,tap,scr,chim,stop:()=>K.go=false,start:()=>{start();auto=true},auto:b=>auto=b,run:(n,d=1/60)=>{for(let i=0;i<n;i++)frame(d);K.comp.render()},until:(f,m=20000)=>{let n=0;while(!f(G)&&n++<m)frame(1/60);K.comp.render();return n}};

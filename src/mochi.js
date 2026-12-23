@@ -89,5 +89,5 @@ function frame(dt){K.uT.value+=dt;tick(dt);const top=STR.length*HT,H=top+1.4;let
 function start(){audio();hum??=drone(500,.5);reset();auto=false;G.mode='run';beat=0;show('hud')}
 $('go').onclick=start;$('re').onclick=start;copyBtn($('cp'),()=>`宇宙鏡餅\n高さ ${G.res.a}（${G.n}段）\n来年の運勢：${G.res.l}\nhttps://shoujiki-panman.github.io/baka-games/mochi/`);
 $('c').addEventListener('pointerdown',drop);addEventListener('keydown',e=>{if(e.key===' '&&G.mode==='run'){e.preventDefault();if(!e.repeat)drop()}});
-reset();for(const o of [plane,iss,moon,earth,halo,aur,clouds,mikan])o.visible=true;await K.R.compileAsync(scene,cam);reset();document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='積む';K.loop(frame);
+reset();for(const o of [plane,iss,moon,earth,halo,aur,clouds,mikan])o.visible=true;await K.warm();reset();document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='積む';K.loop(frame);
 window.game={G,K,f:frame,stop:()=>K.go=false,start:()=>{start();auto=true},auto:b=>auto=b,drop,run:(n,d=1/60)=>{for(let i=0;i<n;i++)frame(d);K.comp.render()},to:n=>{let i=0;while(G.n<n&&!G.end&&i++<30000)frame(1/60);for(let j=0;j<50;j++)frame(1/60);K.comp.render();return G.n}};
