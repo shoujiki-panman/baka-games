@@ -22,4 +22,5 @@
 ## 作り方
 
 `rakugaki/` は `index.html` を直接編集します。ほかは `src/` を直したら `npm i && npm run build` で `assets/` に圧縮版を書き出します。描画は [three.js](https://threejs.org/) です（`rakugaki/` は Canvas と [Matter.js](https://brm.io/matter-js/)、手の検出は [MediaPipe Hands](https://github.com/google-ai-edge/mediapipe)）。
+`sanpo/atlas.webp` は `shiba-demo/assets/` の写真素材を切り分けたもの（`tools/sanpo-atlas.py` で作成）。
 `fonts/` は使う文字だけを抜き出したもの（元フォントは SIL Open Font License、`fonts.py` で作成）。
