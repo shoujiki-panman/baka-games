@@ -15,7 +15,7 @@
 - [社長、1階です](https://shoujiki-panman.github.io/baka-games/daruma/): 社長室だけ残して、ビルを一瞬で引き抜く。指1回の勝負。
 - [スマホ、顔に落ちる](https://shoujiki-panman.github.io/baka-games/kao/): 寝る前のスマホが、顔に落ちてくる。鼻まで何mmで受け止められるか。
 - [トイレまで、300m](https://shoujiki-panman.github.io/baka-games/toire/): 波が来た。人混みを縫って、駅のトイレまで走れ。
-- [ちょっと散歩](https://shoujiki-panman.github.io/baka-games/sanpo/): 柴犬の散歩に出たら、飼い主が鉄球になった。ふりまわして、屋台も看板もこわせ。
+- [ちょっと散歩](https://shoujiki-panman.github.io/baka-games/sanpo/): 柴犬の散歩に出たら、飼い主が鉄球になった。犬を動かすと、遅れて飛んでくる。勢いがつけば1周する。隠し要素16個。
 - [日程調整](https://shoujiki-panman.github.io/baka-games/nittei/): AI秘書どうしが、殴り合って予定を決める。字幕だけは、丁寧なビジネス敬語。
 - [らくがき発車](https://shoujiki-panman.github.io/baka-games/rakugaki/): 机に指で車を描くと、ヘタなまま走りだす。煙が出たら叩いて直し、壊れたらつまんで積む。カメラで遊ぶAR。
 - [嵐喰い](https://shoujiki-panman.github.io/baka-games/arashi/): 飛ばされた鯉のぼりが、食べて、げっぷで焼いて、竜になる。雷さまから雨を取り返せ。

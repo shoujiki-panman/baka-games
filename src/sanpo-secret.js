@@ -28,7 +28,7 @@ let worn=!!SEASON;export const now_=k=>worn&&SEASON[k]||ST[k];
 const keep=()=>{try{localStorage.sanpoS=JSON.stringify(ST)}catch{}};
 export const has=id=>ST.f.includes(id),free=(g,k)=>k===LOOK[g][0][0]||LIST.some(s=>s.gift&&s.gift[0]===g&&s.gift[1]===k&&has(s.id))||!!(SEASON&&SEASON[g]===k);
 /* true the first time */
-export const found=id=>{if(has(id))return null;ST.f.push(id);const s=LIST.find(q=>q.id===id);if(s.gift){if(worn&&SEASON[s.gift[0]])worn=false;ST[s.gift[0]]=s.gift[1]}keep();return s};
+export const found=id=>{if(has(id))return null;ST.f.push(id);const s=LIST.find(q=>q.id===id);if(s.gift&&!(worn&&SEASON[s.gift[0]]))ST[s.gift[0]]=s.gift[1];keep();return s};
 export const wear=(g,k)=>{if(!free(g,k))return;if(worn&&SEASON[g]){for(const q in SEASON)if(q!=='t'&&q!==g)ST[q]=SEASON[q];worn=false}ST[g]=k;keep()};
 export const hintFor=()=>{const l=LIST.filter(s=>!has(s.id)&&(s.id!=='all'||ST.f.length>=15));return l.length?l[Math.random()*l.length|0].h:''};
 /* ---------- the notebook ---------- */
