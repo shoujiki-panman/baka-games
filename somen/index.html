@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>逃げそうめん</title>
+<meta name="description" content="そうめんになって、空から降ってくる巨大な箸から逃げ切れ。">
+<meta property="og:title" content="逃げそうめん"><meta property="og:description" content="そうめんになって、空から降ってくる巨大な箸から逃げ切れ。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/somen/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/somen/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="逃げそうめん"><meta name="twitter:description" content="そうめんになって、空から降ってくる巨大な箸から逃げ切れ。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/somen/thumb.jpg">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#dfeccb;color:#fff;font:700 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.k{font-family:"Reggae One","Hiragino Mincho ProN","Noto Serif CJK JP",serif;font-weight:400;line-height:1.05;margin:0}
+.p{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(7vh,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));visibility:hidden;opacity:0;transition:opacity .3s,visibility .3s;pointer-events:none;text-shadow:0 2px 14px #0009,0 0 3px #0007}
+.p.on{visibility:visible;opacity:1}.p button{pointer-events:auto}
+button{font:inherit;font-size:19px;min-height:56px;padding:10px 34px;border:0;border-radius:99px;background:#fff;color:#b3141a;cursor:pointer;touch-action:manipulation;width:min(100%,340px)}
+button:active{transform:scale(.97)}button:focus-visible{outline:4px solid #ffd24a;outline-offset:3px}button:disabled{color:#777}
+button.g{background:#0005;color:#fff;box-shadow:inset 0 0 0 2px #fffb}
+.s{flex:1}
+#home h1{font-size:clamp(62px,19vw,150px)}#home p{margin:10px 0 0;font-size:18px}#home small{font-size:14px;margin-top:12px}
+#hud{align-items:stretch;padding-top:max(16px,env(safe-area-inset-top))}
+#hud .r{display:flex;justify-content:space-between;align-items:flex-start}#len{font-size:clamp(44px,13vw,76px);font-variant-numeric:tabular-nums}#len i{font-style:normal;font-size:.42em;margin-left:.15em}
+#prog{width:34vw;max-width:240px;height:6px;background:#0005;border-radius:9px;margin-top:20px;position:relative}#prog b{position:absolute;inset:0 auto 0 0;width:0;background:#fff;border-radius:9px}
+#call{position:absolute;left:0;right:0;top:23%;font-size:clamp(46px,14vw,120px);opacity:0}#call.a{animation:c .85s cubic-bezier(.1,.9,.2,1)}@keyframes c{0%{opacity:0;transform:scale(2.3) rotate(-7deg)}18%{opacity:1;transform:scale(1) rotate(-4deg)}70%{opacity:1}100%{opacity:0;transform:scale(.94) rotate(-4deg)}}
+#hint{position:absolute;left:0;right:0;bottom:17%;font-size:20px;opacity:0;transition:opacity .3s}#hint.on{opacity:1}
+#over h2{font-size:clamp(56px,17vw,140px)}#big{font-size:clamp(40px,12vw,80px);margin-top:14px}#over p{margin:8px 0 0}#over .b{display:grid;gap:12px;justify-items:center;width:100%}
+@media(prefers-reduced-motion:reduce){#call.a{animation:n .85s}@keyframes n{0%,80%{opacity:1}100%{opacity:0}}}
+button[hidden]{display:none}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reggae+One&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<canvas id="c" aria-label="竹の水路を滑るそうめん"></canvas>
+<div class="p on" id="home"><h1 class="k">逃げ<br>そうめん</h1><p>あなたは麺。箸に捕まるな。</p><div class="s"></div><button id="go" disabled>水を流しています</button><small>左右になぞって避ける。上にはじいて跳ぶ。</small></div>
+<div class="p" id="hud"><div class="r"><div class="k" id="len">0<i>cm</i></div><div id="prog" role="img" aria-label="器までの進み具合"><b></b></div></div><div class="k" id="call" aria-live="polite"></div><div id="hint"></div></div>
+<div class="p" id="over"><h2 class="k" id="ot"></h2><div class="k" id="big"></div><p id="os"></p><div class="s"></div><div class="b"><button id="ck" hidden></button><button id="re">最初から流れる</button><button class="g" id="cp">結果をコピー</button></div></div>
+<script type="module" src="main.js"></script>
+</body></html>
