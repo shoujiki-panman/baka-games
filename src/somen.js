@@ -1,3 +1,4 @@
+import {copy} from './inapp.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -185,7 +186,7 @@ function frame(rdt){const dt=rdt*S.slow*(S.caught&&S.over<1?.55:1);U.uT.value+=d
 /* ---------- hands on ---------- */
 let from=0;const CP=[0,700,1375];function start(at0=0){audio();reset();auto=false;if(at0){S.s=at0;S.L=11;S.st=22;for(const e of evs)if(e.s<at0+14)e.done=true}S.mode='run';show('hud');hint('');beat=0}
 $('go').onclick=()=>start();$('re').onclick=()=>start();$('ck').onclick=()=>start(from);
-$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(`逃げそうめん\n${S.done?`完走。${Math.round(S.L*10)}cmのまま器に着いた`:`${Math.round(S.s/LAST*100)}%地点で${S.why[0]}`}\n間一髪 ${S.near}回\nhttps://shoujiki-panman.github.io/baka-games/somen/`);$('cp').textContent='コピーしました'}catch{$('cp').textContent='コピーできませんでした'}};
+$('cp').onclick=async()=>{$('cp').textContent=await copy(`逃げそうめん\n${S.done?`完走。${Math.round(S.L*10)}cmのまま器に着いた`:`${Math.round(S.s/LAST*100)}%地点で${S.why[0]}`}\n間一髪 ${S.near}回\nhttps://shoujiki-panman.github.io/baka-games/somen/`)?'コピーしました':'コピーできませんでした'};
 let pid=null,px=0,py=0,pt=0,fired=false;
 cv.addEventListener('pointerdown',e=>{pid=e.pointerId;cv.setPointerCapture(pid);px=e.clientX;py=e.clientY;pt=performance.now();fired=false});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||S.mode!=='run')return;const dx=e.clientX-px;px=e.clientX;S.tg=clamp(S.tg+dx/Math.min(Wd,520)*4.3,-1.25,1.25);const now=performance.now();if(now-pt>140){py=e.clientY;pt=now}if(!fired&&py-e.clientY>34){fired=true;jump()}if(e.clientY-py>8)fired=false});

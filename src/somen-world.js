@@ -7,7 +7,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i
 float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}`;
 export const U={uT:{value:0},uHead:{value:new T.Vector4()},uDap:{value:1},uFire:{value:new T.Color(0,0,0)},uFdir:{value:new T.Vector3(0,.5,-1)},uGlow:{value:0}};
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
-const inject=(m,vs,fs)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);for(const [a,b] of vs)s.vertexShader=s.vertexShader.replace(a,b);for(const [a,b] of fs)s.fragmentShader=s.fragmentShader.replace(a,b)};return m};
+const inject=(m,vs,fs)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);for(const [a,b] of vs)s.vertexShader=s.vertexShader.replace(a,b);for(const [a,b] of fs)s.fragmentShader=s.fragmentShader.replace(a,b)};const key=JSON.stringify([vs,fs]);m.customProgramCacheKey=()=>key;return m};
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 
 /* ---------- three times of day ---------- */

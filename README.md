@@ -7,6 +7,8 @@
 - [逃げそうめん](https://shoujiki-panman.github.io/baka-games/somen/): そうめんになって、空から降ってくる巨大な箸から逃げ切れ。
 - [超音速土下座](https://shoujiki-panman.github.io/baka-games/dogeza/): 時速1200kmで滑って、社長の靴の直前で止まれ。
 - [除夜の鐘、月で突く](https://shoujiki-panman.github.io/baka-games/joya/): 丸太、マグロ、軽トラ、新幹線。最後は月で突く。
+- [宇宙鏡餅](https://shoujiki-panman.github.io/baka-games/mochi/): 鏡餅を積んで、雲を抜けて、月まで行け。
+- [猫が膝にいるので](https://shoujiki-panman.github.io/baka-games/neko/): 動けないので、腕だけ伸ばして用事を済ませる。
 
 ## 作り方
 

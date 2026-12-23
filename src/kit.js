@@ -3,6 +3,7 @@ import * as T from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {copy} from './inapp.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 export {T};
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ss=(a,b,t)=>{t=clamp((t-a)/(b-a));return t*t*(3-2*t)},R1=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],rv=k=>V(R1(-k,k),R1(-k,k),R1(-k,k));
@@ -11,7 +12,7 @@ export const NOISE=`
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1,0)),f.x),mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}`;
-export const inject=(m,U,vs,fs)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);for(const [a,b] of vs)s.vertexShader=s.vertexShader.replace(a,b);for(const [a,b] of fs)s.fragmentShader=s.fragmentShader.replace(a,b)};return m};
+export const inject=(m,U,vs,fs)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);for(const [a,b] of vs)s.vertexShader=s.vertexShader.replace(a,b);for(const [a,b] of fs)s.fragmentShader=s.fragmentShader.replace(a,b)};const key=JSON.stringify([vs,fs]);m.customProgramCacheKey=()=>key;return m};
 export function studio(canvas,fovP,fovL){
  const R=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,1600),comp=new EffectComposer(R,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:lite?2:4}));comp.addPass(new RenderPass(scene,cam));
@@ -61,7 +62,7 @@ export const drone=(f,q,ty='bandpass')=>{if(!S.m)return null;const A=S.A,s=A.cre
 export const $=i=>document.getElementById(i);
 export const show=id=>document.querySelectorAll('.p').forEach(e=>e.classList.toggle('on',e.id===id));
 export const call=t=>{const e=$('call');e.textContent=t;e.classList.remove('a');void e.offsetWidth;e.classList.add('a')};
-export const copyBtn=(b,f)=>b.onclick=async()=>{try{await navigator.clipboard.writeText(f());b.textContent='コピーしました'}catch{b.textContent='コピーできませんでした'}};
+export const copyBtn=(b,f)=>b.onclick=async()=>{b.textContent=await copy(f())?'コピーしました':'コピーできませんでした'};
 export const tex=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...rep)}return t};
 export const mat=(c,r=.6,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:r,...o});
 export const mesh=(p,g,m,x=0,y=0,z=0,o={})=>{const e=new T.Mesh(g,m);e.position.set(x,y,z);e.rotation.set(o.rx||0,o.ry||0,o.rz||0);if(o.s)e.scale.set(...o.s);e.castShadow=o.c!==0;e.receiveShadow=o.r!==0;p.add(e);return e};

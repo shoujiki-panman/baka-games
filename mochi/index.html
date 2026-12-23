@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>宇宙鏡餅</title>
+<meta name="description" content="鏡餅を積んで、雲を抜けて、月まで行け。高さで来年の運勢が出る。">
+<meta property="og:title" content="宇宙鏡餅"><meta property="og:description" content="鏡餅を積んで、雲を抜けて、月まで行け。高さで来年の運勢が出る。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/mochi/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/mochi/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="宇宙鏡餅"><meta name="twitter:description" content="鏡餅を積んで、雲を抜けて、月まで行け。高さで来年の運勢が出る。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/mochi/thumb.jpg">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="../fonts/mochi.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Potta One";src:url(../fonts/mochi.woff2) format("woff2");font-display:swap}@font-face{font-family:"Zen Kaku Gothic New";src:url(../fonts/body.woff2) format("woff2");font-weight:700;font-display:swap}
+body{background-image:url(bg.webp);background-size:cover;background-position:center}canvas{opacity:0;transition:opacity .5s}body.ready canvas{opacity:1}
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none;height:100%;margin:0;overflow:hidden;background:#f6b27a;color:#fff;font:700 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.k{font-family:"Potta One","Noto Sans CJK JP",sans-serif;font-weight:400;line-height:1.08;margin:0}
+.p{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(6vh,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));visibility:hidden;opacity:0;transition:opacity .3s,visibility .3s;pointer-events:none;text-shadow:0 2px 14px #000a,0 0 3px #0008}
+.p.on{visibility:visible;opacity:1}.p button{pointer-events:auto}.p p{margin:0}
+button{font:inherit;font-size:19px;min-height:56px;padding:10px 30px;border:0;border-radius:99px;background:#fff;color:#c8201c;cursor:pointer;touch-action:manipulation;width:min(100%,340px)}
+button:active{transform:scale(.97)}button:focus-visible{outline:4px solid #ffd24a;outline-offset:3px}button:disabled{opacity:.6}
+button.g{background:#0006;color:#fff;box-shadow:inset 0 0 0 2px #fffb}.s{flex:1}.b{display:grid;gap:12px;justify-items:center;width:100%}
+#call{position:absolute;left:0;right:0;top:24%;font-size:clamp(44px,13.5vw,120px);opacity:0}#call.a{animation:c .95s cubic-bezier(.1,.9,.2,1)}@keyframes c{0%{opacity:0;transform:scale(2.3) rotate(-7deg)}16%{opacity:1;transform:scale(1) rotate(-4deg)}72%{opacity:1}100%{opacity:0;transform:scale(.94) rotate(-4deg)}}
+#hint{position:absolute;left:0;right:0;bottom:15%;font-size:21px;opacity:0;transition:opacity .25s}#hint.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#call.a{animation:n .95s}@keyframes n{0%,80%{opacity:1}100%{opacity:0}}}
+#home h1{font-size:clamp(64px,19vw,150px)}#home p{font-size:18px;margin-top:10px}#home small{font-size:14px;margin-top:12px}
+#h{font-size:clamp(46px,13.5vw,96px);font-variant-numeric:tabular-nums}#h i{font-style:normal;font-size:.42em;margin-left:.12em}#nx{font-size:16px}
+#over h2{font-size:clamp(68px,21vw,150px)}#over>p{font-size:18px}#oh{font-size:clamp(34px,10vw,64px);margin:4px 0}</style>
+</head><body>
+<canvas id="c" aria-label="積み上がる鏡餅"></canvas>
+<div class="p on" id="home"><h1 class="k">宇宙鏡餅</h1><p>積めるだけ積んで、月まで行け。</p><div class="s"></div><button id="go" disabled>餅をついています</button><small>ちょうど上に来たらタップ。</small></div>
+<div class="p" id="hud"><div class="k" id="h">0<i>m</i></div><p id="nx"></p><div class="k" id="call" aria-live="polite"></div><div id="hint"></div></div>
+<div class="p" id="over"><p>来年の運勢</p><h2 class="k" id="ot"></h2><div class="k" id="oh"></div><p id="os"></p><div class="s"></div><div class="b"><button id="re">もう一回つく</button><button class="g" id="cp">結果をコピー</button></div></div>
+<!--in--><script>addEventListener('error',e=>{var g=document.getElementById('go');if(g&&g.disabled)g.textContent='開けません。Safariなどで開いてください'},true);setTimeout(function(){var g=document.getElementById('go');if(g&&g.disabled)g.textContent='時間がかかっています…'},12000)</script><!--/in--><!--js--><link rel="modulepreload" href="../assets/mochi-LOJEN76O.js"><link rel="modulepreload" href="../assets/three-2QWQOSBC.js"><link rel="modulepreload" href="../assets/three-SXBOFBFD.js"><script type="module" src="../assets/mochi-LOJEN76O.js"></script><!--/js-->
+</body></html>
