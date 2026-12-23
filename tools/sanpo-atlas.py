@@ -155,6 +155,7 @@ for i in range(330):
         t=rot+j*1.2566;px=x+np.cos(t)*R*.58;py=y+np.sin(t)*R*.58*tilt;c=tuple(int(v) for v in np.clip(base_*k*rs.uniform(.94,1.05),0,255));bd.ellipse([px-R*.5,py-R*.5*tilt,px+R*.5,py+R*.5*tilt],fill=c+(255,))
     bd.ellipse([x-R*.2,y-R*.2,x+R*.2,y+R*.2],fill=(214,96,128,255))
 bl=bl.resize((150,150),Image.LANCZOS);sk=cv2.cvtColor(np.array(bl),cv2.COLOR_RGBA2BGRA);f_=cv2.inpaint(sk[...,:3],(sk[...,3]<150).astype(np.uint8)*255,3,cv2.INPAINT_TELEA);sk[...,:3][sk[...,3]<150]=f_[sk[...,3]<150];sp['sakura']=sk
+sp['pole']=np.dstack([cv2.inpaint(im[0:520,424:455],(lambda m:m)(np.zeros((520,31),np.uint8)),1,cv2.INPAINT_TELEA),np.full((520,31),255,np.uint8)])
 sp['white']=np.full((24,24,4),255,np.uint8)
 # ---- pack
 items=[('S'+k,np.dstack([base[r[1]:r[3],r[0]:r[2]],np.full((r[3]-r[1],r[2]-r[0]),255,np.uint8)])) for k,r in SH.items()]+sorted(sp.items(),key=lambda a:-a[1].shape[0])

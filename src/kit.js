@@ -17,14 +17,14 @@ export function studio(canvas,fovP,fovL){
  const R=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,1600),comp=new EffectComposer(R,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:lite?2:4}));comp.addPass(new RenderPass(scene,cam));
  const bloom=new UnrealBloomPass(new T.Vector2(4,4),.4,.6,1.05);comp.addPass(bloom);
- const fin=new ShaderPass({uniforms:{tDiffuse:{value:null},sp:{value:0},ex:{value:1},fl:{value:0},fc:{value:new T.Color('#fff')},asp:{value:1},rp:{value:new T.Vector4(.5,.5,9,0)},sat:{value:1.15}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`varying vec2 u;uniform sampler2D tDiffuse;uniform float sp,ex,fl,asp,sat;uniform vec3 fc;uniform vec4 rp;
+ const fin=new ShaderPass({uniforms:{tDiffuse:{value:null},sp:{value:0},ex:{value:1},fl:{value:0},fc:{value:new T.Color('#fff')},asp:{value:1},rp:{value:new T.Vector4(.5,.5,9,0)},sat:{value:1.15},vg:{value:.4}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`varying vec2 u;uniform sampler2D tDiffuse;uniform float sp,ex,fl,asp,sat,vg;uniform vec3 fc;uniform vec4 rp;
   vec3 aces(vec3 x){x*=.62;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
   void main(){vec2 q=u;{vec2 d=(u-rp.xy)*vec2(asp,1.);float r=length(d);for(int i=0;i<3;i++){float w=r-rp.z+float(i)*.16;q-=normalize(d+1e-4)/vec2(asp,1.)*rp.w*exp(-w*w*260.)*(1.-float(i)*.3);}}
   vec2 c=q-vec2(.5,.52);float d=length(c*vec2(min(asp,1.)+.2,1.));float b=sp*smoothstep(.14,.75,d);float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5);
   vec3 s=vec3(0.);for(int i=0;i<7;i++){float k=1.-b*.2*(float(i)+j)/7.;s+=texture2D(tDiffuse,vec2(.5,.52)+c*k).rgb;}s/=7.;
   float ca=.0014+.005*b+rp.w*.05;s.r=mix(s.r,texture2D(tDiffuse,vec2(.5,.52)+c*(1.+ca*2.)).r,.6);s.b=mix(s.b,texture2D(tDiffuse,vec2(.5,.52)+c*(1.-ca*2.)).b,.6);
-  s*=ex*(1.-.4*smoothstep(.3,.95,d));s=aces(s);s=mix(vec3(dot(s,vec3(.3,.6,.1))),s,sat);s=mix(s,s*s*(3.-2.*s),.35);s=pow(max(s,0.),vec3(1./2.2));s+=(j-.5)*.016;gl_FragColor=vec4(mix(s,fc,fl),1.);}`});comp.addPass(fin);
+  s*=ex*(1.-vg*smoothstep(.3,.95,d));s=aces(s);s=mix(vec3(dot(s,vec3(.3,.6,.1))),s,sat);s=mix(s,s*s*(3.-2.*s),.35);s=pow(max(s,0.),vec3(1./2.2));s+=(j-.5)*.016;gl_FragColor=vec4(mix(s,fc,fl),1.);}`});comp.addPass(fin);
  const K={R,scene,cam,comp,fin:fin.uniforms,dpr:Math.min(devicePixelRatio||1,lite?1.5:1.75),W:1,H:1,fov:60};
  K.size=()=>{K.W=innerWidth;K.H=innerHeight;R.setPixelRatio(K.dpr);R.setSize(K.W,K.H,false);comp.setPixelRatio(K.dpr);comp.setSize(K.W,K.H);bloom.setSize(K.W*K.dpr*.5,K.H*K.dpr*.5);cam.aspect=K.W/K.H;K.fov=cam.aspect<1?fovP:fovL;K.por=cam.aspect<1;fin.uniforms.asp.value=cam.aspect;cam.updateProjectionMatrix()};addEventListener('resize',K.size);K.size();cam.fov=K.fov;
  /* compile for the buffer we really draw into, or every shader is built twice */
@@ -67,7 +67,7 @@ export const call=t=>{const e=$('call');e.textContent=t;e.classList.remove('a');
 export const copyBtn=(b,f)=>b.onclick=async()=>{b.textContent=await copy(f())?'コピーしました':'コピーできませんでした'};
 export const tex=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...rep)}return t};
 export const mat=(c,r=.6,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:r,...o});
-export const mesh=(p,g,m,x=0,y=0,z=0,o={})=>{const e=new T.Mesh(g,m);e.position.set(x,y,z);e.rotation.set(o.rx||0,o.ry||0,o.rz||0);if(o.s)e.scale.set(...o.s);e.castShadow=o.c!==0;e.receiveShadow=o.r!==0;p.add(e);return e};
+export const mesh=(p,g,m,x=0,y=0,z=0,o={})=>{const e=new T.Mesh(g,m);e.position.set(x,y,z);e.rotation.set(o.rx||0,o.ry||0,o.rz||0);if(o.s)e.scale.set(...o.s);e.castShadow=o.c!==0;e.receiveShadow=o.r!==0;p?.add(e);return e};
 export const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p?.add(g);return g};
 export const sph=(r,s=28)=>new T.SphereGeometry(r,s,Math.round(s*.7)),cyl=(a,b,h,s=24)=>new T.CylinderGeometry(a,b,h,s),caps=(r,l)=>new T.CapsuleGeometry(r,l,8,18),lathe=(p,s=40)=>new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),s);
 export const limb=(p,m,a,b,r)=>{const d=b.clone().sub(a),l=d.length(),e=mesh(p,caps(r,Math.max(.001,l-r)),m);e.position.copy(a).addScaledVector(d,.5);e.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return e};

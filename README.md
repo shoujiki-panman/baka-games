@@ -15,12 +15,12 @@
 - [社長、1階です](https://shoujiki-panman.github.io/baka-games/daruma/): 社長室だけ残して、ビルを一瞬で引き抜く。指1回の勝負。
 - [スマホ、顔に落ちる](https://shoujiki-panman.github.io/baka-games/kao/): 寝る前のスマホが、顔に落ちてくる。鼻まで何mmで受け止められるか。
 - [トイレまで、300m](https://shoujiki-panman.github.io/baka-games/toire/): 波が来た。人混みを縫って、駅のトイレまで走れ。
-- [ちょっと散歩](https://shoujiki-panman.github.io/baka-games/sanpo/): 柴犬の散歩に出たら、時速200km。飼い主が飛び、街のものがなぎ倒される。
+- [ちょっと散歩](https://shoujiki-panman.github.io/baka-games/sanpo/): 柴犬の散歩に出たら、飼い主が宙を舞った。看板も自転車もこわして、弁償額をふやす。
 - [日程調整](https://shoujiki-panman.github.io/baka-games/nittei/): AI秘書どうしが、殴り合って予定を決める。字幕だけは、丁寧なビジネス敬語。
 - [らくがき発車](https://shoujiki-panman.github.io/baka-games/rakugaki/): 机に指で車を描くと、ヘタなまま走りだす。煙が出たら叩いて直し、壊れたらつまんで積む。カメラで遊ぶAR。
 
 ## 作り方
 
 `rakugaki/` は `index.html` を直接編集します。ほかは `src/` を直したら `npm i && npm run build` で `assets/` に圧縮版を書き出します。描画は [three.js](https://threejs.org/) です（`rakugaki/` は Canvas と [Matter.js](https://brm.io/matter-js/)、手の検出は [MediaPipe Hands](https://github.com/google-ai-edge/mediapipe)）。
-`sanpo/atlas.webp` は `shiba-demo/assets/` の写真素材を切り分けたもの（`tools/sanpo-atlas.py` で作成）。
+`sanpo/*.webp` は `shiba-demo/assets/` の写真素材を切り分けたもの（`tools/sanpo-atlas.py` と `tools/sanpo-cast.py` で作成。拡大に [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) を使用）。
 `fonts/` は使う文字だけを抜き出したもの（元フォントは SIL Open Font License、`fonts.py` で作成）。
