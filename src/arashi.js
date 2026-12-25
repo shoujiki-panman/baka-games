@@ -286,19 +286,19 @@ const FIN=['雷さまは、\n竜のおなかにおさまった。\n\n雨が、�
 const SKY=[['#1f74c8','#bfe8f7','#fffdf4','#9dbbdc',.3,.12],['#2a7dbe','#cfeae6','#fffaea','#93a9c8',.42,.1],['#3d86b4','#f6e6b4','#fff3d4','#b3a0b0',.5,.07],['#2c6076','#b4d0bd','#eaf1e2','#5e7686',.72,.04],['#21414f','#86aca2','#d3e2d2','#3e5563',.9,.03],['#1c7ad2','#d2f3ff','#ffffff','#a6c6e4',.26,1]].map(a=>[...a.slice(0,4).map(c=>new T.Color(c)),a[4],a[5]]);
 function skyTo(i,dt){const p=SKY[i],k=dt>=9?1:1-exp(-dt*.7);['zen','hor','lit','sha'].forEach((n,j)=>U[n].value.lerp(p[j],k));U.cov.value+=((st?.rain>0?max(.85,p[4]):p[4])-U.cov.value)*min(1,k*(st?.rain>0?3:1));const l=me.wet??p[5]+(st?.green||0);U.life.value+=(l-U.life.value)*(dt>=9?1:1-exp(-dt*(l>.5?.55:1.6)));U.spout.value+=((me.clear||me.home?0:1)-U.spout.value)*(dt>=9?1:1-exp(-dt*1.5));sun.intensity=mix(3.1,1.5,clamp((U.cov.value-.4)*2))}
 const CH=[
- {n:'第一章',t:'飛ばされた鯉',d:70,cap:[16,60],mix:{bird:1},bal:2,talk:[[.8,'チリン','目が覚めた？ ぼくは風鈴のチリン。きみと同じ竿にいたんだ'],[5.2,'チリン','おなか空っぽでしょ。てるてる坊主の群れに、口から突っ込んで！'],[10,'チリン','急に曲がると、しっぽから波が出るよ。当たった敵は焼けちゃう'],[31,'チリン','おなかいっぱいになったら「大げっぷ」！ まわりの敵が全部ごちそうになるよ'],[38,'チリン','焼けた敵は経験が 3倍。げっぷの後は体が軽くて、速く泳げる！'],[17,'チリン','黒いのが赤く光ったら、横に曲がって！ まっすぐ突っ込んでくるよ']],el:[[32,'light']]},
- {n:'第二章',t:'雨どろぼう',d:80,cap:[60,130],mix:{bird:3,kite:1},bal:2,talk:[[1,'雷さま','なんじゃ、あの布きれは。わしのおやつを食うとるぞ'],[5.5,'チリン','さっきのお団子、おやつだったんだ……'],[18,'チリン','赤い玉は、口で受ければ食べられるよ。ちょっとすっぱい'],[27,'チリン','黄色い輪は、雷が落ちる合図！ すぐに曲がってよけて']],el:[[16,'light'],[38,'light'],[40,'light']]},
- {n:'第三章',t:'さかさの滝',d:90,cap:[110,190],mix:{bird:5,kite:2,fugu:1},bal:3,talk:[[1,'チリン','ばあちゃんが言ってた。滝をのぼった鯉は、竜になるんだって'],[6,'チリン','見て、あの竜巻。盗まれた雨が、滝みたいに空へのぼってる'],[34,'雷さま','田んぼなど知らん。それより、わしの晩めしは残っとるか']],el:[[12,'heavy'],[36,'light'],[38,'light'],[62,'heavy']]},
- {n:'第四章',t:'帰っておいで',d:85,cap:[180,300],mix:{bird:6,kite:2,fugu:2},bal:3,talk:[[1,'？？？','おーい！ 帰っておいでー！'],[5.2,'チリン','ハルの声だ！ まだ竿の下で待ってるよ'],[20,'チリン','「雨ごい」をすると、村に雨が戻るんだ。どんどん降らせて！']],el:[[10,'heavy'],[28,'light'],[29,'light'],[30,'light'],[46,'heavy'],[47,'heavy']]},
- {n:'終章',t:'雷さま',d:1e9,cap:[180,280],mix:{bird:6,kite:2,fugu:2},bal:1,talk:[[1,'雷さま','竜になったじゃと？ もとは、ただの布きれじゃろうが！'],[5.5,'チリン','ただの布じゃない。ばあちゃんとハルが縫ったんだ！'],[16,'チリン','雷さまも、焼けば食べられる……よね？'],[34,'ハル','いけーーーっ！']],el:[[2,'boss'],[40,'light'],[41,'light'],[75,'heavy'],[76,'heavy']]}];
+ {n:'第一章',t:'飛ばされた鯉',q:230,cap:[16,60],mix:{bird:1},bal:2,talk:[[.8,'チリン','目が覚めた？ ぼくは風鈴のチリン。きみと同じ竿にいたんだ'],[5.2,'チリン','おなか空っぽでしょ。てるてる坊主の群れに、口から突っ込んで！'],[10,'チリン','急に曲がると、しっぽから波が出るよ。当たった敵は焼けちゃう'],[31,'チリン','おなかいっぱいになったら「大げっぷ」！ まわりの敵が全部ごちそうになるよ'],[38,'チリン','焼けた敵は経験が 3倍。げっぷの後は体が軽くて、速く泳げる！'],[17,'チリン','黒いのが赤く光ったら、横に曲がって！ まっすぐ突っ込んでくるよ']],el:[[0.46,'light']]},
+ {n:'第二章',t:'雨どろぼう',q:600,cap:[60,130],mix:{bird:3,kite:1},bal:2,talk:[[1,'雷さま','なんじゃ、あの布きれは。わしのおやつを食うとるぞ'],[5.5,'チリン','さっきのお団子、おやつだったんだ……'],[18,'チリン','赤い玉は、口で受ければ食べられるよ。ちょっとすっぱい'],[27,'チリン','黄色い輪は、雷が落ちる合図！ すぐに曲がってよけて']],el:[[0.2,'light'],[0.47,'light'],[0.5,'light']]},
+ {n:'第三章',t:'さかさの滝',q:1100,cap:[110,190],mix:{bird:5,kite:2,fugu:1},bal:3,talk:[[1,'チリン','ばあちゃんが言ってた。滝をのぼった鯉は、竜になるんだって'],[6,'チリン','見て、あの竜巻。盗まれた雨が、滝みたいに空へのぼってる'],[34,'雷さま','田んぼなど知らん。それより、わしの晩めしは残っとるか']],el:[[0.13,'heavy'],[0.4,'light'],[0.42,'light'],[0.69,'heavy']]},
+ {n:'第四章',t:'帰っておいで',q:1100,cap:[180,300],mix:{bird:6,kite:2,fugu:2},bal:3,talk:[[1,'？？？','おーい！ 帰っておいでー！'],[5.2,'チリン','ハルの声だ！ まだ竿の下で待ってるよ'],[20,'チリン','「雨ごい」をすると、村に雨が戻るんだ。どんどん降らせて！']],el:[[0.12,'heavy'],[0.33,'light'],[0.34,'light'],[0.35,'light'],[0.54,'heavy'],[0.55,'heavy']]},
+ {n:'終章',t:'雷さま',q:0,cap:[180,280],mix:{bird:6,kite:2,fugu:2},bal:1,talk:[[1,'雷さま','竜になったじゃと？ もとは、ただの布きれじゃろうが！'],[5.5,'チリン','ただの布じゃない。ばあちゃんとハルが縫ったんだ！'],[16,'チリン','雷さまも、焼けば食べられる……よね？'],[34,'ハル','いけーーーっ！']],el:[[2,'boss'],[40,'light'],[41,'light'],[75,'heavy'],[76,'heavy']]}];
 
 /* ───────── 鯉から竜へ：からだ ───────── */
 const tap=(a,b,r1,r2,s=8)=>{const d=b.clone().sub(a),l=d.length();return{g:new T.CylinderGeometry(r2,r1,l,s),m:new T.Matrix4().compose(a.clone().add(b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()),V(1,1,1))}};
 const FORM=[
  {name:'布の鯉',L:17,R:2,B:35,top:'#1f63b4',mid:'#4aa6e0',bel:'#f4ead8',edge:'#f7f3e6',fin:0x2f6fc0,rid:0x2f6fc0,wave:1.1,sp:78},
- {name:'緋鯉',lv:8,ch:1,L:25,R:2.9,B:46,top:'#b81f24',mid:'#ee5a35',bel:'#ffeacb',edge:'#ffd9a0',fin:0xe0442c,rid:0xe0442c,wave:1,sp:82},
- {name:'黒鉄の大鯉',lv:13,ch:2,L:36,R:4,B:60,top:'#23233a',mid:'#4c5078',bel:'#e2b65c',edge:'#e9bd5e',fin:0xd9a441,rid:0xd9a441,wave:1.2,sp:86,metal:.45},
- {name:'角の生えた鯉',lv:17,ch:2,L:60,R:4.4,B:74,top:'#a86a10',mid:'#f0b32e',bel:'#fff2c4',edge:'#fff0b0',fin:0xd8402c,rid:0xd8402c,wave:2.2,sp:90,metal:.4,horn:1},
+ {name:'緋鯉',eat:350,L:25,R:2.9,B:46,top:'#b81f24',mid:'#ee5a35',bel:'#ffeacb',edge:'#ffd9a0',fin:0xe0442c,rid:0xe0442c,wave:1,sp:82},
+ {name:'黒鉄の大鯉',eat:950,L:36,R:4,B:60,top:'#23233a',mid:'#4c5078',bel:'#e2b65c',edge:'#e9bd5e',fin:0xd9a441,rid:0xd9a441,wave:1.2,sp:86,metal:.45},
+ {name:'角の生えた鯉',eat:1600,L:60,R:4.4,B:74,top:'#a86a10',mid:'#f0b32e',bel:'#fff2c4',edge:'#fff0b0',fin:0xd8402c,rid:0xd8402c,wave:2.2,sp:90,metal:.4,horn:1},
  {name:'竜',L:112,R:5.2,B:98,top:'#0b6f6a',mid:'#27b59a',bel:'#f3cf7a',edge:'#8ff5d2',fin:0xf0b32e,rid:0xffc23e,wave:4.5,sp:98,metal:.35,dragon:1}];
 FORM.push({...FORM[0],name:'角のある布の鯉',horn:1});
 FORM.push({...FORM[4],name:'縫い目の竜',L:124,R:5.6,top:'#e9b93c',mid:'#fff1c4',bel:'#fffaf0',edge:'#e0a830',fin:0xe23b32,rid:0xe23b32,metal:.2,thread:1,sp:100});
@@ -610,14 +610,14 @@ const iv=new T.Matrix4();
 function inside(s,p){iv.copy(s.grp.matrixWorld).invert();const q=p.clone().applyMatrix4(iv),r=s.K.R*1.06;return(q.x/r)**2+(q.y/r)**2+(q.z/(s.K.L*.51))**2<1||(abs(q.x)<s.hw*1.1&&abs(q.y-s.hy)<s.hh*1.5&&abs(q.z)<s.hl*.5)}
 
 /* 章の進行 */
-function chapter(dt){const c=CH[st.ch];st.ct+=dt;const u=clamp(st.ct/min(c.d,70)),cap=mix(...c.cap,u);
+function chapter(dt){const c=CH[st.ch];st.ct+=dt;const ea=st.eat-(st.e0||0),pr=c.q?ea/c.q:0,u=c.q?clamp(pr):clamp(st.ct/70),cap=mix(...c.cap,u);
   while(st.tk<c.talk.length&&st.ct>c.talk[st.tk][0])talk(...c.talk[st.tk++].slice(1));
   if(st.ch===4&&st.el>0&&!ships.some(q=>q.k==='boss')){if((st.eg=(st.eg||0)+dt)>5){st.eg=-1e9;ending();return}}else st.eg=0;
-  while(st.el<c.el.length&&st.ct>c.el[st.el][0])ship(c.el[st.el++][1]);
+  while(st.el<c.el.length&&(c.q?pr:st.ct)>=c.el[st.el][0])ship(c.el[st.el++][1]);
   if(st.ch>0&&!st.done&&(st.ch>1||st.ct>25)){st.lt=(st.lt??2)-dt;if(st.lt<=0){st.lt=[0,3.8,3.1,2.4,2.5][st.ch]*rnd(.8,1.2);const n=[0,2,3,4,3][st.ch];for(let i=0;i<n;i++){const T0=1.05+i*.3;marks.push({p:me.p.clone().addScaledVector(me.vel.clone().normalize(),me.o.sp*T0).addScaledVector(side(),i%2?rnd(-45,45):0),t:0,L:T0,d:[0,24,32,42,48][st.ch]})}snd.warn()}}
-  if(st.ct<c.d){st.sp=(st.sp||0)-dt;if(st.sp<=0&&sw.length<cap){st.sp=sw.length<cap*.6?.3:.9;group()}st.bs=(st.bs??3)-dt;if(st.bs<=0){st.bs=15/c.bal;balloons()}}
-  else if(!st.done&&(!ships.some(s=>!s.die&&!s.gone)||st.ct>c.d+25)){st.done=1;for(const e of sw)later.push([rnd(.1,.9),()=>die(e)]);later.push([1.9,nextCh])}}
-function startCh(i,restore){if(!restore)me.try=0;st.ch=i;Object.assign(st,{ct:0,tk:0,el:0,sp:1,bs:3,done:0});if(!restore){st.hp=min(maxHp(),st.hp+maxHp()*.25);snapS=JSON.stringify(st)}msg(CH[i].t,CH[i].n,2.6);snd.horn();mode='play';$('ctl').hidden=false;$('bR').hidden=me.f<4}
+  if(!c.q||pr<1||ships.some(s=>!s.die&&!s.gone)){st.sp=(st.sp||0)-dt;if(st.sp<=0&&sw.length<cap){st.sp=sw.length<cap*.6?.3:.9;group()}st.bs=(st.bs??3)-dt;if(st.bs<=0){st.bs=15/c.bal;balloons()}}
+  else if(!st.done){st.done=1;for(const e of sw)later.push([rnd(.1,.9),()=>die(e)]);later.push([1.9,nextCh])}}
+function startCh(i,restore){if(!restore)me.try=0;st.ch=i;Object.assign(st,{ct:0,tk:0,el:0,sp:1,bs:3,done:0});if(!restore){st.e0=st.eat;st.hp=min(maxHp(),st.hp+maxHp()*.25);snapS=JSON.stringify(st)}msg(CH[i].t,CH[i].n,2.6);snd.horn();mode='play';$('ctl').hidden=false;$('bR').hidden=me.f<4}
 function nextCh(){if(me.die)return;if(st.queue>0||mode!=='play'){later.push([.5,nextCh]);return}if(st.ch===2)story(GATE,()=>{mode='climb';me.cl=0;me.ca=atan2(me.p.x-storm.x,me.p.z-storm.z);me.cr=hypot(me.p.x-storm.x,me.p.z-storm.z);clearAll();$('ctl').hidden=true;snd.climb()});else{const n=st.ch;me.memo=1;story(MEM[n===3?2:n],()=>{me.memo=0;if(n===3)formUp(6);startCh(n+1);if(n===3)evoShow(6)})}}
 function climb(dt){me.cl+=dt;const u=me.cl/8,cy=mix(70,265,clamp(u)**1.2),fr=y=>{const k=clamp((y+60)/560);return 15+k*k*165+16*exp(-(y+30)*.03)},r=mix(me.cr,fr(cy)+24,min(1,u*3)),old=me.p.clone();me.ca+=dt*mix(.7,2.5,min(1,u*1.6));me.p.set(storm.x+sin(me.ca)*r,cy,storm.z+cos(me.ca)*r);const d=me.p.clone().sub(old);me.rr=r+84;me.h=atan2(d.x,d.z);me.pa=Math.asin(clamp(d.y/(d.length()||1),-1,1));me.sp=d.length()/dt;me.vel.copy(d).divideScalar(dt);me.roll=.5;boost=.35;trail();
   if(random()<dt*(3+u*9)){U.flash.value=1;const p=pickOne(me.sp0||[me.p]);bolt(V(storm.x,me.p.y+60,storm.z),p,1.4);shake=1.3;snd.zap()}for(let i=0;i<4;i++){const a=rnd(2*PI);puff(V(storm.x+sin(a)*r,me.p.y-rnd(-30,60),storm.z+cos(a)*r),V(cos(a)*60,90,-sin(a)*60),{s:rnd(.2,.5),L:.7,c:[1.2,3,4.4],a:-1,st:.06,dr:1})}
@@ -632,7 +632,7 @@ let evT=0;
 function evoShow(i){mode='evo';evT=0;stick=null;inp.x=inp.y=0;$('ctl').hidden=true;$('msg').style.opacity=$('hint').style.opacity=0;$('talk').style.opacity=0;const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
   $('en').textContent=FORM[i].name;$('es').textContent=EV[i][0];$('ed').replaceChildren(...[0,1,2,3,4,6].map(k=>el('i',k<=i?'on':'')));$('el').replaceChildren(...EV[i][1].flatMap(q=>[el('b','',q[0]),el('span','',q[1])]));$('evo').hidden=false}
 $('evo').addEventListener('click',()=>{if(mode!=='evo'||evT<.6)return;$('evo').hidden=true;$('ctl').hidden=false;$('bR').hidden=me.f<4;mode='play';st.inv=1.2;camYaw=me.h;snd.click(1)});
-function evolveForm(){const i=me.f+1;if(i<4&&st.lv>=FORM[i].lv&&st.ch>=FORM[i].ch&&(st.ch>FORM[i].ch||st.ct>25)&&st.t-(st.evT??-99)>40){st.evT=st.t;formUp(i);st.hp=min(maxHp(),st.hp+30);evoShow(i);return true}return false}
+function evolveForm(){const i=me.f+1;if(i<4&&st.eat>=FORM[i].eat){formUp(i);st.hp=min(maxHp(),st.hp+30);evoShow(i);return true}return false}
 
 /* 札を選ぶ */
 function options(){const o=[];const nw=Object.keys(st.w).length,np=Object.keys(st.p).length;
@@ -768,10 +768,10 @@ function txt(t,x,y,s,c='#fff3e2',al='left',w=700){g.font=`${w} ${s}px ${F}`;g.te
 const bar=(x,y,w,h,k,c)=>{g.fillStyle='rgba(14,42,68,.68)';g.fillRect(x-1.5,y-1.5,w+3,h+3);g.fillStyle=c;g.fillRect(x,y,w*clamp(k),h)};
 function hudDraw(){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(mode!=='play'&&mode!=='pick')return;const land=W>H,c=CH[st.ch];
   bar(0,0,W,7,st.xp/st.need,'#8ff0ff');txt('Lv '+st.lv,14,31,19,'#fff3e2','left',900);txt(me.o.name,72,31,15,'#ffd27a');txt('体力',14,53,13);bar(48,43,min(150,W*.36),10,st.hp/maxHp(),st.hp<maxHp()*.35?'#ff4b3e':'#8fd6b0');
-  txt(st.eat.toLocaleString()+' 体',W-64,34,20,'#fff3e2','right',900);if(c.d<1e8&&!st.done){const r=max(0,c.d-st.ct);txt(r>0?`${c.n}　あと${Math.ceil(r)}`:'大きい敵を食べろ',W-64,54,13,'#e6d2dc','right')}
+  txt(st.eat.toLocaleString()+' 体',W-64,34,20,'#fff3e2','right',900);if(c.q&&!st.done){const r=max(0,c.q-(st.eat-(st.e0||0)));txt(r>0?`${c.n}　あと${r}体`:'大きい敵を食べろ',W-64,54,13,'#e6d2dc','right')}
   let x=14;const chip=(id,P,l,col,pr)=>{const lt=max(FL[id]??-9,TL[id]?.n?TL[id].t:-9),q=clamp(1-(time-(FL[id]??-9))/.7),y=78;if(pr!==undefined){g.strokeStyle='rgba(14,42,68,.7)';g.lineWidth=4;g.beginPath();g.arc(x+12,y,14.5,0,7);g.stroke();g.strokeStyle='#ffe27a';g.beginPath();g.arc(x+12,y,14.5,-PI/2,-PI/2+pr*2*PI);g.stroke()}g.fillStyle=q>0?'#fff':l>5?'#ffd23e':col;g.beginPath();g.arc(x+12,y,12.5+q*7,0,7);g.fill();g.font=`900 ${14+q*7}px ${F}`;g.textAlign='center';g.fillStyle=q>0||l>5?'#8a2a10':'#fff3e2';g.fillText(P[id].k,x+12,y+5+q*2);txt(l>5?'極':l,x+24,y+17,11,'#fff3e2','center');if(time-lt<1.1&&(!NL||(TL[id]?.n||0)>(TL[NL.id]?.n||0)))NL={id,x,t:l>5?WP[id].e[0]:P[id].n};x+=33};let NL=null;
   const nd=q=>max(2,Math.round(q*.88**lvP('taiko')));for(const k in st.w)chip(k,WP,st.w[k],'#a8302a',k==='kami'?st.ec/nd(st.w[k]>5?4:7):k==='hana'?st.eh/nd(st.w[k]>5?7:9):undefined);
-  {const n=me.f<3?FORM[me.f+1]:null,t=n?(st.lv<n.lv?`あと ${n.lv-st.lv}レベルで${n.name}`:st.ch<n.ch?`${CH[n.ch].n}で${n.name}になれる`:`もうすぐ${n.name}`):me.f===3?'滝をのぼると竜になる':'';if(NL){const k=TL[NL.id],n=k&&time-k.t<1.1?k.n:0;txt(NL.t+'！'+(n?` ${n}体 焼いた`:''),14,118,n?18:15,'#ffe27a','left',900)}else if(t&&talkT<=0)txt(t,14,116,13,'#fff3e2')}
+  {const n=me.f<3?FORM[me.f+1]:null,t=n?`あと ${max(1,n.eat-st.eat)}体 食べると${n.name}`:me.f===3?'滝をのぼると竜になる':'';if(NL){const k=TL[NL.id],n=k&&time-k.t<1.1?k.n:0;txt(NL.t+'！'+(n?` ${n}体 焼いた`:''),14,118,n?18:15,'#ffe27a','left',900)}else if(t&&talkT<=0)txt(t,14,116,13,'#fff3e2')}
   const b=ships.find(s=>s.k==='boss'&&!s.die&&!s.eat);if(b){const w=min(W-28,420),bx=(W-w)/2,y=land?22:116;txt('雷さま',bx,y,15,'#ffb0a0','left',900);b.lh=max(b.hp,(b.lh??b.hp)-b.mx*.0025);bar(bx,y+6,w,10,b.lh/b.mx,'#fff');g.fillStyle='#ff5a4c';g.fillRect(bx,y+6,w*clamp(b.hp/b.mx),10)}
   for(const s of ships){if(s.die)continue;const q=proj(s.p),d=s.p.distanceTo(me.p);if(!q.off&&s!==b&&!s.ck){const Y=q.y-s.K.R*950/max(60,d)*(H/844)-12;s.lh=max(s.hp,(s.lh??s.hp)-s.mx*.006);bar(q.x-36,Y,72,8,s.lh/s.mx,'#fff');g.fillStyle='#ff5a4c';g.fillRect(q.x-36,Y,72*clamp(s.hp/s.mx),8)};if(s.warn>0&&!s.ck&&!s.eat){const X=q.off?W/2:q.x,Y=q.off?H*.24:q.y;if(!q.off){g.strokeStyle='#ff4b3e';g.lineWidth=4;g.beginPath();g.arc(X,Y,20+s.warn*46,0,7);g.stroke()}txt('来る！',X,Y-(q.off?0:34+s.warn*20),16,'#ff6a5a','center',900)}}
   if(!me.die)for(const s of ships)if(s.ck&&!s.eat){const b=proj(s.p);if(b.off)continue;const z=34+sin(time*8)*5;g.strokeStyle='#ffd23e';g.lineWidth=4;g.beginPath();for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(b.x+u*z,b.y+v*z*.4);g.lineTo(b.x+u*z,b.y+v*z);g.lineTo(b.x+u*z*.4,b.y+v*z)}g.stroke();txt('食べて！',b.x,b.y-z-8,20,'#ffd23e','center',900)}
