@@ -4,6 +4,7 @@
 
 遊ぶ: https://shoujiki-panman.github.io/baka-games/
 
+- [朝ごはんが逃げた。](https://shoujiki-panman.github.io/baka-games/toast/): 焼いたパンに足が生えて逃げた。45秒以内に、猫で追いかけて全部捕まえる。全3ステージ。
 - [布団から出社](https://shoujiki-panman.github.io/baka-games/futon/): 始業60秒前。布団から出ずに、腕だけを会社まで伸ばす。つかんだ物は、全部部屋に帰ってくる。称号は32種類。
 - [徒歩5分（広告による）](https://shoujiki-panman.github.io/baka-games/toho/): 「徒歩5分」と書いてしまった不動産屋が、本当に5分で着く。走ったら失格。お客様の声は41種類。
 - [逃げそうめん](https://shoujiki-panman.github.io/baka-games/somen/): そうめんになって、空から降ってくる巨大な箸から逃げ切れ。
@@ -26,7 +27,7 @@
 
 ## 作り方
 
-`rakugaki/` は `index.html` を直接編集します。ほかは `src/` を直したら `npm i && npm run build` で `assets/` に圧縮版を書き出します。描画は [three.js](https://threejs.org/) です（`rakugaki/` は Canvas と [Matter.js](https://brm.io/matter-js/)、手の検出は [MediaPipe Hands](https://github.com/google-ai-edge/mediapipe)）。
+`rakugaki/` と `toast/` は `index.html` を直接編集します。ほかは `src/` を直したら `npm i && npm run build` で `assets/` に圧縮版を書き出します。描画は [three.js](https://threejs.org/) です（`rakugaki/` は Canvas と [Matter.js](https://brm.io/matter-js/)、手の検出は [MediaPipe Hands](https://github.com/google-ai-edge/mediapipe)）。
 ちょっと散歩の素材は `shiba-demo/assets/` の写真から作っています。街並みは写真を切り分けたもの（`tools/sanpo-atlas.py`。拡大に [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) を使用）。柴犬と飼い主は写真の輪郭から立体を起こし、写真に写っていない正面・背中・お尻は毛を描き足しました。軽トラ・屋台・果物台などのモデルと、中身が飛び散る物理計算は [Blender](https://www.blender.org/) です（`tools/blender/`、`pip install bpy` で動きます）。
 
 ```
