@@ -1,6 +1,6 @@
 // 人：骨組み・姿勢・銃の構え・倒れ方
 import * as THREE from '../three.module.min.js';
-import { G } from './mat.js'; import { buf, json } from './pack.js';
+import { G } from './mat.js?v=6'; import { buf, json } from './pack.js?v=6';
 const V = THREE.Vector3, Q = THREE.Quaternion; let RIG = null; const B = {}; const J = []; let PAR = [];
 export async function loadRig(A) { RIG = json('rig.json'); RIG.bones.forEach((b, i) => B[b] = i); PAR = RIG.par; RIG.joints.forEach(j => J.push(new V(...j))); for (const k in RIG.clips) { const c = RIG.clips[k]; c.q = c.q.map(a => Float32Array.from(a)); } makePoses(); }
 export async function loadSkin(url) {
@@ -38,6 +38,8 @@ function makePoses() { const arms = { LArm: [-20, 0, -38], RArm: [-20, 0, 38], L
     bed: pose([0, .13, 0], { ...arms, Hips: [-16], LUp: [-104, 10, 8], LLeg: [104], LFoot: [8], RUp: [-88, -10, -8], RLeg: [96], RFoot: [4], Spine: [10], Chest: [14], Neck: [-2], Head: [-4] }),
     gun: pose([0, .88, 0], { ...arms, Hips: [2], LUp: [-22, 8, 10], LLeg: [26], LFoot: [-4], RUp: [-8, -8, -10], RLeg: [22], RFoot: [-12], Spine: [8], Chest: [8], Neck: [-4], Head: [-4] }),
     fall: pose([0, .7, 0], { ...arms, Hips: [12], LUp: [-55, 8, 6], LLeg: [70], RUp: [-25, -8, -6], RLeg: [60], Spine: [10], Chest: [10] }),
+    seiza: pose([0, .30, -.10], { ...arms, Hips: [4], LUp: [-57, 9, 4], LLeg: [150], LFoot: [46], RUp: [-55, -10, -4], RLeg: [149], RFoot: [46], Spine: [10], Chest: [12], Neck: [20], Head: [18] }),
+    put: pose([0, .50, .02], { ...arms, Hips: [26, -6], LUp: [-112, 12, 4], LLeg: [98], LFoot: [-10], RUp: [-30, -12, -4], RLeg: [112], RFoot: [30], Spine: [22], Chest: [18], Neck: [-10], Head: [-8] }),
     prone: pose([0, .135, 0], { Hips: [92, 0, 0], Spine: [-9], Chest: [-14], Neck: [-26], Head: [-28, 0, 4], LUp: [-3, 0, 13], LLeg: [3], LFoot: [62, 18, 0], RUp: [-4, 0, -17], RLeg: [5], RFoot: [58, -14, 0], LArm: [-120, 0, -20], RArm: [-60, 0, 30], LFore: [-60], RFore: [-60] }),
     duck: pose([0, .14, 0], { Hips: [90, 0, 0], Spine: [-2], Chest: [-4], Neck: [-8], Head: [-10, 0, 6], LUp: [4, 0, 14], LLeg: [4], LFoot: [58, 14, 0], RUp: [2, 0, -18], RLeg: [10], RFoot: [58, -14, 0], LArm: [-120, 0, -20], RArm: [-60, 0, 30], LFore: [-60], RFore: [-60] }) }); }
 const t1 = new V, t2 = new V, t3 = new V, t4 = new V, t5 = new V, t6 = new V, q1 = new Q, q2 = new Q, q3 = new Q, m1 = new THREE.Matrix4, m2 = new THREE.Matrix4;

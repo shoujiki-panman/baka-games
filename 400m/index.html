@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>四百メートル</title>
-<meta name="description" content="砂漠の丘に伏せて、400メートル先を走る車列をスコープで狙い撃つ。敵は20人。1人も逃がすな。">
-<meta property="og:title" content="四百メートル"><meta property="og:description" content="砂漠の丘に伏せて、400メートル先を走る車列をスコープで狙い撃つ。敵は20人。1人も逃がすな。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/400m/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/400m/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="四百メートル"><meta name="twitter:description" content="砂漠の丘に伏せて、400メートル先を走る車列をスコープで狙い撃つ。敵は20人。1人も逃がすな。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/400m/thumb.jpg">
+<meta name="description" content="村の水が、給水車ごと奪われた。丘の上から400メートル先を狙う、全4話の狙撃ゲーム。撃つか、撃たないかで結末が変わる。">
+<meta property="og:title" content="四百メートル"><meta property="og:description" content="村の水が、給水車ごと奪われた。丘の上から400メートル先を狙う、全4話の狙撃ゲーム。撃つか、撃たないかで結末が変わる。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/400m/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/400m/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="四百メートル"><meta name="twitter:description" content="村の水が、給水車ごと奪われた。丘の上から400メートル先を狙う、全4話の狙撃ゲーム。撃つか、撃たないかで結末が変わる。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/400m/thumb.jpg">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="three.core.min.js"><link rel="modulepreload" href="js/game.js?v=3">
+<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="three.core.min.js"><link rel="modulepreload" href="js/game.js?v=6">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -41,10 +41,26 @@ h1{margin:0;font:800 clamp(46px,9.6vw,124px)/1.02 "Shippori Mincho B1","Hiragino
 #b_zi,#b_zo{right:max(20px,env(safe-area-inset-right));width:48px;height:48px;font-size:25px!important}#b_zi{bottom:calc(max(64px,env(safe-area-inset-bottom) + 58px) + 158px)}#b_zo{bottom:calc(max(64px,env(safe-area-inset-bottom) + 58px) + 102px)}
 #mk{position:absolute;left:0;top:0;width:0;height:0;opacity:0}#mk.on{opacity:1}#mk i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;transform:rotate(45deg);border:2px solid #fff6e2;box-shadow:0 0 0 1px rgba(20,12,4,.55),inset 0 0 0 1px rgba(20,12,4,.45)}
 #mk.lock i{border-width:4px;border-color:#ff3518;background:rgba(255,53,24,.25);transform:rotate(45deg) scale(1.3)}
+#mk.sm i{left:-9px;top:-9px;width:18px;height:18px}#mk.sm.lock i{border-width:3px;background:none;transform:rotate(45deg) scale(1.25)}
 #ar{position:absolute;width:44px;height:44px;margin-top:-22px;opacity:0;transition:opacity .25s;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}#ar.on{opacity:1}#ar.l{left:max(10px,env(safe-area-inset-left))}#ar.r{right:max(10px,env(safe-area-inset-right));transform:scaleX(-1)}#ar svg{width:44px;height:44px;fill:none;stroke:#fff6e2;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#chs{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:16px;max-width:560px}#chs:empty{display:none}#chs button{height:44px;padding:0 15px;border:1.5px solid rgba(255,243,223,.6);border-radius:2px;font-weight:700;font-size:15px;background:rgba(24,16,8,.34)}#chs button[disabled]{opacity:.38;cursor:default}#ec{font-size:14px;font-weight:700;margin-top:12px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+/* 話 */
+#chap{position:absolute;left:clamp(24px,6vw,88px);top:23%;opacity:0;transition:opacity .9s;text-shadow:0 2px 26px rgba(20,14,6,.65)}#chap.on{opacity:1;transition-duration:.5s}#chn{font-weight:700;font-size:17px}#cht{font:800 clamp(46px,9vw,100px)/1.1 "Shippori Mincho B1","Hiragino Mincho ProN",serif}
+#rad{position:absolute;left:50%;top:max(76px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);width:max-content;max-width:min(86vw,33em);font-size:17px;font-weight:700;line-height:1.55;text-align:center;text-wrap:balance;opacity:0;transition:opacity .2s;text-shadow:0 0 8px rgba(20,12,4,.95),0 0 3px rgba(20,12,4,.95),0 1px 2px rgba(20,12,4,.9)}#rad.on{opacity:1}
+#tip{top:max(150px,calc(env(safe-area-inset-top) + 140px))!important}
+#wat,#trk{position:absolute;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .4s}#wat.on,#trk.on{opacity:1}#wat{top:max(16px,calc(env(safe-area-inset-top) + 10px));width:190px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;text-shadow:0 0 6px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}#wat::after{content:"";position:absolute;left:0;right:0;top:25px;height:6px;background:rgba(20,14,8,.5)}#wb{position:absolute;left:0;top:25px;width:100%;height:6px;background:#7cc4ee;transform-origin:left;z-index:1}#wat.low{color:#ff9b73}#wat.low #wb{background:#ff7a45}
+#trk{top:max(58px,calc(env(safe-area-inset-top) + 52px));width:190px;height:2px;background:rgba(255,243,223,.55)}#trk i{position:absolute;top:-4px;width:16px;height:10px;margin-left:-8px;background:#fff6e2;border-radius:2px;box-shadow:0 0 4px rgba(0,0,0,.6)}#trk::before{content:"村";position:absolute;left:-24px;top:-12px;font-size:14px;font-weight:700;text-shadow:0 0 6px rgba(0,0,0,.8)}
+#go2{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .25s;filter:drop-shadow(0 0 4px rgba(20,12,4,.8))}#go2.on{opacity:1}#go2 svg{position:absolute;left:-20px;top:-44px;width:40px;height:44px;animation:bb 1s infinite alternate ease-in-out}@keyframes bb{to{transform:translateY(-7px)}}
+#stk{position:absolute;left:0;top:0;opacity:0}#stk.on{opacity:1}#stk::before{content:"";position:absolute;left:-54px;top:-54px;width:108px;height:108px;border-radius:50%;border:1.5px solid rgba(255,243,223,.6);background:rgba(30,21,12,.22)}#stk i{position:absolute;left:-25px;top:-25px;width:50px;height:50px;border-radius:50%;background:rgba(255,243,223,.72)}
+.out #b_fire,.out #b_hold,.out #b_zi,.out #b_zo,.out #mag{display:none!important}.out #b_scope{left:auto!important;right:max(20px,env(safe-area-inset-right));width:96px!important;height:96px!important;font-size:18px!important}
+#fp p,#rad,#tip,#rk.name,#rt,#title p{text-wrap:balance;word-break:auto-phrase}
+#fa small{display:block;margin-top:22px;font-size:13px;opacity:.75}
+/* 結末 */
+#fin{position:fixed;inset:0;display:none;flex-direction:column;justify-content:center;gap:26px;padding:28px clamp(24px,8vw,120px);background:rgba(10,12,18,.80);overflow:auto}.fin #fin{display:flex}.fin #hud{opacity:0!important}#ft{font:800 clamp(34px,8vw,68px)/1.15 "Shippori Mincho B1","Hiragino Mincho ProN",serif}#fp p{margin:0 0 14px;max-width:34em;font-size:clamp(16px,2vw,19px);line-height:1.8;opacity:0;animation:fi 1.4s forwards}#fa{opacity:0;animation:fi 1.2s forwards}@keyframes fi{to{opacity:1}}#fn{font-weight:700;margin-bottom:14px;color:#ffc073}#fa div+div{display:flex;flex-wrap:wrap;gap:10px}#fa a,#fa button{min-height:52px;padding:0 22px;display:inline-flex;align-items:center;font-weight:700;font-size:16px;border-radius:2px;text-decoration:none;color:#f6ecdb;border:1.5px solid rgba(255,243,223,.6)}#fa button:first-child{background:#f3e6cf;color:#23180c;border-color:#f3e6cf}
+#rk.name{font-size:clamp(27px,6.4vw,38px);line-height:1.35;margin:.35em 0 .7em;min-height:1.2em}#re2{width:100%;height:50px;margin-top:10px;font-weight:700;border:1.5px solid rgba(255,243,223,.5);border-radius:2px}
 /* 結果 */
 #end{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(20,13,6,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-.end #end{display:flex}.end #hud{opacity:0!important}.play #cv{cursor:none}.play #title,.end #title{opacity:0;pointer-events:none}
+.end #end{display:flex}.end #hud{opacity:0!important}.play #cv{cursor:none}.play #title,.end #title,.fin #title{opacity:0;pointer-events:none}
 #card{width:min(100%,440px);animation:u .5s}@keyframes u{from{opacity:0;transform:translateY(14px)}}
 #rt{font:800 clamp(30px,7vw,46px)/1.15 "Shippori Mincho B1",serif}
 #rk{font:800 132px/1 "Shippori Mincho B1",serif;color:#ffc073;margin:.08em 0 .1em;display:flex;align-items:baseline;gap:18px}#rb{font:700 15px "Zen Kaku Gothic New",sans-serif;color:#ffc073}
@@ -57,21 +73,22 @@ dl{display:grid;grid-template-columns:1fr auto;margin:0 0 26px;border-top:1px so
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="title"><div><h1>四百メートル</h1><p>武装した車列が、400メートル先を通る。<br>敵は20人。1人も逃がすな。</p></div><button id="go" disabled><i></i><b>読み込み中</b></button></div>
+<div id="title"><div><h1>四百メートル</h1><p>村の水が、給水車ごと奪われた。<br>撃つか、撃たないか。丘の上で、決める。</p></div><div><button id="go" disabled><i></i><b>読み込み中</b></button><div id="chs"></div><div id="ec"></div></div></div>
 <button id="snd" aria-label="音を切り替える"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg></button>
-<div id="hud"><div id="tip" role="status"></div><div id="mk"><i></i></div><div id="ar"><svg viewBox="0 0 44 44"><path d="M27 9L14 22l13 13"/></svg></div><div id="brw"><div id="br"></div></div><div id="eye"><svg viewBox="0 0 34 24"><path class="o" d="M1.500 12C6 4.500 12 2.500 17 2.500S28 4.500 32.500 12C28 19.500 22 21.500 17 21.500S6 19.500 1.500 12z"/><circle class="p" cx="17" cy="12" r="6.500"/></svg></div><div id="num">残り<b id="cnt">20</b></div><div id="mag"></div>
+<div id="hud"><div id="chap"><div id="chn"></div><div id="cht"></div></div><div id="wat"><div id="wb"></div><span>水</span><span id="wl"></span></div><div id="trk"><i></i></div><div id="rad" role="status"></div><div id="tip" role="status"></div><div id="go2"><svg viewBox="0 0 40 44"><path d="M20 42L5 24h9V3h12v21h9z" fill="#fff6e2"/></svg></div><div id="stk"><i></i></div><div id="mk"><i></i></div><div id="ar"><svg viewBox="0 0 44 44"><path d="M27 9L14 22l13 13"/></svg></div><div id="brw"><div id="br"></div></div><div id="eye"><svg viewBox="0 0 34 24"><path class="o" d="M1.500 12C6 4.500 12 2.500 17 2.500S28 4.500 32.500 12C28 19.500 22 21.500 17 21.500S6 19.500 1.500 12z"/><circle class="p" cx="17" cy="12" r="6.500"/></svg></div><div id="num"><span id="lab">残り</span><b id="cnt">20</b></div><div id="mag"></div>
 <div id="btn"><button id="b_scope" class="on" aria-label="伏せる・覗く"></button><button id="b_zi" aria-label="拡大">＋</button><button id="b_zo" aria-label="縮小">−</button><button id="b_hold" aria-label="息を止める">息</button><button id="b_fire" aria-label="撃つ"></button></div></div>
-<div id="end"><div id="card"><div id="rt"></div><div id="rk"></div><div id="rb"></div><dl><dt>倒した数</dt><dd id="r1"></dd><dt>命中率</dt><dd id="r2"></dd><dt>時間</dt><dd id="r3"></dd></dl><button id="re">もう一度</button></div></div>
+<div id="end"><div id="card"><div id="rt"></div><div id="rk"></div><div id="rb"></div><dl id="dl"></dl><button id="re">もう一度</button><button id="re2">もう一度</button></div></div>
+<div id="fin"><div id="ft"></div><div id="fp"></div><div id="fa"><div id="fn"></div><div><button id="f1">選び直す</button><a id="fx" target="_blank" rel="noopener">Xで見せる</a><button id="f2">最初の画面へ</button></div><small>カゾエの声：Open JTalk / HTS Voice “Mei”（名古屋工業大学 MMDAgent、CC BY 3.0）</small></div></div>
 <div id="err"></div><div id="fps" style="position:fixed;left:8px;top:8px;font:12px monospace;z-index:9"></div>
 <script type="module">
 const $ = i => document.getElementById(i);
 const fail = m => { $('err').style.display = 'grid'; $('err').textContent = m; };
 if (!document.createElement('canvas').getContext('webgl2')) fail('この端末のブラウザでは3Dを表示できません。別のブラウザで開いてください。');
 else try {
-  const { Game } = await import('./js/game.js?v=3'); const g = window.GAME = new Game(); $('cv').addEventListener('webglcontextlost', () => fail('画面の描画が止まりました。ページを読み込み直してください。')); const A = window.ASSETS || './assets/';
+  const { Game } = await import('./js/game.js?v=6'); const g = window.GAME = new Game(); $('cv').addEventListener('webglcontextlost', () => fail('画面の描画が止まりました。ページを読み込み直してください。')); const A = window.ASSETS || './assets/';
   await g.init(A, p => { $('go').firstElementChild.style.transform = `scaleX(${p})`; });
-  $('go').disabled = false; $('go').className = 'ok'; $('go').lastElementChild.textContent = '狙う';
-  $('go').onclick = () => g.start(); $('re').onclick = () => g.again(); $('snd').onclick = () => $('snd').classList.toggle('off', !g.snd.mute());
+  $('go').disabled = false; $('go').className = 'ok'; g.menu();
+  $('snd').onclick = () => $('snd').classList.toggle('off', !g.snd.mute());
   if (window.TEST) window.READY = 1; else { const f = t => { g.frame(t); requestAnimationFrame(f); }; requestAnimationFrame(f); }
 } catch (e) { console.error(e); fail('読み込みに失敗しました。通信状態を確かめて、もう一度開いてください。'); }
 </script></body></html>
