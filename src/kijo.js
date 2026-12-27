@@ -67,7 +67,7 @@ function aimUI(){if(mode!='aim')return;const b=$('bShot');let t='机をななめ
   if(aimMsg)t=aimMsg;$('aimT').textContent=t;$('aimT').style.whiteSpace='pre-line'}
 let aimMsg='';
 function toAim(msg=''){mode='aim';aimMsg=msg;if(msg)setTimeout(()=>{aimMsg='';aimUI()},7000);trk=null;tip('');endWar();for(const m of[occ,occ2,occ3,gridM])if(m)m.visible=false;$('lost').hidden=true;show('aim');aimUI()}
-function endWar(){if(war){for(const u of war.u)fx.drop(u);for(const q of war.gr)fx.gone(q);war=null}fx.clear();fx.em=[];sel=null;drag=null;arm=null;aim=null;nade=null;pid=null}
+function endWar(){if(war){for(const u of war.u)fx.drop(u);for(const q of war.gr)fx.gone(q);war=null}fx.clear();fx.em=[];sel=null;drag=null;arm=null;aim=null;nade=null;plan=null;pid=null}
 $('bCam').onclick=async()=>{const b=$('bCam'),L=b.textContent;b.disabled=true;b.textContent='カメラを準備中';A.audio();
   try{const ori=typeof DeviceOrientationEvent!='undefined'&&DeviceOrientationEvent.requestPermission?DeviceOrientationEvent.requestPermission().catch(()=>{}):null;await Promise.race([ori,new Promise(r=>setTimeout(r,20000))]);
     if(window.claude&&claude.use){const wait=(p,t)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),t))]);try{const q=await wait(claude.use('permissions'),4000);if(q&&q.request)await wait(q.request(['camera','motion']),60000)}catch(e){}}
@@ -77,7 +77,7 @@ $('bCam').onclick=async()=>{const b=$('bCam'),L=b.textContent;b.disabled=true;b.
 $('bBack').onclick=()=>home();
 $('bShot').onclick=async()=>{if(wkErr){startAI();aimUI();return}if(!wkOK||!grab()&&!fr)return;A.audio();A.ui(1);const u=up&&upN>3?up.slice():[0,-Math.cos(.87),-Math.sin(.87)];
   mode='scan';show('');tip('机を読み取っています。ゆっくり構えたまま');const p=startPose(u);trk=new Tracker(gw,gh,(window.__fk||FK)*Math.max(gw,gh));F=null;sx.drawImage(cv,0,0,gw,gh);toGray(sx.getImageData(0,0,gw,gh).data,gw*gh,gray);
-  trk.start(gray,p,(r)=>{const q=cast(F,r.o,r.d);return q&&q.z>-3.2?{X:[q.x,q.y,q.z],N:[0,1,0],flat:q.y<.02}:null});setPose(p);const gc=document.createElement('canvas');gc.width=vw>>1;gc.height=vh>>1;gc.getContext('2d').drawImage(cv,0,0,gc.width,gc.height);$('ghost').src=gc.toDataURL('image/jpeg',.7);
+  trk.start(gray,p,(r)=>{const q=cast(F&&F.H0?{H:F.H0,lab:F.lab0}:F,r.o,r.d);return q&&q.z>-3.2?{X:[q.x,q.y,q.z],N:[0,1,0],flat:q.y<.02}:null});setPose(p);const gc=document.createElement('canvas');gc.width=vw>>1;gc.height=vh>>1;gc.getContext('2d').drawImage(cv,0,0,gc.width,gc.height);$('ghost').src=gc.toDataURL('image/jpeg',.7);
   const m=await depth();if(mode!='scan')return;const fl=m&&setField(m.d,m.w,m.h,p);
   if(!m){toAim('AIが途中で止まりました。もう一度押してください\n（'+(wkErr||'不明').slice(0,80)+'）');return}if(!fl||fl.inl<.10){toAim('机の面を見つけられませんでした。\n机の何もない所も画面の中央に入れて、もう一度');return}
   // 特徴点に、読み取った高さを付け直す
@@ -88,26 +88,26 @@ function brief(){mode='brief';tip('');const n=F.obs.length,t=new War(F,inView,{s
 $('bRe').onclick=()=>toAim();
 // ---- 作戦の進行
 const learned=()=>{try{return localStorage.getItem('kijo-learned')=='1'}catch(e){return false}},learn=v=>{try{localStorage.setItem('kijo-learned',v)}catch(e){}};
-let aim=null,nade=null;
+let aim=null,nade=null,plan=null;
 let run=null,sel=null,drag=null,arm=null,tut=0,tutT=0,endT=0,slow=1,seenO=new Set,radT=0;
 const WAVES=[{n:4,skill:.70,nades:0,push:.85},{n:7,skill:.64,nades:4,push:1.05,gap:10,fl:2},{n:9,skill:.60,nades:9,push:1.2,gap:8.5,fl:3}];
 function spawnAt(v,n){ // 画面の縦位置 v のあたりに、横並びの場所を探す
   const c=[];for(let k=0;k<NX*NZ;k++){if(!war.walk[k])continue;const x=X0+(k%NX+.5)*CELL,z=Z0+((k/NX|0)+.5)*CELL;const r=aP.R,t=aP.t,q=r[6]*x+r[8]*z+t[2],kk=(live?window.__fk||FK:.72)*Math.max(vw,vh)*Math.max(W/vw,H/vh);c.push([(r[0]*x+r[2]*z+t[0])/q*kk/W+.5,(r[3]*x+r[5]*z+t[1])/q*kk/H+.5,x,z])}
   const o=[];for(let i=0;i<n;i++){const u=.14+.72*(n>1?i/(n-1):.5),V=v+(i%2)*.035;let b=null,bd=1e9;for(const p of c){let d=Math.hypot((p[0]-u)*.7,(p[1]-V)*1.6);for(const q of o)if(Math.hypot(q[0]-p[2],q[1]-p[3])<.075)d+=.6;if(d<bd){bd=d;b=p}}if(b)o.push([b[2],b[3]])}return o}
-function startWave(){const w=WAVES[run.w];endWar();war=new War(F,inView,fx);fx.quiet=false;Object.assign(war,{skill:w.skill,nades:w.nades,push:w.push,gGap:w.gap||9});seenO.clear();
+function startWave(){const w=WAVES[run.w];endWar();if(!run.keep)F.walls=[];run.keep=0;war=new War(F,inView,fx);fx.quiet=false;Object.assign(war,{skill:w.skill,nades:w.nades,push:w.push,gGap:w.gap||9});seenO.clear();
   for(const m of[occ,occ2,occ3])m.visible=true;if(gridM)gridM.visible=false;scanT=-1;spawnAt(.71,run.n).forEach(p=>war.add('b',...p));
   let O=spawnAt(.16,w.n);O.forEach((p,i)=>{const u=war.add('o',...p);u.role=i<(w.fl||0)?'flank':'line';u.think=R(1.6,.3);u.yaw=0});
-  run.fr=3;run.sm=2;mode='play';endT=0;show('hud');A.horn(true);tut=run.w==0&&!run.tut&&!learned()?1:0;tutT=0;war.freeze=tut>0;war.easy=tut>0;hud();if(!tut&&run.w)say(['','敵の増援','最後の敵。手榴弾に注意'][run.w],2,'b')}
+  run.fr=3;run.sm=2;run.wl=3;mode='play';endT=0;show('hud');A.horn(true);tut=run.w==0&&!run.tut&&!learned()?1:0;tutT=0;war.freeze=tut>0;war.easy=tut>0;hud();if(!tut&&run.w)say(['','敵の増援','最後の敵。手榴弾に注意'][run.w],2,'b')}
 $('bGo').onclick=()=>{A.audio();A.ui(1);if(!run)run={w:0,n:5,kill:0,lost:0,shots:0,spot:0,t:0};startWave()};
 $('bTry').onclick=async()=>{A.audio();run=null;endWar();const b=$('bTry');b.disabled=true;try{await sample();scanT=0;A.scan();brief()}catch(e){console.warn(e);b.textContent='読み込めませんでした。もう一度'}b.disabled=false};
-function hud(){if(!war)return;$('wv').textContent=`第${run.w+1}波`;$('nb').textContent='青 '+war.mates('b').length;$('no').textContent='橙 '+war.mates('o').length;$('nN').textContent=run.fr;$('nS').textContent=run.sm;$('bN').classList.toggle('on',arm=='frag');$('bS').classList.toggle('on',arm=='smoke');$('bN').classList.toggle('no',!run.fr);$('bS').classList.toggle('no',!run.sm)}
-$('bN').onclick=()=>{if(!run.fr)return;if(aim){aim=null;war.release()}arm=arm=='frag'?null:'frag';A.ui();hud()};$('bS').onclick=()=>{if(!run.sm)return;if(aim){aim=null;war.release()}arm=arm=='smoke'?null:'smoke';A.ui();hud()};
+function hud(){if(!war)return;$('wv').textContent=`第${run.w+1}波`;$('nb').textContent='青 '+war.mates('b').length;$('no').textContent='橙 '+war.mates('o').length;$('nN').textContent=run.fr;$('nS').textContent=run.sm;$('nW').textContent=run.wl;$('bW').classList.toggle('on',arm=='wall');$('bW').classList.toggle('no',!run.wl);$('bN').classList.toggle('on',arm=='frag');$('bS').classList.toggle('on',arm=='smoke');$('bN').classList.toggle('no',!run.fr);$('bS').classList.toggle('no',!run.sm)}
+$('bN').onclick=()=>{if(!run.fr)return;if(aim){aim=null;war.release()}arm=arm=='frag'?null:'frag';A.ui();hud()};$('bW').onclick=()=>{if(!run.wl)return;if(aim){aim=null;war.release()}arm=arm=='wall'?null:'wall';A.ui();hud()};$('bS').onclick=()=>{if(!run.sm)return;if(aim){aim=null;war.release()}arm=arm=='smoke'?null:'smoke';A.ui();hud()};
 $('bSnd').onclick=()=>{snd=!snd;A.mute(!snd);$('snw').style.display=snd?'':'none'};$('bQuit').onclick=()=>home();$('bHelp').onclick=()=>{if(!run)return;learn(0);run.tut=0;run.w=0;run.n=5;startWave()};
 async function home(){closeCam();removeEventListener('deviceorientation',onOri);endWar();trk=null;run=null;tip('');$('lost').hidden=true;mode='title';show('title');fx.quiet=true;await sample().catch(e=>console.warn(e));demo()}
 function demo(){if(!F||live)return;endWar();run={w:0,n:5};war=new War(F,inView,fx);war.skill=.5;war.nades=3;war.push=1;fx.quiet=true;for(const m of[occ,occ2,occ3])m.visible=true;gridM.visible=false;spawnAt(.60,5).forEach(p=>war.add('b',...p));spawnAt(.16,6).forEach(p=>{const u=war.add('o',...p);u.think=R(2,.2)});run=null}
 function finish(win){mode='end';tip('');arm=null;run.kill+=war.stat.kill;run.lost+=war.stat.lost;run.shots+=war.stat.shots;run.spot+=war.stat.spot;const al=war.mates('b').length;A.horn(win);const last=run.w==WAVES.length-1;show('end');
   const st=(a)=>$('eS').innerHTML=a.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');
-  if(win&&!last){$('eT').textContent=`第${run.w+1}波を撃退`;$('eP').textContent=live?'次は敵が増えます。いまのうちに、本物の机の物を並べ直して、陣地を作れます。':'次は敵が増えます。';st([['残った味方',al+'人'],['倒した敵',war.stat.kill+'人']]);run.w++;run.n=Math.min(5,al+1);run.tut=1;$('bNext').textContent=live?'物を並べ直して、撮る':'次の波へ';$('bAlt').hidden=!live;$('bAlt').textContent='このままの机で次の波へ';$('bNext').onclick=()=>{A.ui(1);live?toAim('物を動かして、壁を作る'):startWave()};$('bAlt').onclick=()=>{A.ui(1);startWave()}}
+  if(win&&!last){$('eT').textContent=`第${run.w+1}波を撃退`;$('eP').textContent=live?'次は敵が増えます。いまのうちに、本物の机の物を並べ直して、陣地を作れます。':'次は敵が増えます。';st([['残った味方',al+'人'],['倒した敵',war.stat.kill+'人']]);run.w++;run.keep=1;run.n=Math.min(5,al+1);run.tut=1;$('bNext').textContent=live?'物を並べ直して、撮る':'次の波へ';$('bAlt').hidden=!live;$('bAlt').textContent='このままの机で次の波へ';$('bNext').onclick=()=>{A.ui(1);live?toAim('物を動かして、壁を作る'):startWave()};$('bAlt').onclick=()=>{A.ui(1);startWave()}}
   else{const m=Math.round(run.t),r=!win?['','あと一歩でした','机は敵の手に落ちました'][run.w==2?1:2]:run.lost==0?'全員無傷の名将':run.lost<=2?'机上の名将':run.lost<=5?'机を守り切りました':'辛勝です';$('eT').textContent=win?'机、防衛成功':'机、陥落';$('eP').textContent=r;st([['倒した敵',run.kill+'人'],['失った味方',run.lost+'人'],['自分の狙撃で倒した敵',run.spot+'人'],['作戦時間',(m/60|0)+'分'+m%60+'秒']]);$('bNext').textContent=win?'もう一度':'この波からやり直す';const wv=win?0:run.w,keep=run;$('bNext').onclick=()=>{A.ui(1);run={w:wv,n:5,kill:0,lost:0,shots:0,spot:0,t:0,tut:1};startWave()};$('bAlt').hidden=false;$('bAlt').textContent=live?'机を並べ直して、撮る':'最初の画面へ';$('bAlt').onclick=()=>{A.ui(1);if(live){run={w:wv,n:5,kill:0,lost:0,shots:0,spot:0,t:0,tut:1};toAim('物を動かして、壁を作る')}else home()}}}
 // ---- 指
 const pt=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -121,9 +121,11 @@ const REACHPX=88;let pid=null;
 // 近いほうを選ぶ。どちらとも取れるときは敵を狙い始め、指がすぐ動いたら味方の移動に切り替える
 function pickAt(x,y){const[b,db]=near1('b',x,y,REACHPX),[o,d]=near1('o',x,y,72);if(!b&&!o)return{};if(!o)return{b};if(!b)return{o};if(Math.abs(db-d)<20&&db<64)return{o,alt:b};return d<db?{o,alt:db<44?b:null}:{b}}
 const grabU=(u,x,y)=>{sel=u;drag={u,x,y,x0:x,y0:y,m:false,d:null};A.ui()};
-$('gl').addEventListener('pointerdown',e=>{if(mode!='play'||paused)return;e.preventDefault();const[x,y]=pt(e);A.audio();if(pid!==null&&(drag||nade||aim&&!aim.stick))return;
+$('gl').addEventListener('pointerdown',e=>{if(mode!='play'||paused)return;e.preventDefault();const[x,y]=pt(e);A.audio();if(pid!==null&&(drag||nade||plan||aim&&!aim.stick))return;
   pid=e.pointerId;try{$('gl').setPointerCapture(pid)}catch(_){}
+  if(arm=='wall'){const q=ground(x,y);if(q)plan={x,y,x0:x,y0:y,...wallAt(x,y,x,y)};return}
   if(arm){nade={x,y,p:blast(x,y)};return}
+  {const q=broken().find(q=>q.s&&Math.hypot(q.s[0]-x,q.s[1]-y+FY)<27);if(q&&!(aim&&aim.stick)){pid=null;if(war.work(q.q))A.ui(1);else A.ui(2);return}}
   const p=pickAt(x,y);
   if(aim&&aim.stick){ // ポンと押して狙い中: 別の敵なら狙い直し、味方なら移動、それ以外はどこを押しても発射
     if(p.o&&p.o!==aim.o&&dpx(p.o,x,y)<34&&dpx(aim.o,x,y)>dpx(p.o,x,y)+12){startAim(p.o,x,y);return}
@@ -131,10 +133,13 @@ $('gl').addEventListener('pointerdown',e=>{if(mode!='play'||paused)return;e.prev
     pid=null;shoot();return}
   if(p.o){startAim(p.o,x,y);aim.alt=p.alt||null;return}
   if(p.b)grabU(p.b,x,y);else pid=null});
-$('gl').addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const[x,y]=pt(e);if(nade){nade={x,y,p:blast(x,y)};return}
+$('gl').addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const[x,y]=pt(e);if(plan){Object.assign(plan,{x,y},wallAt(plan.x0,plan.y0,x,y));return}if(nade){nade={x,y,p:blast(x,y)};return}
   if(aim&&!aim.stick){const mv=Math.hypot(x-aim.x0,y-aim.y0);if(aim.alt&&aim.t<.4&&mv>13){const u=aim.alt,X=aim.x0,Y=aim.y0;war.release();aim=null;grabU(u,X,Y)}
     else{aim.x=x;aim.y=y;if(mv>12){const[o,d]=near1('o',x,y,REACHPX);if(o&&o!==aim.o&&d+8<dpx(aim.o,x,y)){startAim(o,x,y);aim.sw=1}}return}}
   if(!drag)return;drag.x=x;drag.y=y;if(Math.hypot(x-drag.x0,y-drag.y0)>12)drag.m=true;if(drag.m)drag.d=dest(x,y)});
+// 土のう: 押した所から引いた線に積む。押すだけなら、敵のほうを向いた壁
+function wallAt(x0,y0,x,y){const a=ground(x0,y0),e=ground(x,y);if(!a||!e)return{a:null};const l=Math.hypot(e.x-a.x,e.z-a.z);if(Math.hypot(x-x0,y-y0)<20||l<.03){const O=war.mates('o');let dx=0,dz=-1;if(O.length){dx=O.reduce((s,o)=>s+o.x,0)/O.length-a.x;dz=O.reduce((s,o)=>s+o.z,0)/O.length-a.z}const k=Math.hypot(dx,dz)||1,h=.085;return{a:{x:a.x+dz/k*h,z:a.z-dx/k*h},b:{x:a.x-dz/k*h,z:a.z+dx/k*h}}}const L=Math.max(.09,Math.min(.26,l));return{a:{x:a.x,z:a.z},b:{x:a.x+(e.x-a.x)/l*L,z:a.z+(e.z-a.z)/l*L}}}
+const broken=()=>F.walls?F.walls.filter(q=>q.hp<76&&!war.worker(q)).map(q=>({q,s:scr(q.x,q.rows*.028+.045,q.z)})):[];
 // 長押しで狙い、離して撃つ
 function startAim(o,x,y){war.release();aim={o,x,y,x0:x,y0:y,k:0,full:0,t:0,sh:null,see:false};for(const b of war.mates('b'))b.focus=o;A.ui()}
 function aimStep(dt){const a=aim,o=a.o;if(o.dead){war.release();aim=null;return}a.t+=dt;a.rt=(a.rt||0)-dt;if(a.rt<=0||!a.sh||a.sh.dead||a.sh.st!='hold'){a.rt=.3;const s=war.sniper(o,a.sh);if(s!==a.sh){war.release();a.sh=s}if(s)s.aim=o}
@@ -143,8 +148,8 @@ function aimStep(dt){const a=aim,o=a.o;if(o.dead){war.release();aim=null;return}
 function shoot(){const a=aim;aim=null;if(!a)return;if(a.sh&&a.see&&a.t>.12){const p=a.k>=1&&a.full<.45,h=war.snipe(a.sh,a.o,a.k,p);if(h)hitm={o:a.o,t:0,p};if(tut==2&&h)next(3)}else A.ui(2);war.release()}
 let hitm=null;
 const blast=(x,y)=>{const q=ground(x,y);if(!q)return null;let c={x:q.x,z:q.z};if(arm=='frag'){const o=war.mates('o').filter(o=>Math.hypot(o.x-c.x,o.z-c.z)<.13);if(o.length){c={x:0,z:0};for(const u of o){c.x+=u.x/o.length;c.z+=u.z/o.length}}}c=war.near(c.x,c.z,.2)||c;const b=thrower(c);if(b){const d=Math.hypot(c.x-b.x,c.z-b.z);if(d>REACH)c={x:b.x+(c.x-b.x)/d*REACH,z:b.z+(c.z-b.z)/d*REACH}}return c};
-const upE=e=>{if(e&&e.pointerId!==pid)return;pid=null;if(nade){const p=nade.p;nade=null;if(p)throwAt(p);return}if(aim){if(aim.stick)return;if(aim.t<.24&&!aim.sw){aim.stick=1;return}shoot();return}if(!drag)return;const d=drag;drag=null;if(!d.m||d.u.dead||mode!='play')return;if(d.d&&war.move(d.u,d.d.x,d.d.z,d.d.s)){A.ui(1);if(tut==1)tutG=d.u}else A.ui(2)};
-$('gl').addEventListener('pointerup',upE);$('gl').addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;pid=null;drag=null;nade=null;if(aim){aim=null;war&&war.release()}});$('gl').addEventListener('contextmenu',e=>e.preventDefault());
+const upE=e=>{if(e&&e.pointerId!==pid)return;pid=null;if(plan){const p=plan;plan=null;if(p.a&&war.build(p.a,p.b)){run.wl--;arm=null;A.ui(1);hud()}else A.ui(2);return}if(nade){const p=nade.p;nade=null;if(p)throwAt(p);return}if(aim){if(aim.stick)return;if(aim.t<.24&&!aim.sw){aim.stick=1;return}shoot();return}if(!drag)return;const d=drag;drag=null;if(!d.m||d.u.dead||mode!='play')return;if(d.d&&war.move(d.u,d.d.x,d.d.z,d.d.s)){A.ui(1);if(tut==1)tutG=d.u}else A.ui(2)};
+$('gl').addEventListener('pointerup',upE);$('gl').addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;pid=null;drag=null;nade=null;plan=null;if(aim){aim=null;war&&war.release()}});$('gl').addEventListener('contextmenu',e=>e.preventDefault());
 let fl=null,tutG=null;
 const REACH=1.15;
 function thrower(q){let b=null,bd=1e9;for(const u of war.mates('b')){if(u.st=='throw')continue;const d=Math.hypot(u.x-q.x,u.z-q.z)+(u.st=='move'?.3:0)-(u===sel?.2:0);if(d<bd){bd=d;b=u}}return b}
@@ -186,10 +191,12 @@ function draw(){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!pose)re
   if(!drag&&!aim&&!nade&&!arm){for(const u of B)if(u!==sel)ringW(u.x,u.y+.003,u.z,.044,'#4fc0ff',2,.6);for(const o of O)if(canSee(o))ringW(o.x,o.y+.003,o.z,.044,'#ff7a3a',2,.6)}
   if(aim&&!aim.o.dead)ringW(aim.o.x,aim.o.y+.003,aim.o.z,.056,'#ff5a1c',4,1);
   if(tut==2&&!aim){const o=O.filter(o=>canSee(o)).sort((a,b)=>dpx(a,W/2,H/3)-dpx(b,W/2,H/3))[0],p=o&&scr(o.x,o.y+S*.5,o.z);if(p){const t=(tutT%1.6)/1.6;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(p[0],p[1],20+(1-t)*26,0,7);g.stroke()}}
+  if(F.walls)for(const{q,s}of broken())if(s&&!plan&&!arm&&!aim&&!drag){const[x,y]=s;g.fillStyle='rgba(8,11,13,.82)';g.beginPath();g.arc(x,y,15,0,7);g.fill();g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.3)';g.beginPath();g.arc(x,y,15,0,7);g.stroke();g.strokeStyle=q.hp<40?'#ff5a1c':'#ffd060';g.beginPath();g.arc(x,y,15,-1.571,-1.571+6.283*q.hp/100);g.stroke();g.save();g.translate(x,y);g.rotate(.785);g.fillStyle='#fff';g.fillRect(-2,-3,4,11);g.fillRect(-6,-8,12,6);g.restore()}
+  if(plan&&plan.a){const{a,b}=plan,c=war.line(a,b),ok=c.filter(k=>war.play[k]&&F.H0[k]<.046&&!F.walls.some(q=>q.cells.includes(k))).length>=c.length*.85,col=ok?'#ffd9a0':'#ff4a1c',h=.085,P=[[a.x,0,a.z],[b.x,0,b.z],[b.x,h,b.z],[a.x,h,a.z]].map(q=>scr(...q));if(P.every(Boolean)){g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.globalAlpha=.38;g.fillStyle=col;g.fill();g.globalAlpha=1;g.strokeStyle=col;g.lineWidth=3;g.stroke()}}
   if(aim)scope();
   if(hitm){hitm.t+=.016;const p=scr(hitm.o.x,hitm.o.y+S*.5,hitm.o.z),k=hitm.t/.4;if(k>=1||!p)hitm=null;else{g.strokeStyle=hitm.p?'#ff6a24':'#fff';g.lineWidth=hitm.p?4:3;g.globalAlpha=1-k;const a=8+k*10,b=a+(hitm.p?13:9);g.beginPath();for(const[i,j]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(p[0]+i*a,p[1]+j*a);g.lineTo(p[0]+i*b,p[1]+j*b)}g.stroke();g.globalAlpha=1}}
   if(nade&&nade.p){const q=nade.p,fr=arm=='frag',b=thrower(q);if(b){const a=scr(b.x,S,b.z);g.strokeStyle='#fff';g.lineWidth=3;g.setLineDash([8,6]);g.beginPath();g.moveTo(a[0],a[1]);for(let i=1;i<=14;i++){const k=i/14,p=scr(b.x+(q.x-b.x)*k,S*(1-k)+4*k*(1-k)*.3,b.z+(q.z-b.z)*k);if(p)g.lineTo(p[0],p[1])}g.stroke();g.setLineDash([])}ringW(q.x,.004,q.z,fr?.16:.17,fr?'#ffb02e':'#e8eef0',4);if(fr)for(const o of O)if(Math.hypot(o.x-q.x,o.z-q.z)<.16)ringW(o.x,.004,o.z,.05,'#ff4a1c',4)}
-  else if(arm)for(const u of O){if(B.some(b=>Math.hypot(b.x-u.x,b.z-u.z)<REACH)&&canSee(u))ringW(u.x,.004,u.z,.07,arm=='frag'?'#ffd060':'#e8eef0',2.5,.55+.4*Math.sin(now*8))}
+  else if(arm&&arm!='wall')for(const u of O){if(B.some(b=>Math.hypot(b.x-u.x,b.z-u.z)<REACH)&&canSee(u))ringW(u.x,.004,u.z,.07,arm=='frag'?'#ffd060':'#e8eef0',2.5,.55+.4*Math.sin(now*8))}
   if(drag&&drag.m&&!drag.u.dead){const u=drag.u;for(const s of war.spots){const p=scr(s.x,.01,s.z);if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;const n=O.length?O.filter(e=>war.shield(s.x,s.z,e)).length/O.length:0;const d=Math.hypot(p[0]-drag.x,p[1]-drag.y);if(d>190)continue;const a=(1-d/190);g.globalAlpha=.35+a*.65;g.fillStyle=n>.66?'#38b6ff':n>.3?'#d8e6ee':'#ff8a5a';g.beginPath();g.arc(p[0],p[1],2.500+a*3.500,0,7);g.fill();g.globalAlpha=1}
     if(drag.d){const d=drag.d,p=scr(d.x,.004,d.z),a=scr(u.x,.01,u.z);let bl=0;for(const e of O){const q=scr(e.x,e.y+S*.5,e.z);if(!q)continue;const c=war.shield(d.x,d.z,e);if(c)bl++;g.strokeStyle=c?'rgba(230,240,245,.30)':'rgba(255,70,30,.95)';g.lineWidth=c?1.500:2.500;g.setLineDash(c?[3,6]:[]);g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(p[0],p[1]);g.stroke();g.setLineDash([])}
       const P=war.path(u,d);if(P){g.strokeStyle='#fff';g.lineWidth=4;g.lineJoin='round';g.setLineDash([10,7]);g.beginPath();g.moveTo(a[0],a[1]);for(const q of P){const s=scr(q.x,.004,q.z);if(s)g.lineTo(s[0],s[1])}g.stroke();g.setLineDash([])}ringW(d.x,.004,d.z,.042,'#fff',3);if(d.s)shield(p[0],p[1]-60,23,1,bl/Math.max(1,O.length)>.66?'#1b9cf0':bl?'#7d8b92':'#e0491c');
