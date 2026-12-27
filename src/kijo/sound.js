@@ -14,3 +14,5 @@ export const step=()=>noise(.035,900,300,.03,'bandpass',1);
 export const smoke=()=>noise(1.6,3200,900,.12,'bandpass',.6);
 export const scan=()=>{tone(180,1400,1.5,.07,'sawtooth');noise(1.5,300,5000,.05,'bandpass',3)};
 export const horn=(w)=>{(w?[392,523,659,784]:[330,311,294,220]).forEach((f,i)=>{tone(f,f,.42,.11,'sawtooth',i*.17);tone(f/2,f/2,.42,.09,'square',i*.17)})};
+export const snipe=hit=>{noise(.05,7000,2200,.5,'highpass',.5);noise(.32,2600,180,.7,'lowpass',1);tone(150,42,.12,.45,'triangle');noise(.9,1100,140,.12,'lowpass',.6,.07);if(hit){tone(1500,1900,.07,.16,'triangle',.07);tone(2100,2500,.09,.12,'triangle',.13)}};
+export const lock=()=>tone(1250,1250,.05,.10,'square');

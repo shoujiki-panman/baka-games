@@ -32,17 +32,17 @@ h1{font:400 clamp(58px,19vw,104px)/1 KT,KB,sans-serif;letter-spacing:.01em;text-
 #hud .row{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--sb));display:flex;gap:10px;align-items:flex-end;justify-content:space-between}
 .act{width:74px;height:74px;border-radius:50%;background:rgba(10,14,17,.72);display:grid;place-content:center;text-align:center;font-size:13px;line-height:1.25;border:2px solid rgba(243,239,230,.55)}
 .act b{display:block;font:400 22px/1.1 KT,sans-serif}.act.on{background:var(--pa);color:var(--ink);border-color:#fff}.act.no{opacity:.35}
-#hud .tl{position:absolute;left:12px;top:calc(12px + var(--st));right:112px;display:flex;gap:14px;align-items:center;font:400 19px/1 KT,KB,sans-serif;text-shadow:0 0 6px #000,0 1px 2px #000;pointer-events:none}
+#hud .tl{position:absolute;left:12px;top:calc(14px + var(--st));right:152px;display:flex;gap:12px;align-items:center;white-space:nowrap;font:400 18px/1 KT,KB,sans-serif;text-shadow:0 0 6px #000,0 1px 2px #000;pointer-events:none}
 .tl i{font-style:normal}.cb{color:var(--b)}.co{color:var(--o)}
-#hud .tr{position:absolute;right:8px;top:calc(4px + var(--st));display:flex;gap:2px}.ic{width:46px;height:46px;display:grid;place-items:center}.ic svg{width:24px;height:24px;filter:drop-shadow(0 0 3px #000)}
-#say{position:absolute;left:14px;right:14px;top:calc(56px + var(--st));display:grid;gap:5px;justify-items:start;pointer-events:none}
-#say span{background:rgba(8,11,13,.70);padding:3px 10px;font-size:14px;line-height:1.5;border-radius:3px}#say .warn{background:#d4280f;color:#fff;font-size:16px}#say .b{color:#9fdcff}#say .o{color:#ffb48f}
-#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--sb));width:max-content;max-width:calc(100% - 32px);background:var(--pa);color:var(--ink);padding:9px 16px;border-radius:4px;font-size:16px;line-height:1.5;text-align:center;pointer-events:none}
+#hud .tr{position:absolute;right:8px;top:calc(4px + var(--st));display:flex;gap:2px}.ic{width:44px;height:44px;display:grid;place-items:center}.ic svg{width:24px;height:24px;filter:drop-shadow(0 0 3px #000)}
+#say{position:absolute;left:14px;right:14px;top:calc(46px + var(--st));display:grid;gap:5px;justify-items:start;pointer-events:none}
+#say span{background:rgba(8,11,13,.70);padding:3px 10px;font-size:14px;line-height:1.5;border-radius:3px}#say .warn{background:#d4280f;color:#fff}#say .b{color:#9fdcff}#say .o{color:#ffb48f}
+#tip{position:absolute;left:12px;top:calc(46px + var(--st));max-width:calc(100% - 24px);background:rgba(8,11,13,.72);color:#fff;padding:3px 10px;border-radius:3px;font-size:14px;line-height:1.5;pointer-events:none}
 #aim .g{position:absolute;inset:14% 9% 25%;pointer-events:none;border:2px solid rgba(243,239,230,.8);-webkit-mask:conic-gradient(from 90deg at 34px 34px,transparent 25%,#000 0) calc(-34px/2) calc(-34px/2)/calc(100% - 34px + 34px) calc(100%);mask:none;border-radius:6px;opacity:.75}
 #aim .h{position:absolute;left:16px;right:16px;top:calc(22px + var(--st));text-align:center;font-size:18px;line-height:1.5;text-shadow:0 0 8px #000,0 0 2px #000;pointer-events:none}
 #lost{position:absolute;inset:0;pointer-events:none;background:rgba(8,11,13,.35)}#lost img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}#lost p{position:absolute;left:20px;right:20px;top:40%;text-align:center;font-size:20px;text-shadow:0 0 8px #000}
 .st{display:grid;grid-template-columns:1fr auto;gap:4px 16px;font-size:16px;border-top:1px solid rgba(243,239,230,.3);padding-top:10px}.st b{font:400 20px/1.4 KT,sans-serif;text-align:right}
-@media (orientation:landscape) and (max-height:520px){h1{font-size:52px}.pn{left:auto;width:330px;padding-top:30px;height:100%;align-content:end;background:linear-gradient(90deg,transparent,rgba(8,11,13,.85) 30%)}.act{width:62px;height:62px}#tip{bottom:calc(20px + var(--sb))}}
+@media (orientation:landscape) and (max-height:520px){h1{font-size:52px}.pn{left:auto;width:330px;padding-top:30px;height:100%;align-content:end;background:linear-gradient(90deg,transparent,rgba(8,11,13,.85) 30%)}.act{width:62px;height:62px}}
 </style></head><body>
 <div id="stage" class="still"><canvas id="gl"></canvas><canvas id="ov"></canvas><video id="cam" playsinline muted autoplay></video>
 <section id="title"><div class="top"><h1>机上作戦</h1><p>あなたの机が、戦場になる。</p></div>
@@ -50,11 +50,11 @@ h1{font:400 clamp(58px,19vw,104px)/1 KT,KB,sans-serif;letter-spacing:.01em;text-
 <section id="aim" hidden><p class="h" id="aimT">机をななめ上から映す</p><div class="pn"><button class="big" id="bShot">この机を戦場にする</button><button class="sub" id="bBack">もどる</button></div></section>
 <section id="brief" hidden><div class="pn"><h2 id="bfT"></h2><p id="bfP"></p><button class="big" id="bGo">作戦開始</button><button class="sub" id="bRe">撮り直す</button></div></section>
 <section id="hud" hidden><div class="tl"><i id="wv"></i><i class="cb" id="nb"></i><i class="co" id="no"></i></div>
-<div class="tr"><button class="ic" id="bSnd" aria-label="音の入切"><svg viewBox="0 0 24 24" fill="none" stroke="#f3efe6" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="snw" d="M16 9q3 3 0 6M18.500 6.500q5 5.500 0 11"/></svg></button><button class="ic" id="bQuit" aria-label="やめる"><svg viewBox="0 0 24 24" fill="none" stroke="#f3efe6" stroke-width="2.4"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div class="tr"><button class="ic" id="bHelp" aria-label="操作の練習"><svg viewBox="0 0 24 24" fill="none" stroke="#f3efe6" stroke-width="2.4"><path d="M8 9a4 4 0 1 1 5.500 3.700q-1.500.7-1.500 2.300M12 18.500v.5"/></svg></button><button class="ic" id="bSnd" aria-label="音の入切"><svg viewBox="0 0 24 24" fill="none" stroke="#f3efe6" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="snw" d="M16 9q3 3 0 6M18.500 6.500q5 5.500 0 11"/></svg></button><button class="ic" id="bQuit" aria-label="やめる"><svg viewBox="0 0 24 24" fill="none" stroke="#f3efe6" stroke-width="2.4"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <div class="row"><button class="act" id="bN"><span>手榴弾<b id="nN">3</b></span></button><button class="act" id="bS"><span>煙幕<b id="nS">2</b></span></button></div></section>
 <div id="say"></div><p id="tip" hidden></p>
 <section id="lost" hidden><img id="ghost" alt=""><p>机を見失いました。<br>うっすら見える景色に合わせてください</p></section>
 <section id="end" hidden><div class="pn"><h2 id="eT"></h2><p id="eP"></p><div class="st" id="eS"></div><button class="big" id="bNext"></button><button class="sub" id="bAlt"></button></div></section>
 </div>
-<!--js--><link rel="modulepreload" href="../assets/kijo-SKGP3NTC.js"><script type="module" src="../assets/kijo-SKGP3NTC.js"></script><!--/js-->
+<!--js--><link rel="modulepreload" href="../assets/kijo-4RMJOVXA.js"><script type="module" src="../assets/kijo-4RMJOVXA.js"></script><!--/js-->
 </body></html>

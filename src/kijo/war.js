@@ -31,28 +31,36 @@ export class War{
   shield(x,z,e){return hitRay(this.F,e.x,e.y+EYE.stand,e.z,x,.055,z)<=1}
   move(u,x,z,sp=null){const p=this.path(u.peek?{x:u.x,z:u.z}:u,{x,z});if(!p)return false;u.path=p;u.st='move';u.peek=null;u.sp=sp;const e=p[p.length-1];u.home={x:e.x,z:e.z};u.still=0;u.noLos=0;return true}
   snap(x,z,R=.085){let b=null,bd=R;for(const s of this.spots){if(this.u.some(u=>!u.dead&&u.team=='b'&&Math.hypot(u.home.x-s.x,u.home.z-s.z)<.045))continue;const d=Math.hypot(s.x-x,s.z-z);if(d<bd){bd=d;b=s}}return b}
-  target(u){let b=null,bs=-1e9;for(const e of this.foes(u.team)){const d=D2(u,e),v=this.option(u,e);let s=-d*1.6+(v?1.6:0)+(e.mark>0&&u.team=='b'?1.3:0)+(e===u.focus?2.5:0)+(e.st=='move'?.4:0)+(3-e.hp)*.25+(e===u.tg?.35:0);if(this.smoked(u,e))s-=2;if(s>bs){bs=s;b=e;u.opt=v}}return b}
+  target(u){let b=null,bs=-1e9;for(const e of this.foes(u.team)){const d=D2(u,e),v=this.option(u,e);let s=-d*1.6+(v?1.6:0)+(e===u.focus?2.5:0)+(e.st=='move'?.4:0)+(3-e.hp)*.25+(e===u.tg?.35:0);if(this.smoked(u,e))s-=2;if(s>bs){bs=s;b=e;u.opt=v}}return b}
   // 撃てる姿勢・場所をさがす（その場→半歩横）
   option(u,e){const h=u.home;for(const p of['kneel','stand']){const v=this.vis(h.x,h.z,p,e);if(v>.3)return{x:h.x,z:h.z,p,v}}const dx=e.x-h.x,dz=e.z-h.z,l=Math.hypot(dx,dz)||1;let b=null;for(const r of[.045,-.045,.08,-.08]){const x=h.x-dz/l*r,z=h.z+dx/l*r;if(!this.ok(x,z))continue;const v=this.vis(x,z,'kneel',e);if(v>(b?b.v+.2:.3))b={x,z,p:'kneel',v}}return b}
   hurt(u,n,by,dx,dz){if(u.dead||u.hp<=0)return;if(u.team=='b'&&this.easy)n=Math.min(n,Math.max(0,u.hp-1));if(u.team=='o'&&this.easy&&n<2)n=0;if(!n)return;u.hp-=n;u.sup=Math.min(2.5,u.sup+.9);this.fx.hit(u,n);
     if(u.hp<=0){u.dead=.001;u.path=null;const f=Math.sin(u.yaw)*dx+Math.cos(u.yaw)*dz;u.die=f<0?'dieB':'dieF';{const cl=(y,s)=>[.05,.09,.13].every(r=>heightAt(this.F,u.x+Math.sin(y)*r*s,u.z+Math.cos(y)*r*s)<.03);let done=false;for(const o of[0,.6,-.6,1.2,-1.2,1.9,-1.9,2.6]){for(const k of[u.die,u.die=='dieB'?'dieF':'dieB'])if(cl(u.yaw+o,k=='dieB'?-1:1)){u.die=k;u.yaw+=o;done=true;break}if(done)break}}if(u.team=='o'){this.stat.kill++;if(by)by.kills++}else this.stat.lost++;this.fx.die(u,by)}}
-  fire(u,e){const y=u.y+EYE[u.post],d=D2(u,e),v=this.vis(u.x,u.z,u.post,e);const pm={stand:1,kneel:.8,prone:.45,duck:.6,run:.5}[e.post];let p=.27*pm*clamp(1.2-d*.62,.22,1.1)*(e.mark>0&&u.team=='b'?1.75:1)*(u.team=='o'?this.skill||.7:1)*(u.sup>1?.6:1);if(this.smoked(u,e))p*=.12;
+  fire(u,e){const y=u.y+EYE[u.post],d=D2(u,e),v=this.vis(u.x,u.z,u.post,e);const pm={stand:1,kneel:.8,prone:.45,duck:.6,run:.5}[e.post];let p=(u.team=='b'?.19:.27)*pm*clamp(1.2-d*.62,.22,1.1)*(u.team=='o'?this.skill||.7:1)*(u.sup>1?.6:1);if(this.smoked(u,e))p*=.12;
     const tx=e.x,tz=e.z,ty=e.y+TOP[e.post]*.6;let a=1,hx,hy,hz,hit=Math.random()<p&&v>0;const j=hit?.006:.035;hx=tx+RND(j,-j);hz=tz+RND(j,-j);hy=hit?ty:Math.max(.004,ty+RND(.03,-.06));
     if(!hit){const k=1+RND(.5);hx=u.x+(hx-u.x)*k;hz=u.z+(hz-u.z)*k;hy=Math.max(0,y+(hy-y)*k)}
     const w=hit?2:hitRay(this.F,u.x,y,u.z,hx,hy,hz);if(w<=1){a=w;hx=u.x+(hx-u.x)*w;hy=y+(hy-y)*w;hz=u.z+(hz-u.z)*w}
     u.shots++;if(u.team=='b')this.stat.shots++;this.fx.shot(u,{x:hx,y:hy,z:hz},hit?'body':w<=1?'wall':hy<.012?'floor':'air');if(!hit&&d>0)e.sup=Math.min(2.5,e.sup+.13);if(hit)this.hurt(e,1,u,tx-u.x,tz-u.z)}
-  toss(u,x,z,kind){const d=Math.hypot(x-u.x,z-u.z);u.throwT=.62;u.tk={x,z,kind,by:u};u.st='throw';u.yaw=Math.atan2(x-u.x,z-u.z);u.peek=null;this.fx.anim(u,'throw');if(kind=='frag'&&u.team=='b')this.stat.gren++;const fl=clamp(.5+d*.45,.55,1);this.gr.push({x0:u.x,z0:u.z,y0:u.y+S*1.0,x,z,t:-.62,fl,fuse:u.team=='o'?1.5:.35,kind,team:u.team,by:u,m:null});if(u.team=='o'&&kind=='frag')this.fx.say('手榴弾！ 逃げろ！',2,'warn')}
+  toss(u,x,z,kind){const d=Math.hypot(x-u.x,z-u.z);u.throwT=.62;u.tk={x,z,kind,by:u};u.st='throw';u.yaw=Math.atan2(x-u.x,z-u.z);u.peek=null;this.fx.anim(u,'throw');if(kind=='frag'&&u.team=='b')this.stat.gren++;const fl=clamp(.5+d*.45,.55,1);this.gr.push({x0:u.x,z0:u.z,y0:u.y+S*1.0,x,z,t:-.62,fl,fuse:u.team=='o'?1.5:kind=='frag'?.05:.3,kind,team:u.team,by:u,m:null});if(u.team=='o'&&kind=='frag')this.fx.say('手榴弾！ 逃げろ！',2,'warn')}
+  // 敵 e を狙える味方を1人えらぶ（構えている人を優先）。撃てる人がいなければ null
+  sniper(e,cur){let b=null,bs=-1e9;for(const u of this.mates('b')){if(u.st!='hold'||(u.snT||0)>0)continue;const o=this.option(u,e);if(!o||this.smoked(u,e))continue;const s=o.v*1.2-D2(u,e)*.6+(u===cur?1:0);if(s>bs){bs=s;b=u;u.so=o}}return b}
+  release(){for(const u of this.u)if(u.aim){u.aim=null;u.ph=0;u.pt=.5}}
+  // k: 狙いの締まり 0〜1、perf: 締まった瞬間に撃てたか
+  snipe(u,e,k,perf){const y=u.y+EYE[u.post],v=this.vis(u.x,u.z,u.post,e),p=k>=1?1:k<.4?.25:.25+(k-.4)/.6*.6,hit=v>0&&Math.random()<p;u.snT=2.4;this.stat.shots++;let x=e.x,z=e.z,hy=e.y+TOP[e.post]*(perf?.86:.6),what='body';
+    if(!hit){x+=RND(.03,-.03);z+=RND(.03,-.03);const a=1.3;x=u.x+(x-u.x)*a;z=u.z+(z-u.z)*a;hy=Math.max(0,y+(hy-y)*a);const w=hitRay(this.F,u.x,y,u.z,x,hy,z);if(w<=1){x=u.x+(x-u.x)*w;hy=y+(hy-y)*w;z=u.z+(z-u.z)*w;what='wall'}else what='floor'}
+    this.fx.shot(u,{x,y:hy,z},what,true);e.sup=Math.min(2.5,e.sup+.5);if(hit){this.hurt(e,perf?3:2,u,e.x-u.x,e.z-u.z);if(e.dead)this.stat.spot++}return hit}
   boom(g){const R=.21;this.fx.boom(g);for(const u of this.u){if(u.dead)continue;const d=Math.hypot(u.x-g.x,u.z-g.z);if(d>R)continue;const w=hitRay(this.F,g.x,.05,g.z,u.x,.06,u.z)<=1;const n=d<.10?3:d<.16?2:1,m=w?n-2:n;if(m>0)this.hurt(u,m,g.by.team!=u.team?g.by:null,u.x-g.x,u.z-g.z);u.sup=2.4}}
   step(dt,eye){this.t+=dt;for(const s of this.smoke)s.t+=dt;this.smoke=this.smoke.filter(s=>s.t<7.5);
     for(const g of this.gr){g.t+=dt;if(g.t>g.fl+g.fuse&&!g.done){g.done=true;if(g.kind=='frag')this.boom(g);else{this.smoke.push({x:g.x,z:g.z,r:.17,t:0});this.fx.smoke(g)}}}this.gr=this.gr.filter(g=>{if(g.done)this.fx.gone(g);return!g.done});
-    for(const u of this.u){if(u.dead){u.dead+=dt;continue}u.mark=Math.max(0,u.mark-dt);u.sup=Math.max(0,u.sup-dt*.75);this.unit(u,dt)}
+    for(const u of this.u){if(u.dead){u.dead+=dt;continue}u.snT=Math.max(0,(u.snT||0)-dt);u.sup=Math.max(0,u.sup-dt*.75);this.unit(u,dt)}
     if(!this.freeze)this.ai(dt)}
   unit(u,dt){const turn=(yaw,r=9)=>{let d=yaw-u.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));u.yaw+=clamp(d,-r*dt,r*dt);return Math.abs(d)};
     if(u.st=='throw'){u.throwT-=dt;if(u.throwT<-.45){u.st='hold';u.ph=0;u.pt=.4}return}
     if(u.st=='move'){const sp=.30*(u.team=='o'?.86:1)*dt;let q=u.path[0];const d=D2(u,q);turn(Math.atan2(q.x-u.x,q.z-u.z),12);u.post='run';if(d<=sp){u.x=q.x;u.z=q.z;u.path.shift();if(!u.path.length){u.st='hold';u.path=null;u.ph=0;u.pt=.25;u.post='duck';this.fx.arrive(u)}}else{let nx=u.x+(q.x-u.x)/d*sp,nz=u.z+(q.z-u.z)/d*sp;for(const o of this.u){if(o===u||o.dead)continue;const e=D2(o,{x:nx,z:nz});if(e<.04&&e>1e-4){const k=(.04-e)*.12;const ax=nx+(nx-o.x)/e*k,az=nz+(nz-o.z)/e*k;if(this.ok(ax,az)){nx=ax;nz=az}}}u.x=nx;u.z=nz}
       u.y+=(this.gy(u.x,u.z)-u.y)*Math.min(1,dt*12);return}
     u.still+=dt;u.y+=(this.gy(u.x,u.z)-u.y)*Math.min(1,dt*12);
-    if(this.freeze&&u.team=='o'){u.post='duck';return}
+    if(this.freeze&&u.team=='o'){u.post='kneel';return}
+    if(u.aim){const e=u.aim,o=u.so,d=Math.hypot(o.x-u.x,o.z-u.z),s=Math.min(d,.38*dt);if(d>.003){u.x+=(o.x-u.x)/d*s;u.z+=(o.z-u.z)/d*s}u.post=o.p;u.rdy=turn(Math.atan2(e.x-u.x,e.z-u.z),14)<.3&&d<.02;u.still=Math.min(u.still,3);return}
     u.rt=(u.rt||0)-dt;if(u.rt<=0||!u.tg||u.tg.dead){u.rt=.35+RND(.2);u.tg=this.target(u)}const e=u.tg;
     if(!e){u.post='kneel';return}
     const cov=this.shield(u.home.x,u.home.z,e);u.cov=cov;
@@ -67,7 +75,7 @@ export class War{
     for(const u of B)if(u.st=='hold'&&u.noLos>3.2){u.noLos=0;let b=null,bs=-1e9;for(const s of this.spots){const d=D2(s,u.home);if(d>.24||this.taken(s,u))continue;const h=u.home;u.home=s;const o=this.option(u,u.tg);u.home=h;if(!o)continue;const c=B.length&&this.shield(s.x,s.z,u.tg)?1:0,v=c-d*2;if(v>bs){bs=v;b=s}}if(b)this.move(u,b.x,b.z,b)}
     if(this.gT<=0){const c=[];for(const b of B)if(b.still>4.5&&b.cov)for(const o of O)if(o.st=='hold'&&D2(o,b)<.95&&D2(o,b)>.24&&!this.gr.some(g=>g.by===o))c.push([o,b]);if(c.length&&(this.nades||0)>0){const[o,b]=c[Math.random()*c.length|0];this.toss(o,b.x+RND(.03,-.03),b.z+RND(.03,-.03),'frag');this.gT=this.gGap||8}else this.gT=1}
     for(const o of O){if(o.st!='hold')continue;// 足元の手榴弾から逃げる
-      const g=this.gr.find(g=>g.kind=='frag'&&g.team=='b'&&g.t>-.2&&Math.hypot(g.x-o.x,g.z-o.z)<.17);if(g&&!o.dodge&&Math.random()<.45){o.dodge=1;const s=this.pickSpot(o,B,.2);if(s)this.move(o,s.x,s.z,s);continue}if(g)o.dodge=1;else o.dodge=0;
+      const g=this.gr.find(g=>g.kind=='frag'&&g.team=='b'&&g.t>-.2&&Math.hypot(g.x-o.x,g.z-o.z)<.17);if(g&&!o.dodge&&Math.random()<.22){o.dodge=1;const s=this.pickSpot(o,B,.2);if(s)this.move(o,s.x,s.z,s);continue}if(g)o.dodge=1;else o.dodge=0;
       o.think-=dt;if(o.think>0&&o.noLos<2.4)continue;if(O.filter(x=>x.st=='move').length>=Math.max(1,Math.ceil(O.length*.4))){o.think=.5;continue}o.think=RND(6,3)/(this.push||1);const s=this.pickSpot(o,B,0);if(s&&D2(s,o.home)>.05)this.move(o,s.x,s.z,s)}}
   taken(s,u){return this.u.some(o=>o!==u&&!o.dead&&Math.hypot(o.home.x-s.x,o.home.z-s.z)<.05)}
   pickSpot(o,B,min){let b=null,bs=-1e9;const want=o.role=='flank'?.34:clamp(.85-this.t*.012*(this.push||1),.36,.85);const near=B.reduce((a,x)=>D2(x,o)<D2(a,o)?x:a);
