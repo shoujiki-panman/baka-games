@@ -4,6 +4,7 @@
 
 遊ぶ: https://shoujiki-panman.github.io/baka-games/
 
+- [言ったもん勝ち](https://shoujiki-panman.github.io/baka-games/ittamon/): 考えた術が、言葉にすると本当に出る。忍者の里で、せんべいと鮭を投げ合い、最後の1人になる。AIの忍者を助けて勝つ遊び方もある。
 - [机上作戦](https://shoujiki-panman.github.io/baka-games/kijo/): カメラに映った自分の机が、戦場になる。ティッシュ箱は城壁、ボトルは塔。物の陰に隠れて撃ち合うAR。全3波。
 - [合図だけが頼り](https://shoujiki-panman.github.io/baka-games/aizu/): 旅客機を、両手の合図だけで止める。機長は腕の形をそのまま信じる。蚊をはらっても、信じる。全5便。
 - [朝ごはんが逃げた。](https://shoujiki-panman.github.io/baka-games/toast/): 焼いたパンに足が生えて逃げた。45秒以内に、猫で追いかけて全部捕まえる。全3ステージ。
@@ -53,3 +54,5 @@ python3 tools/blender/arashi.py arashi/models.js
 合図だけが頼り（`aizu/`）は three.js を使わず、WebGL2 で直接描いています。旅客機・車両・人の形は Python で作り、日陰と照り返しの明るさを Blender で先に計算して `scene.bin` に入れています（`tools/aizu/`。手元のパスが書かれたままです）。空と路面の写真は [Poly Haven](https://polyhaven.com/)、芝は [ambientCG](https://ambientcg.com/)（どちらも CC0）です。
 
 机上作戦（`kijo/`、`src/kijo.js`、`src/kijo/`）は、机の写真1枚から [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2)（Apache-2.0）で物の高さを読み取り、カメラの位置は自作の追跡（`src/kijo/track.js`）で求めています。奥行きAIは [onnxruntime-web](https://github.com/microsoft/onnxruntime)（MIT）でブラウザの中だけで動きます。兵士は [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)（MIT）を軽くし、`tools/kijo/soldier.py` で銃と動きを付けたものです。見本の机は `tools/kijo/desk.py`（Blender）で作っています。
+
+言ったもん勝ち（`ittamon/`、`src/ittamon/`）は three.js で描いています。人の体と動きは three.js の見本データ `Soldier.glb`（[Mixamo](https://www.mixamo.com/) の素材）を軽くして数字の表（`player.json`）にしたもの、芝の写真も three.js の見本データです。空の写真は [Poly Haven](https://polyhaven.com/) の Spruit Sunrise（CC0）です。言葉から術を選ぶ部分は、AIを使わず `src/ittamon/mods.js` の言葉の表で決めています。
