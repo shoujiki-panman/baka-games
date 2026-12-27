@@ -1,5 +1,5 @@
 // 音
-import { buf } from './pack.js?v=7';
+import { buf } from './pack.js?v=8';
 export class Sound {
   constructor() { this.b = {}; this.on = true; }
   async load(A) { this.raw = {}; await Promise.all(['shot', 'bolt', 'reload', 'sand', 'metal', 'body', 'boom', 'engine', 'wind', 'eshot', 'whiz', 'hurt', 'cloth', 'breath', 'heart'].map(async n => { this.raw[n] = buf(n + '.mp3'); })); }

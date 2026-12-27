@@ -1,6 +1,6 @@
 // 敵：乗る・飛び降りる・隠れる・撃つ・倒れる
 import * as THREE from '../three.module.min.js';
-import { Human, POSE, clothMat, loadSkin, REST } from './human.js?v=7'; import { weathered } from './mat.js?v=7'; import { height, roadZ } from './world.js?v=7'; import { GEO } from './truck.js?v=7';
+import { Human, POSE, clothMat, loadSkin, REST } from './human.js?v=8'; import { weathered } from './mat.js?v=8'; import { height, roadZ } from './world.js?v=8'; import { GEO } from './truck.js?v=8';
 const V = THREE.Vector3; export const SKIN = {};
 const COL = [['#5c6673', '#45413b', '#4d4833', '#33291f', '#8a5f45', '#3c4147', '#6b5a40', '#222222', '#101418', '#2f2a22'], ['#77745f', '#515142', '#454838', '#33291f', '#6e4a35', '#565a48', '#5f5f4e', '#26282a', '#0c1216', '#2a2822'], ['#46523f', '#5b5644', '#504634', '#382d20', '#a8795a', '#33373c', '#83472f', '#222222', '#101418', '#383025'], ['#85744f', '#38424f', '#5e5633', '#33291f', '#7d553c', '#776a49', '#6b5a40', '#222222', '#101418', '#2f2a22'], ['#8a8577', '#4a4438', '#57503a', '#33291f', '#8a5f45', '#6a5a44', '#4f5a5c', '#222222', '#101418', '#2f2a22'], ['#565c48', '#43473f', '#4b4a38', '#33291f', '#6e4a35', '#454540', '#8a7a55', '#222222', '#101418', '#2a2822']];
 let MATS, GM; export async function loadFoes(A) { await Promise.all(['e0', 'e1', 'e2', 'e3', 'player'].map(async n => SKIN[n] = await loadSkin(A + n + '.bin'))); MATS = COL.map(c => clothMat(c)); GM = weathered({ dust: .18, rust: .3 }); }

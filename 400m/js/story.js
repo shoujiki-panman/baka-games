@@ -1,6 +1,6 @@
 // 話：村の水番の機械「カゾエ」と、4つの面、3つの結末
 import * as THREE from '../three.module.min.js';
-import { weathered } from './mat.js?v=7'; import { height, roadZ, POSTS } from './world.js?v=7'; import { buf, json, loadPack } from './pack.js?v=7'; import { Foe } from './foe.js?v=7'; import { POSE, clothMat } from './human.js?v=7'; import { GEO } from './truck.js?v=7';
+import { weathered } from './mat.js?v=8'; import { height, roadZ, POSTS } from './world.js?v=8'; import { buf, json, loadPack } from './pack.js?v=8'; import { Foe } from './foe.js?v=8'; import { POSE, clothMat } from './human.js?v=8'; import { GEO } from './truck.js?v=8';
 const V = THREE.Vector3, $ = i => document.getElementById(i), cl = (x, a, b) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a);
 let LINES = {}, VEIL = [], CAN, MAT = {};
 export const store = Object.assign({ open: 1, w1: 0, w3: 0, red: 0, ends: {}, done: 0 }, (() => { try { return JSON.parse(localStorage.getItem('400m-story') || '{}'); } catch { return {}; } })());
@@ -8,7 +8,7 @@ export const save = () => { try { localStorage.setItem('400m-story', JSON.string
 const L = n => `${(Math.max(0, Math.round(n / 10) * 10)).toLocaleString()}L`;
 
 export async function loadStory(A) {
-  await loadPack(A + 'story.bin?v=7', null, 1); LINES = json('lines.json');
+  await loadPack(A + 'story.bin?v=8', null, 1); LINES = json('lines.json');
   for (const i of [0, 1]) { const b = buf(`veil${i}.bin`), u = new Uint32Array(b, 0, 4), f = new Float32Array(b, 16, 6), n = u[1], ni = u[2]; const q = new Uint16Array(b.slice(40, 40 + n * 6)), p = new Float32Array(n * 3); for (let k = 0; k < n * 3; k++) p[k] = f[k % 3] + q[k] / 65535 * f[3 + k % 3]; let o = 40 + n * 6; const nr = new Int8Array(b.slice(o, o + n * 3)); o += n * 3; const ao = new Uint8Array(b.slice(o, o + n)); o += n; const ad = new Uint8Array(n * 4); for (let k = 0; k < n; k++) { ad[k * 4] = ao[k]; ad[k * 4 + 1] = 128; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3, true)); g.setAttribute('aD', new THREE.BufferAttribute(ad, 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(o, o + ni * 2)), 1)); g.computeBoundingSphere(); VEIL.push(g); }
   const c = (...x) => clothMat(x); MAT.veil = clothMat(Array(10).fill('#e9e2d2')); MAT.veil.side = THREE.DoubleSide;
   MAT.villager = c('#cfc4ab', '#8d8168', '#b7ab90', '#5a4630', '#8a5f45', '#c9bfa8', '#d8cfb9', '#bfb498', '#c4b99e', '#bcb096');
@@ -145,7 +145,7 @@ class M4 extends Mission {
   end(k) { const g = this.g; if (this.fin || g.state !== 'play') return; this.fin = k; store.ends[k] = 1; store.done = 1; store.open = 4; save(); g.radio.q.length = 0; if (k === 'a') { g.finish(true, { wait: 6.5 }); g.later(1.6, () => g.radio.say(['e_a1', 'e_a2'], { pri: 2, gap: 1.0 })); } else if (k === 'c') { this.bow = 2; g.finish(true, { wait: 6 }); g.radio.say('e_c1', { pri: 2 }); } else { this.bow = 2; g.finish(true, { wait: 5.5 }); g.radio.say('e_b1', { pri: 2 }); } }
   tip(M) { const g = this.g; if (this.ph === 3 && this.asked) return M ? '撃つか、「伏せる」で見逃すか' : '撃つか、スペースで銃を下ろすか'; return ''; }
   result() { const g = this.g, k = this.fin; g.locked = 0; document.exitPointerLock?.(); const w = this.w, b = Math.round(w * 12 / 43 / 10) * 10; const T = {
-    a: ['撃った', [`水は、31人で分けた。${this.da}日もった。`, store.red ? '撃たれた2人は、兄弟だった。' : '第2話で水を配っていたのは、あの人だった。', '6日目、東の空に上がっていた煙が、見えなくなった。', 'カゾエの記録：村の人、31人。東の村、0人。']],
+    a: ['撃った', [this.da ? `水は、31人で分けた。${this.da}日もった。` : '水は、31人で分けた。1日も、もたなかった。', store.red ? '撃たれた2人は、兄弟だった。' : '第2話で水を配っていたのは、あの人だった。', '6日目、東の空に上がっていた煙が、見えなくなった。', 'カゾエの記録：村の人、31人。東の村、0人。']],
     b: ['撃たなかった', [`あの人は、空の缶12個に、水を${b}L詰めて帰った。`, store.red ? '帰る前に、丘に向かって頭を下げた。兄の名前は、言わなかった。' : '帰る前に、丘に向かって頭を下げた。', `水は、${Math.max(1, this.da - this.db)}日早くなくなった。その翌朝、雨が降った。`, 'カゾエの記録：今日の人数、43人。']],
     c: ['銃だけを撃った', ['あの人は、折れた銃を見て、少しだけ笑った。', `水は、${b}L渡した。缶は12個とも、洗って返ってきた。`, '一番上の缶に、赤い布が結んであった。', 'カゾエの記録：400メートル先に、友だちが1人。']] }[k];
     $('ft').textContent = T[0]; $('fp').innerHTML = T[1].map((x, i) => `<p style="animation-delay:${.9 + i * 1.9}s">${x}</p>`).join(''); const n = Object.keys(store.ends).length; $('fn').textContent = `結末 ${n} / 3`; $('fa').style.animationDelay = `${1.2 + 4 * 1.9}s`; const url = 'https://shoujiki-panman.github.io/baka-games/400m/'; $('fx').href = 'https://x.com/intent/post?text=' + encodeURIComponent(`「四百メートル」の結末：${T[0]}\n`) + '&url=' + encodeURIComponent(url); $('f1').onclick = () => { g.snd.music(0); g.chapter(4, true); }; $('f2').onclick = () => g.home(); document.body.className = 'fin'; }

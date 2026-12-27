@@ -1,5 +1,5 @@
 // メッシュの読み込みと、汚れ・錆・砂ぼこりのついた素材
-import * as THREE from '../three.module.min.js'; import { buf } from './pack.js?v=7';
+import * as THREE from '../three.module.min.js'; import { buf } from './pack.js?v=8';
 export const SUN = new THREE.Vector3(-0.78, 0.50, 0.38).normalize();
 export const G = { grunge: { value: null }, time: { value: 0 }, fogK: { value: 1 } };
 

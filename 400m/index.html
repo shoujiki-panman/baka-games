@@ -5,7 +5,7 @@
 <meta property="og:title" content="四百メートル"><meta property="og:description" content="村の水が、給水車ごと奪われた。丘の上から400メートル先を狙う、全4話の狙撃ゲーム。撃つか、撃たないかで結末が変わる。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/400m/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/400m/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="四百メートル"><meta name="twitter:description" content="村の水が、給水車ごと奪われた。丘の上から400メートル先を狙う、全4話の狙撃ゲーム。撃つか、撃たないかで結末が変わる。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/400m/thumb.jpg">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="three.core.min.js"><link rel="modulepreload" href="js/game.js?v=7">
+<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="three.core.min.js"><link rel="modulepreload" href="js/game.js?v=8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
@@ -85,7 +85,7 @@ const $ = i => document.getElementById(i);
 const fail = m => { $('err').style.display = 'grid'; $('err').textContent = m; };
 if (!document.createElement('canvas').getContext('webgl2')) fail('この端末のブラウザでは3Dを表示できません。別のブラウザで開いてください。');
 else try {
-  const { Game } = await import('./js/game.js?v=7'); const g = window.GAME = new Game(); $('cv').addEventListener('webglcontextlost', () => fail('画面の描画が止まりました。ページを読み込み直してください。')); const A = window.ASSETS || './assets/';
+  const { Game } = await import('./js/game.js?v=8'); const g = window.GAME = new Game(); $('cv').addEventListener('webglcontextlost', () => fail('画面の描画が止まりました。ページを読み込み直してください。')); const A = window.ASSETS || './assets/';
   await g.init(A, p => { $('go').firstElementChild.style.transform = `scaleX(${p})`; });
   $('go').disabled = false; $('go').className = 'ok'; g.menu();
   $('snd').onclick = () => $('snd').classList.toggle('off', !g.snd.mute());
