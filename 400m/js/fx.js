@@ -1,6 +1,6 @@
 // 煙・炎・砂煙・火花（計算済みの連続画像を板に貼る）
 import * as THREE from '../three.module.min.js';
-import { HAZE, G } from './mat.js?v=6'; import { tex } from './world.js?v=6';
+import { HAZE, G } from './mat.js?v=7'; import { tex } from './world.js?v=7';
 const T = [ // 世界での幅・高さ, 基準点の高さ, 列, 行, コマ数
   { w: 17, h: 14.57, a: 0, c: 8, r: 5, n: 40 }, { w: 5.33, h: 8.89, a: 0, c: 8, r: 8, n: 64 }, { w: 8.89, h: 8.89, a: .30, c: 8, r: 8, n: 64 }, { w: 11.1, h: 6.67, a: .03, c: 8, r: 8, n: 64 }, { w: 3.64, h: 5.45, a: .015, c: 8, r: 6, n: 48 }, { w: 1, h: 1, a: .5, c: 1, r: 1, n: 1 }];
 const MAX = 900;
