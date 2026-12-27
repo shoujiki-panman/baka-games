@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>四百メートル</title>
+<meta name="description" content="砂漠の丘に伏せて、400メートル先を走る車列をスコープで狙い撃つ。敵は20人。1人も逃がすな。">
+<meta property="og:title" content="四百メートル"><meta property="og:description" content="砂漠の丘に伏せて、400メートル先を走る車列をスコープで狙い撃つ。敵は20人。1人も逃がすな。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/400m/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/400m/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="四百メートル"><meta name="twitter:description" content="砂漠の丘に伏せて、400メートル先を走る車列をスコープで狙い撃つ。敵は20人。1人も逃がすな。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/400m/thumb.jpg">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="three.core.min.js"><link rel="modulepreload" href="js/game.js">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b150e;color:#f6ecdb;font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
+button:focus-visible{outline:2px solid #ffd9a0;outline-offset:3px}
+/* 開始 */
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(9vh,48px) clamp(24px,6vw,88px) max(6vh,34px);background:linear-gradient(180deg,rgba(18,26,40,.34),rgba(18,26,40,0) 42%,rgba(20,12,4,0) 58%,rgba(20,12,4,.62));transition:opacity .5s}
+h1{margin:0;font:800 clamp(46px,9.6vw,124px)/1.02 "Shippori Mincho B1","Hiragino Mincho ProN",serif;letter-spacing:.02em;text-shadow:0 2px 30px rgba(20,30,50,.35)}
+#title p{margin:.9em 0 0;max-width:23em;font-size:clamp(15px,1.5vw,18px);text-shadow:0 1px 10px rgba(0,0,0,.45)}
+#go{align-self:flex-start;min-width:200px;height:60px;padding:0 34px;background:#f3e6cf;color:#23180c;font-weight:700;font-size:19px;border-radius:2px;position:relative;overflow:hidden}
+#go b{position:relative;font-weight:700}#go i{position:absolute;inset:0;background:#d9a45c;transform-origin:left;transform:scaleX(0);transition:transform .3s}
+#go[disabled]{color:#5a4630;cursor:default}#go.ok i{opacity:0;transition:opacity .4s}#go.ok:hover{background:#fff6e6}
+#snd{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;background:rgba(20,14,8,.28);display:grid;place-items:center;z-index:5}
+#snd svg{width:20px;fill:none;stroke:#f6ecdb;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#snd.off .w{display:none}
+/* 遊んでいる間 */
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
+#num{position:absolute;left:50%;bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));transform:translateX(-50%);font-size:14px;font-weight:700;letter-spacing:.12em;color:#fff3df;text-shadow:0 0 6px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.8);white-space:nowrap;font-variant-numeric:tabular-nums}
+#num b{font-size:21px;margin-left:.35em}#num.hit{animation:h .5s}@keyframes h{0%{color:#ffb35c;transform:translateX(-50%) scale(1.28)}100%{transform:translateX(-50%)}}
+#mag{position:absolute;right:calc(50% - 132px);bottom:max(21px,calc(env(safe-area-inset-bottom) + 13px));display:flex;gap:4px}#mag i{width:4px;height:17px;border-radius:2px 2px 0 0;background:#f0d9a8;box-shadow:0 0 4px rgba(0,0,0,.7)}#mag i.e{opacity:.24}
+#eye{--h:0;position:absolute;left:calc(50% - 136px);bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));width:34px;height:24px;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}
+#eye svg{width:34px;height:24px;overflow:visible}#eye .o{fill:none;stroke:#fff3df;stroke-width:1.6}#eye .p{fill:#fff3df;transform-origin:17px 12px;transform:scale(calc(.25 + var(--h)*.95))}#eye.hot .o{stroke:#ff7a45}#eye.hot .p{fill:#ff7a45}
+#brw{position:absolute;left:50%;top:64%;width:120px;height:3px;margin-left:-60px;background:rgba(0,0,0,.35);transition:opacity .3s}#br{height:100%;background:#fff3df;transform-origin:center}
+#tip{position:absolute;left:50%;top:max(12%,64px);transform:translate(-50%,-6px);width:max-content;max-width:min(88vw,30em);padding:9px 18px;background:rgba(22,15,8,.62);border-radius:3px;font-size:16px;font-weight:700;text-align:center;opacity:0;transition:.35s}#tip.on{opacity:1;transform:translate(-50%,0)}
+#btn{display:none}@media(pointer:coarse){.play #btn{display:block}.play #mag{right:calc(50% - 112px)}.play #eye{left:calc(50% - 118px)}}
+#btn button{position:absolute;pointer-events:auto;border-radius:50%;display:grid;place-items:center;background:rgba(30,21,12,.34);border:1.5px solid rgba(255,243,223,.62);color:#fff3df;font-weight:700;font-size:15px;text-shadow:0 0 5px rgba(0,0,0,.6);line-height:1.1}
+#btn button.dn{background:rgba(255,243,223,.42);transform:scale(.95)}
+#b_fire{right:max(20px,env(safe-area-inset-right));bottom:max(64px,calc(env(safe-area-inset-bottom) + 58px));width:88px;height:88px;border-width:2.5px!important}#b_fire::after{content:"";width:34px;height:34px;border-radius:50%;background:#ff6a3a}
+#b_hold{right:calc(max(20px,env(safe-area-inset-right)) + 98px);bottom:max(56px,calc(env(safe-area-inset-bottom) + 50px));width:60px;height:60px;font-size:19px!important}
+#b_scope{left:max(20px,env(safe-area-inset-left));bottom:max(64px,calc(env(safe-area-inset-bottom) + 58px));width:74px;height:74px}#b_scope::after{content:"覗く"}#b_scope.on::after{content:"伏せる"}
+#b_zi,#b_zo{right:max(20px,env(safe-area-inset-right));width:48px;height:48px;font-size:25px!important}#b_zi{bottom:calc(max(64px,env(safe-area-inset-bottom) + 58px) + 158px)}#b_zo{bottom:calc(max(64px,env(safe-area-inset-bottom) + 58px) + 102px)}
+#mk{position:absolute;left:0;top:0;width:0;height:0;opacity:0}#mk.on{opacity:1}#mk i{position:absolute;left:-13px;top:-13px;width:26px;height:26px;transform:rotate(45deg);border:2px solid #fff6e2;box-shadow:0 0 0 1px rgba(20,12,4,.55),inset 0 0 0 1px rgba(20,12,4,.45)}
+#mk.lock i{border-width:4px;border-color:#ff3518;background:rgba(255,53,24,.25);transform:rotate(45deg) scale(1.3)}
+#ar{position:absolute;width:44px;height:44px;margin-top:-22px;opacity:0;transition:opacity .25s;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}#ar.on{opacity:1}#ar.l{left:max(10px,env(safe-area-inset-left))}#ar.r{right:max(10px,env(safe-area-inset-right));transform:scaleX(-1)}#ar svg{width:44px;height:44px;fill:none;stroke:#fff6e2;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+/* 結果 */
+#end{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(20,13,6,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.end #end{display:flex}.end #hud{opacity:0!important}.play #title,.end #title{opacity:0;pointer-events:none}
+#card{width:min(100%,440px);animation:u .5s}@keyframes u{from{opacity:0;transform:translateY(14px)}}
+#rt{font:800 clamp(30px,7vw,46px)/1.15 "Shippori Mincho B1",serif}
+#rk{font:800 132px/1 "Shippori Mincho B1",serif;color:#ffc073;margin:.08em 0 .1em;display:flex;align-items:baseline;gap:18px}#rb{font:700 15px "Zen Kaku Gothic New",sans-serif;color:#ffc073}
+dl{display:grid;grid-template-columns:1fr auto;margin:0 0 26px;border-top:1px solid rgba(255,243,223,.28)}dt,dd{margin:0;padding:11px 0;border-bottom:1px solid rgba(255,243,223,.28)}dd{font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;text-align:right}
+#re{width:100%;height:58px;background:#f3e6cf;color:#23180c;font-weight:700;font-size:18px;border-radius:2px}#re:hover{background:#fff6e6}
+#err{display:none;position:fixed;inset:0;padding:24px;background:#1b150e;place-content:center;text-align:center;z-index:9}
+@media(orientation:landscape) and (max-height:480px){.play #ar.r{right:calc(max(20px,env(safe-area-inset-right)) + 62px)}#rk{font-size:76px}dt,dd{padding:6px 0}dl{margin-bottom:14px}#title{padding-block:26px 24px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="title"><div><h1>四百メートル</h1><p>武装した車列が、400メートル先を通る。<br>敵は20人。1人も逃がすな。</p></div><button id="go" disabled><i></i><b>読み込み中</b></button></div>
+<button id="snd" aria-label="音を切り替える"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></svg></button>
+<div id="hud"><div id="tip" role="status"></div><div id="mk"><i></i></div><div id="ar"><svg viewBox="0 0 44 44"><path d="M27 9L14 22l13 13"/></svg></div><div id="brw"><div id="br"></div></div><div id="eye"><svg viewBox="0 0 34 24"><path class="o" d="M1.500 12C6 4.500 12 2.500 17 2.500S28 4.500 32.500 12C28 19.500 22 21.500 17 21.500S6 19.500 1.500 12z"/><circle class="p" cx="17" cy="12" r="6.500"/></svg></div><div id="num">残り<b id="cnt">20</b></div><div id="mag"></div>
+<div id="btn"><button id="b_scope" class="on" aria-label="伏せる・覗く"></button><button id="b_zi" aria-label="拡大">＋</button><button id="b_zo" aria-label="縮小">−</button><button id="b_hold" aria-label="息を止める">息</button><button id="b_fire" aria-label="撃つ"></button></div></div>
+<div id="end"><div id="card"><div id="rt"></div><div id="rk"></div><div id="rb"></div><dl><dt>倒した数</dt><dd id="r1"></dd><dt>命中率</dt><dd id="r2"></dd><dt>時間</dt><dd id="r3"></dd></dl><button id="re">もう一度</button></div></div>
+<div id="err"></div><div id="fps" style="position:fixed;left:8px;top:8px;font:12px monospace;z-index:9"></div>
+<script type="module">
+const $ = i => document.getElementById(i);
+const fail = m => { $('err').style.display = 'grid'; $('err').textContent = m; };
+if (!document.createElement('canvas').getContext('webgl2')) fail('この端末のブラウザでは3Dを表示できません。別のブラウザで開いてください。');
+else try {
+  const { Game } = await import('./js/game.js'); const g = window.GAME = new Game(); $('cv').addEventListener('webglcontextlost', () => fail('画面の描画が止まりました。ページを読み込み直してください。')); const A = window.ASSETS || './assets/';
+  await g.init(A, p => { $('go').firstElementChild.style.transform = `scaleX(${p})`; });
+  $('go').disabled = false; $('go').className = 'ok'; $('go').lastElementChild.textContent = '狙う';
+  $('go').onclick = () => g.start(); $('re').onclick = () => g.again(); $('snd').onclick = () => $('snd').classList.toggle('off', !g.snd.mute());
+  if (window.TEST) window.READY = 1; else { const f = t => { g.frame(t); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+} catch (e) { console.error(e); fail('読み込みに失敗しました。通信状態を確かめて、もう一度開いてください。'); }
+</script></body></html>

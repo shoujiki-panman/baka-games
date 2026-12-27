@@ -4,6 +4,7 @@
 
 遊ぶ: https://shoujiki-panman.github.io/baka-games/
 
+- [四百メートル](https://shoujiki-panman.github.io/baka-games/400m/): 砂漠の丘に伏せて、400メートル先を走る車列をスコープで狙い撃つ。敵は20人。1人も逃がすな。クリアするたびに車列が速くなり、風も吹く。
 - [言ったもん勝ち](https://shoujiki-panman.github.io/baka-games/ittamon/): 考えた術が、言葉にすると本当に出る。忍者の里で、せんべいと鮭を投げ合い、最後の1人になる。AIの忍者を助けて勝つ遊び方もある。
 - [机上作戦](https://shoujiki-panman.github.io/baka-games/kijo/): カメラに映った自分の机が、戦場になる。ティッシュ箱は城壁、ボトルは塔。物の陰に隠れて撃ち合うAR。全3波。
 - [合図だけが頼り](https://shoujiki-panman.github.io/baka-games/aizu/): 旅客機を、両手の合図だけで止める。機長は腕の形をそのまま信じる。蚊をはらっても、信じる。全5便。
@@ -30,7 +31,7 @@
 
 ## 作り方
 
-`rakugaki/` と `toast/` は `index.html` を、`aizu/` は `index.html` と `g.js` を直接編集します。ほかは `src/` を直したら `npm i && npm run build` で `assets/` に圧縮版を書き出します。描画は [three.js](https://threejs.org/) です（`rakugaki/` は Canvas と [Matter.js](https://brm.io/matter-js/)、手の検出は [MediaPipe Hands](https://github.com/google-ai-edge/mediapipe)）。
+`rakugaki/` と `toast/` は `index.html` を、`aizu/` は `index.html` と `g.js` を、`400m/` は `index.html` と `js/` を直接編集します。ほかは `src/` を直したら `npm i && npm run build` で `assets/` に圧縮版を書き出します。描画は [three.js](https://threejs.org/) です（`rakugaki/` は Canvas と [Matter.js](https://brm.io/matter-js/)、手の検出は [MediaPipe Hands](https://github.com/google-ai-edge/mediapipe)）。
 ちょっと散歩の素材は `shiba-demo/assets/` の写真から作っています。街並みは写真を切り分けたもの（`tools/sanpo-atlas.py`。拡大に [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) を使用）。柴犬と飼い主は写真の輪郭から立体を起こし、写真に写っていない正面・背中・お尻は毛を描き足しました。軽トラ・屋台・果物台などのモデルと、中身が飛び散る物理計算は [Blender](https://www.blender.org/) です（`tools/blender/`、`pip install bpy` で動きます）。
 
 ```
@@ -56,3 +57,5 @@ python3 tools/blender/arashi.py arashi/models.js
 机上作戦（`kijo/`、`src/kijo.js`、`src/kijo/`）は、机の写真1枚から [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2)（Apache-2.0）で物の高さを読み取り、カメラの位置は自作の追跡（`src/kijo/track.js`）で求めています。奥行きAIは [onnxruntime-web](https://github.com/microsoft/onnxruntime)（MIT）でブラウザの中だけで動きます。兵士は [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)（MIT）を軽くし、`tools/kijo/soldier.py` で銃と動きを付けたものです。見本の机は `tools/kijo/desk.py`（Blender）で作っています。
 
 言ったもん勝ち（`ittamon/`、`src/ittamon/`）は three.js で描いています。人の体と動きは three.js の見本データ `Soldier.glb`（[Mixamo](https://www.mixamo.com/) の素材）を軽くして数字の表（`player.json`）にしたもの、芝の写真も three.js の見本データです。空の写真は [Poly Haven](https://polyhaven.com/) の Spruit Sunrise（CC0）です。言葉から術を選ぶ部分は、AIを使わず `src/ittamon/mods.js` の言葉の表で決めています。
+
+四百メートル（`400m/`）は three.js で描いています。車・銃・岩・遺跡の形、砂丘、爆発と煙の動き、効果音は、自作のプログラムで計算して作りました（`tools/400m/`。手元のパスが書かれたままです）。人の体は [MakeHuman / MPFB](https://github.com/makehumancommunity/mpfb2) の CC0 モデルに Blender で服を着せたもの、走る・歩く動きは [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu/) のデータです。形・地形・動き・音は `400m/assets/data.bin` にまとめて入れています。

@@ -1,0 +1,5 @@
+#include "sdf.h"
+int K;static V N_[26];static float DD[26];
+static D rk(V p){float sx=K==1?1.5f:(K==3?1.8f:1.15f),sz=K==3?.55f:(K==1?.78f:.92f);V w3=v3(fbm(mul(p,1.1f),3)-.5f,fbm(add(mul(p,1.1f),v3(9,3,1)),3)-.5f,fbm(add(mul(p,1.1f),v3(2,8,5)),3)-.5f);V q=add(v3(p.x/sx,p.y,p.z/sz),mul(w3,.38f));float d=-1e9;for(int i=0;i<13;i++)d=smax(d,dot(q,N_[i])-DD[i],.055f);d*=MIN(sz,1.f);
+ float w=fbm(v3(p.x*2.6f+K*9,p.y*2.6f,p.z*2.6f),5);d+=.075f*(w-.5f);float st=p.z*3.1f+p.x*.35f+3.f*fbm(v3(p.x*.8f,p.y*.8f,p.z*.5f+K),3);float lay=fabsf(st-roundf(st));float lm=ss(.45f,.62f,fbm(v3(p.x*1.2f+4,p.y*1.2f,K),2));d+=.040f*ss(.09f,.0f,lay)*lm;float cr=fabsf(fbm(v3(p.x*1.05f+K*3,p.y*1.05f+7,p.z*.8f),3)-.5f);d+=.085f*ss(.012f,.0f,cr);d+=.016f*(fbm(mul(p,11),3)-.5f);return (D){d*.60f,0};}
+int main(int c,char**a){K=atoi(a[1]);srand(K*7+3);for(int i=0;i<13;i++){float z=1-2*(i+.5f)/13,t=i*2.39996f+(rand()%100)*.007f,r=sqrtf(1-z*z);N_[i]=nrm(v3(r*cosf(t),r*sinf(t),z));DD[i]=.58f+.30f*(rand()/(float)RAND_MAX);}mesh(rk,v3(-2.1,-1.35,-1.1),v3(2.1,1.35,1.1),.022f,a[2],rk,-.35f,.018f);return 0;}
