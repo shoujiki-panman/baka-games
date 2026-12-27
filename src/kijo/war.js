@@ -6,8 +6,8 @@ const EYE={stand:1.41*U,kneel:1.03*U,prone:.34*U,duck:.6*U,run:1.3*U},TOP={stand
 export class War{
   constructor(F,inView,fx){this.F=F;this.fx=fx;this.u=[];this.gr=[];this.smoke=[];this.t=0;this.id=0;this.stat={kill:0,lost:0,spot:0,gren:0,shots:0};this.aiT=3;this.gT=9;this.freeze=false;this.grid(inView)}
   grid(inView){const F=this.F,N=NX*NZ,play=this.play=new Uint8Array(N),W=this.walk=new Uint8Array(N);
-    for(let k=0;k<N;k++){const x=X0+(k%NX+.5)*CELL,z=Z0+((k/NX|0)+.5)*CELL;play[k]=inView(x,z)?1:0}
-    for(let k=0;k<N;k++){if(!play[k])continue;let ok=1;const c=k%NX;for(let j=-1;j<=1&&ok;j++)for(let i=-1;i<=1;i++){const q=k+j*NX+i;if(q<0||q>=N||c+i<0||c+i>=NX||F.H[q]>.046){ok=0;break}}W[k]=ok}
+    for(let k=0;k<N;k++){const x=X0+(k%NX+.5)*CELL,z=Z0+((k/NX|0)+.5)*CELL;play[k]=inView(x,z)&&!(F.out[k]>0)?1:0}
+    for(let k=0;k<N;k++){if(!play[k])continue;let ok=1;const c=k%NX;for(let j=-1;j<=1&&ok;j++)for(let i=-1;i<=1;i++){const q=k+j*NX+i;if(q<0||q>=N||c+i<0||c+i>=NX||F.H[q]>.046||F.out[q]>0){ok=0;break}}W[k]=ok}
     // 一番広い続きの床だけを使う
     const lab=new Int32Array(N),st=new Int32Array(N);let best=0,bi=0,id=0;for(let k=0;k<N;k++)if(W[k]&&!lab[k]){let sp=0,n=0;id++;st[sp++]=k;lab[k]=id;while(sp){const q=st[--sp];n++;for(const d of[1,-1,NX,-NX]){const e=q+d;if(e>=0&&e<N&&W[e]&&!lab[e]){lab[e]=id;st[sp++]=e}}}if(n>best){best=n;bi=id}}
     for(let k=0;k<N;k++)if(lab[k]!=bi)W[k]=0;this.area=best;

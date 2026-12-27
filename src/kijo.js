@@ -24,7 +24,7 @@ const rayAt=(px,py)=>{const q=tr3(pose.R),a=(px-W/2)/f,b=(py-H/2)/f;return{o:cam
 const ground=(px,py)=>{const r=rayAt(px,py);return cast(F,r.o,r.d)};
 // ---- 高さの地図から、見えない「かくし板」と走査の網を作る
 function terrain(fl){for(const m of[occ,occ2,occ3,gridM])if(m){sc.remove(m);m.geometry.dispose()}
-  const w=fl.w,h=fl.h,ix=[],P=fl.X,y=fl.yy,iz=fl.iz;const ok=(a,b)=>Math.abs(fl.D[a]-fl.D[b])/fl.P[0]<.05*Math.max(.3,iz[a])+.03;for(let v=1;v<h-2;v++)for(let u=1;u<w-2;u++){const a=v*w+u,b=a+1,c=a+w,d=c+1;if(iz[a]<.2||Math.max(y[a],y[b],y[c],y[d])<.026)continue;if(ok(a,b)&&ok(a,c)&&ok(b,c))ix.push(a,c,b);if(ok(b,c)&&ok(b,d)&&ok(c,d))ix.push(b,c,d)}
+  const w=fl.w,h=fl.h,ix=[],P=fl.X,y=fl.yy,iz=fl.iz;const ok=(a,b)=>Math.abs(fl.D[a]-fl.D[b])/fl.S<.05*Math.max(.3,iz[a])+.03;for(let v=1;v<h-2;v++)for(let u=1;u<w-2;u++){const a=v*w+u,b=a+1,c=a+w,d=c+1;if(iz[a]<.2||Math.max(y[a],y[b],y[c],y[d])<.026)continue;if(ok(a,b)&&ok(a,c)&&ok(b,c))ix.push(a,c,b);if(ok(b,c)&&ok(b,d)&&ok(c,d))ix.push(b,c,d)}
   const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(P,3));ge.setIndex(ix);ge.computeVertexNormals();occ=new T.Mesh(ge,new T.ShadowMaterial({opacity:.34,color:0x120a04,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));occ.receiveShadow=true;occ.renderOrder=1;occ.frustumCulled=false;sc.add(occ);occ3=new T.Mesh(ge,new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}));occ3.renderOrder=-20;occ3.frustumCulled=false;sc.add(occ3);
   // 横や後ろから見たとき用: 升目を押し出した塊（ひと回り小さく）
   const vp=[],vi=[],HH=(c,r)=>{const k=r*NX+c;return fl.lab[k]&&fl.lab[k-1]&&fl.lab[k+1]&&fl.lab[k-NX]&&fl.lab[k+NX]?fl.H[k]:0};const quad=(...q)=>{const n=vp.length/3;vp.push(...q);vi.push(n,n+1,n+2,n,n+2,n+3)};
@@ -62,11 +62,11 @@ const show=i=>{for(const k of['title','aim','brief','hud','end'])$(k).hidden=k!=
 function say(t,s=2.6,c=''){const e=document.createElement('span');e.textContent=t;e.className=c;$('say').append(e);while($('say').children.length>3)$('say').firstChild.remove();setTimeout(()=>e.remove(),s*1000);if(c!='warn')A.radio()}
 fx.say=(t,s,c)=>{if(mode=='play')say(t,s,c)};
 let tipK='';const tip=t=>{if(tipK===t)return;tipK=t;$('tip').hidden=!t;$('tip').textContent=t||''};
-function aimUI(){if(mode!='aim')return;const b=$('bShot');let t='机をななめ上から映す。\n物は3〜6個あると面白い';if(wkErr){b.disabled=false;b.textContent='もう一度読み込む';t='読み込みに失敗しました。通信を確認してください'}else if(!wkOK){b.disabled=true;b.textContent=wkP<1?`机を読むAIを準備中 ${Math.round(wkP*100)}%`:'あと少しで準備完了'}else{b.disabled=false;b.textContent='この机を戦場にする'}
+function aimUI(){if(mode!='aim')return;const b=$('bShot');let t='机をななめ上から映す。\n物は3〜6個あると面白い';if(wkErr){b.disabled=false;b.textContent='もう一度読み込む';t='読み込みに失敗しました。通信を確認してください\n（'+wkErr.slice(0,80)+'）'}else if(!wkOK){b.disabled=true;b.textContent=wkP<1?`机を読むAIを準備中 ${Math.round(wkP*100)}%`:'あと少しで準備完了'}else{b.disabled=false;b.textContent='この机を戦場にする'}
   if(up&&wkOK){const n=Math.hypot(...up),p=Math.asin(Math.max(-1,Math.min(1,-up[2]/n)))*180/Math.PI;if(p<24){t='もう少し、机を見下ろして';b.disabled=true}else if(p>78){t='真上すぎます。ななめから映して';b.disabled=true}}
   if(aimMsg)t=aimMsg;$('aimT').textContent=t;$('aimT').style.whiteSpace='pre-line'}
 let aimMsg='';
-function toAim(msg=''){mode='aim';aimMsg=msg;if(msg)setTimeout(()=>{aimMsg='';aimUI()},4500);trk=null;tip('');endWar();for(const m of[occ,occ2,occ3,gridM])if(m)m.visible=false;$('lost').hidden=true;show('aim');aimUI()}
+function toAim(msg=''){mode='aim';aimMsg=msg;if(msg)setTimeout(()=>{aimMsg='';aimUI()},7000);trk=null;tip('');endWar();for(const m of[occ,occ2,occ3,gridM])if(m)m.visible=false;$('lost').hidden=true;show('aim');aimUI()}
 function endWar(){if(war){for(const u of war.u)fx.drop(u);for(const q of war.gr)fx.gone(q);war=null}fx.clear();fx.em=[];sel=null;drag=null;arm=null}
 $('bCam').onclick=async()=>{const b=$('bCam'),L=b.textContent;b.disabled=true;b.textContent='カメラを準備中';A.audio();
   try{const ori=typeof DeviceOrientationEvent!='undefined'&&DeviceOrientationEvent.requestPermission?DeviceOrientationEvent.requestPermission().catch(()=>{}):null;await Promise.race([ori,new Promise(r=>setTimeout(r,20000))]);
@@ -79,7 +79,7 @@ $('bShot').onclick=async()=>{if(wkErr){startAI();aimUI();return}if(!wkOK||!grab(
   mode='scan';show('');tip('机を読み取っています。ゆっくり構えたまま');const p=startPose(u);trk=new Tracker(gw,gh,(window.__fk||FK)*Math.max(gw,gh));F=null;sx.drawImage(cv,0,0,gw,gh);toGray(sx.getImageData(0,0,gw,gh).data,gw*gh,gray);
   trk.start(gray,p,(r)=>{const q=cast(F,r.o,r.d);return q&&q.z>-3.2?{X:[q.x,q.y,q.z],N:[0,1,0],flat:q.y<.02}:null});setPose(p);const gc=document.createElement('canvas');gc.width=vw>>1;gc.height=vh>>1;gc.getContext('2d').drawImage(cv,0,0,gc.width,gc.height);$('ghost').src=gc.toDataURL('image/jpeg',.7);
   const m=await depth();if(mode!='scan')return;const fl=m&&setField(m.d,m.w,m.h,p);
-  if(!fl||fl.inl<.22){toAim('机の面を見つけられませんでした。机を広めに映して');return}
+  if(!m){toAim('AIが途中で止まりました。もう一度押してください\n（'+(wkErr||'不明').slice(0,80)+'）');return}if(!fl||fl.inl<.10){toAim('机の面を見つけられませんでした。\n机の何もない所も画面の中央に入れて、もう一度');return}
   // 特徴点に、読み取った高さを付け直す
   const kx=fl.w/gw,ky=fl.h/gh;for(const q of trk.pts){if(q.kf.i)continue;const i=Math.min(fl.h-1,q.v*ky|0)*fl.w+Math.min(fl.w-1,q.u*kx|0),y=fl.yy[i];if(y>.022){const X=[fl.X[i*3],y,fl.X[i*3+2]];q.X=X;q.X0=X.slice();const c=q.kf.c,d=[X[0]-c[0],y-c[1],X[2]-c[2]],l=Math.hypot(...d);q.r0=l;q.dir=d.map(v=>v/l)}else q.flat=true}
   scanT=0;A.scan();brief()};

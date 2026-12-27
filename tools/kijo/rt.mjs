@@ -1,0 +1,5 @@
+import fs from'fs';import*as F from'../baka-games/src/kijo/field.js';import{startPose}from'../baka-games/src/kijo/track.js';
+for(const q of JSON.parse(fs.readFileSync('real.json'))){const D=new Float32Array(new Uint8Array(fs.readFileSync(`real_${q.n}.f32`)).buffer);let s=q.n.padEnd(13);
+  for(const p of q.p?[q.p,q.p-6,q.p+6]:[35,45,55,65]){const a=p*Math.PI/180;const f=F.build(D,q.w,q.h,.745*Math.max(q.w,q.h),startPose([0,-Math.cos(a),-Math.sin(a)]));s+=` | ${p}°: `+(f?`${f.inl<.22?'×':'○'}${f.inl.toFixed(2)} 物${f.obs.length}`:'×失敗')}console.log(s)}
+import{execSync}from'child_process';
+for(const q of JSON.parse(fs.readFileSync('real.json'))){const p=q.p||({coffee:50,box_in_scene:60,aloeL:40}[q.n]||45),a=p*Math.PI/180;const D=new Float32Array(new Uint8Array(fs.readFileSync(`real_${q.n}.f32`)).buffer),f=F.build(D,q.w,q.h,.745*Math.max(q.w,q.h),startPose([0,-Math.cos(a),-Math.sin(a)]));if(!f)continue;const o=Buffer.alloc(q.w*q.h*2);for(let i=0;i<q.w*q.h;i++){const y=f.yy[i],k=F.cellAt(f.X[i*3],f.X[i*3+2]);o[i*2]=y<-.05?1:y<.034?2:3;o[i*2+1]=k>=0?f.lab[k]:0}fs.writeFileSync(`lab_${q.n}.bin`,o)}
