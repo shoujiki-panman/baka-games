@@ -4,6 +4,7 @@
 
 遊ぶ: https://shoujiki-panman.github.io/baka-games/
 
+- [机上作戦](https://shoujiki-panman.github.io/baka-games/kijo/): カメラに映った自分の机が、戦場になる。ティッシュ箱は城壁、ボトルは塔。物の陰に隠れて撃ち合うAR。全3波。
 - [合図だけが頼り](https://shoujiki-panman.github.io/baka-games/aizu/): 旅客機を、両手の合図だけで止める。機長は腕の形をそのまま信じる。蚊をはらっても、信じる。全5便。
 - [朝ごはんが逃げた。](https://shoujiki-panman.github.io/baka-games/toast/): 焼いたパンに足が生えて逃げた。45秒以内に、猫で追いかけて全部捕まえる。全3ステージ。
 - [布団から出社](https://shoujiki-panman.github.io/baka-games/futon/): 始業60秒前。布団から出ずに、腕だけを会社まで伸ばす。つかんだ物は、全部部屋に帰ってくる。称号は32種類。
@@ -50,3 +51,5 @@ python3 tools/blender/arashi.py arashi/models.js
 ケーキが乗っています（`cake/*.webp`）の車内・腕・木・こたつなどは Blender で描いた絵です（元は `tools/cake-blender/`、詰め込みは `tools/cake-night.py` と `tools/cake-pack.py`、難しさの調整は `node tools/cake-bot.mjs`）。人の体は [MakeHuman / MPFB](https://github.com/makehumancommunity/mpfb2) の CC0 モデルです。
 
 合図だけが頼り（`aizu/`）は three.js を使わず、WebGL2 で直接描いています。旅客機・車両・人の形は Python で作り、日陰と照り返しの明るさを Blender で先に計算して `scene.bin` に入れています（`tools/aizu/`。手元のパスが書かれたままです）。空と路面の写真は [Poly Haven](https://polyhaven.com/)、芝は [ambientCG](https://ambientcg.com/)（どちらも CC0）です。
+
+机上作戦（`kijo/`、`src/kijo.js`、`src/kijo/`）は、机の写真1枚から [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2)（Apache-2.0）で物の高さを読み取り、カメラの位置は自作の追跡（`src/kijo/track.js`）で求めています。奥行きAIは [onnxruntime-web](https://github.com/microsoft/onnxruntime)（MIT）でブラウザの中だけで動きます。兵士は [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)（MIT）を軽くし、`tools/kijo/soldier.py` で銃と動きを付けたものです。見本の机は `tools/kijo/desk.py`（Blender）で作っています。
