@@ -1,6 +1,6 @@
 // 話：村の水番の機械「カゾエ」と、4つの面、3つの結末
 import * as THREE from '../three.module.min.js';
-import { weathered } from './mat.js?v=8'; import { height, roadZ, POSTS } from './world.js?v=8'; import { buf, json, loadPack } from './pack.js?v=8'; import { Foe } from './foe.js?v=8'; import { POSE, clothMat } from './human.js?v=8'; import { GEO } from './truck.js?v=8';
+import { weathered } from './mat.js?v=16'; import { height, roadZ, POSTS } from './world.js?v=16'; import { buf, json, loadPack } from './pack.js?v=16'; import { Foe } from './foe.js?v=16'; import { POSE, clothMat } from './human.js?v=16'; import { GEO } from './truck.js?v=16';
 const V = THREE.Vector3, $ = i => document.getElementById(i), cl = (x, a, b) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a);
 let LINES = {}, VEIL = [], CAN, MAT = {};
 export const store = Object.assign({ open: 1, w1: 0, w3: 0, red: 0, ends: {}, done: 0 }, (() => { try { return JSON.parse(localStorage.getItem('400m-story') || '{}'); } catch { return {}; } })());
@@ -8,7 +8,7 @@ export const save = () => { try { localStorage.setItem('400m-story', JSON.string
 const L = n => `${(Math.max(0, Math.round(n / 10) * 10)).toLocaleString()}L`;
 
 export async function loadStory(A) {
-  await loadPack(A + 'story.bin?v=8', null, 1); LINES = json('lines.json');
+  await loadPack(A + 'story.bin?v=16', null, 1); LINES = json('lines.json');
   for (const i of [0, 1]) { const b = buf(`veil${i}.bin`), u = new Uint32Array(b, 0, 4), f = new Float32Array(b, 16, 6), n = u[1], ni = u[2]; const q = new Uint16Array(b.slice(40, 40 + n * 6)), p = new Float32Array(n * 3); for (let k = 0; k < n * 3; k++) p[k] = f[k % 3] + q[k] / 65535 * f[3 + k % 3]; let o = 40 + n * 6; const nr = new Int8Array(b.slice(o, o + n * 3)); o += n * 3; const ao = new Uint8Array(b.slice(o, o + n)); o += n; const ad = new Uint8Array(n * 4); for (let k = 0; k < n; k++) { ad[k * 4] = ao[k]; ad[k * 4 + 1] = 128; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nr, 3, true)); g.setAttribute('aD', new THREE.BufferAttribute(ad, 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(o, o + ni * 2)), 1)); g.computeBoundingSphere(); VEIL.push(g); }
   const c = (...x) => clothMat(x); MAT.veil = clothMat(Array(10).fill('#e9e2d2')); MAT.veil.side = THREE.DoubleSide;
   MAT.villager = c('#cfc4ab', '#8d8168', '#b7ab90', '#5a4630', '#8a5f45', '#c9bfa8', '#d8cfb9', '#bfb498', '#c4b99e', '#bcb096');
@@ -29,7 +29,7 @@ export class Radio {
 
 // ---- 人と物
 function person(g, x, z, yaw, o) { const f = new Foe(g, g.foes.length, null, { role: o.role || 'guard', x: 0, y: 0, z: 0, yaw }, o); f.st = 'act'; f.seat = null; f.kind = o.role || 'guard'; const r = f.h.root; r.position.set(x, height(x, z), z); r.rotation.y = yaw; f.yaw = yaw; f.h.blend(POSE.stand, 1); f.h.hold = o.bare ? 'none' : 'port'; if (f.h.gun) f.h.gun.visible = true; f.h.fk(); f.h.write(); r.updateMatrixWorld(true); g.foes.push(f); return f; }
-function walkTo(f, dt, k, x, z, sp = 1.25) { const p = f.h.root.position, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < .12) { f.vel = 0; return true; } const run = sp > 2.4; f.vel = Math.min((f.vel || 0) + dt * 5, sp); const s = Math.min(d, f.vel * dt); p.x += dx / d * s; p.z += dz / d * s; p.y = height(p.x, p.z); f.yaw = Math.atan2(dx, dz); f.face(dt, 7); f.h.clip(run ? 'jog' : 'walk', dt, f.vel / (run ? 3.2 : 1.27), Math.min(1, dt * 9)); return false; }
+function walkTo(f, dt, k, x, z, sp = 1.25) { const p = f.h.root.position, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < .12) { f.vel = 0; return true; } const run = sp > 2.4; f.vel = Math.min((f.vel || 0) + dt * 5, sp); const s = Math.min(d, f.vel * dt); p.x += dx / d * s; p.z += dz / d * s; p.y = height(p.x, p.z); f.yaw = Math.atan2(dx, dz); f.face(dt, 7); f.h.stride(run ? 'jog' : 'walk', dt, f.vel); return false; }
 function stand(f, dt, k, yaw) { if (yaw !== undefined) f.yaw = yaw; f.face(dt, 5); f.h.blend(POSE.stand, k * .7); }
 const toEye = (g, f) => Math.atan2(g.eye.x - f.h.root.position.x, g.eye.z - f.h.root.position.z);
 const hands = (h, l, r, pl = new V(.8, -.5, -.3), pr = new V(-.8, -.5, -.3)) => { h.limb(6, 7, 8, l, pl); h.limb(10, 11, 12, r, pr); };
@@ -39,7 +39,7 @@ function drop(g, m) { const p = new V(), q = new THREE.Quaternion(), s = new V()
 // ---- 面の共通
 class Mission {
   constructor(g, n) { this.g = g; this.n = n; this.go = false; this.t = 0; this.post = POSTS[1]; this.holes = []; this.falls = []; this.bc = 0; }
-  start() { const g = this.g; g.snd.music(0); g.snd.prep(this.voices.map(x => 'v_' + x).concat(['v_found', 'v_clear', 'v_dead', 'v_dry', 'water'])); $('chn').textContent = `第${this.n}話`; $('cht').textContent = this.title; if (this.retry) { Object.assign(g.P, { x: this.post[0], z: this.post[1] }); g.eye.x = g.P.x; g.toggle(true); g.view = 'in'; } else { $('chap').className = 'on'; setTimeout(() => $('chap').className = '', 3600); g.view = 'in'; g.toggle(false); g.P.up = 0; g.radio.say(this.intro, { gap: .45 }); } this.hud(); }
+  start() { const g = this.g; g.snd.music(0); g.snd.prep(this.voices.map(x => 'v_' + x).concat(['v_found', 'v_clear', 'v_dead', 'v_dry', 'water'])); $('chn').textContent = `第${this.n}話`; $('cht').textContent = this.title; if (this.retry) { Object.assign(g.P, { x: this.post[0], z: this.post[1] }); const c = g.body.spot(g.P.x, g.P.z, 2.4); if (c) { g.body.snap(c); g.P.x = c.x; g.P.z = c.z; } g.eye.x = g.P.x; g.toggle(true); g.view = 'in'; } else { $('chap').className = 'on'; setTimeout(() => $('chap').className = '', 3600); g.view = 'in'; g.toggle(false); g.P.up = 0; g.radio.say(this.intro, { gap: .45 }); } this.hud(); }
   scoped() { if (!this.go) { this.go = true; this.gt = 0; this.g.T0 = this.g.time; this.begin(); } }
   frame(p, fov) { const g = this.g, d = p.clone().sub(g.eye).normalize(); g.yaw = Math.atan2(d.x, -d.z); g.pit = Math.asin(d.y); g.fov = g.fovT = fov ?? (g.asp < 1 ? 5.8 : innerHeight < 500 ? 4.8 : 6.6); g.aimP = null; g.moved = 0; }
   tick(dt) { this.t += dt; if (this.go) this.gt += dt; this.leaks(dt); for (const m of this.falls) if (m.t < 1.4) { m.t += dt; const e = Math.min(1, m.t / 1.1), k = e * e; m.scale.set(1 + k * .25, Math.max(.10, 1 - k * .9), 1 + k * .2); m.position.z -= dt * .35 * (1 - k); } this.play(dt); this.hud(); }
