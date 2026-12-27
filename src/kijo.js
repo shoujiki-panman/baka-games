@@ -67,7 +67,7 @@ function aimUI(){if(mode!='aim')return;const b=$('bShot');let t='机をななめ
   if(aimMsg)t=aimMsg;$('aimT').textContent=t;$('aimT').style.whiteSpace='pre-line'}
 let aimMsg='';
 function toAim(msg=''){mode='aim';aimMsg=msg;if(msg)setTimeout(()=>{aimMsg='';aimUI()},7000);trk=null;tip('');endWar();for(const m of[occ,occ2,occ3,gridM])if(m)m.visible=false;$('lost').hidden=true;show('aim');aimUI()}
-function endWar(){if(war){for(const u of war.u)fx.drop(u);for(const q of war.gr)fx.gone(q);war=null}fx.clear();fx.em=[];sel=null;drag=null;arm=null;aim=null;nade=null}
+function endWar(){if(war){for(const u of war.u)fx.drop(u);for(const q of war.gr)fx.gone(q);war=null}fx.clear();fx.em=[];sel=null;drag=null;arm=null;aim=null;nade=null;pid=null}
 $('bCam').onclick=async()=>{const b=$('bCam'),L=b.textContent;b.disabled=true;b.textContent='カメラを準備中';A.audio();
   try{const ori=typeof DeviceOrientationEvent!='undefined'&&DeviceOrientationEvent.requestPermission?DeviceOrientationEvent.requestPermission().catch(()=>{}):null;await Promise.race([ori,new Promise(r=>setTimeout(r,20000))]);
     if(window.claude&&claude.use){const wait=(p,t)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),t))]);try{const q=await wait(claude.use('permissions'),4000);if(q&&q.request)await wait(q.request(['camera','motion']),60000)}catch(e){}}
@@ -101,7 +101,7 @@ function startWave(){const w=WAVES[run.w];endWar();war=new War(F,inView,fx);fx.q
 $('bGo').onclick=()=>{A.audio();A.ui(1);if(!run)run={w:0,n:5,kill:0,lost:0,shots:0,spot:0,t:0};startWave()};
 $('bTry').onclick=async()=>{A.audio();run=null;endWar();const b=$('bTry');b.disabled=true;try{await sample();scanT=0;A.scan();brief()}catch(e){console.warn(e);b.textContent='読み込めませんでした。もう一度'}b.disabled=false};
 function hud(){if(!war)return;$('wv').textContent=`第${run.w+1}波`;$('nb').textContent='青 '+war.mates('b').length;$('no').textContent='橙 '+war.mates('o').length;$('nN').textContent=run.fr;$('nS').textContent=run.sm;$('bN').classList.toggle('on',arm=='frag');$('bS').classList.toggle('on',arm=='smoke');$('bN').classList.toggle('no',!run.fr);$('bS').classList.toggle('no',!run.sm)}
-$('bN').onclick=()=>{if(!run.fr)return;arm=arm=='frag'?null:'frag';A.ui();hud()};$('bS').onclick=()=>{if(!run.sm)return;arm=arm=='smoke'?null:'smoke';A.ui();hud()};
+$('bN').onclick=()=>{if(!run.fr)return;if(aim){aim=null;war.release()}arm=arm=='frag'?null:'frag';A.ui();hud()};$('bS').onclick=()=>{if(!run.sm)return;if(aim){aim=null;war.release()}arm=arm=='smoke'?null:'smoke';A.ui();hud()};
 $('bSnd').onclick=()=>{snd=!snd;A.mute(!snd);$('snw').style.display=snd?'':'none'};$('bQuit').onclick=()=>home();$('bHelp').onclick=()=>{if(!run)return;learn(0);run.tut=0;run.w=0;run.n=5;startWave()};
 async function home(){closeCam();removeEventListener('deviceorientation',onOri);endWar();trk=null;run=null;tip('');$('lost').hidden=true;mode='title';show('title');fx.quiet=true;await sample().catch(e=>console.warn(e));demo()}
 function demo(){if(!F||live)return;endWar();run={w:0,n:5};war=new War(F,inView,fx);war.skill=.5;war.nades=3;war.push=1;fx.quiet=true;for(const m of[occ,occ2,occ3])m.visible=true;gridM.visible=false;spawnAt(.60,5).forEach(p=>war.add('b',...p));spawnAt(.16,6).forEach(p=>{const u=war.add('o',...p);u.think=R(2,.2)});run=null}
@@ -111,20 +111,30 @@ function finish(win){mode='end';tip('');arm=null;run.kill+=war.stat.kill;run.los
   else{const m=Math.round(run.t),r=!win?['','あと一歩でした','机は敵の手に落ちました'][run.w==2?1:2]:run.lost==0?'全員無傷の名将':run.lost<=2?'机上の名将':run.lost<=5?'机を守り切りました':'辛勝です';$('eT').textContent=win?'机、防衛成功':'机、陥落';$('eP').textContent=r;st([['倒した敵',run.kill+'人'],['失った味方',run.lost+'人'],['自分の狙撃で倒した敵',run.spot+'人'],['作戦時間',(m/60|0)+'分'+m%60+'秒']]);$('bNext').textContent=win?'もう一度':'この波からやり直す';const wv=win?0:run.w,keep=run;$('bNext').onclick=()=>{A.ui(1);run={w:wv,n:5,kill:0,lost:0,shots:0,spot:0,t:0,tut:1};startWave()};$('bAlt').hidden=false;$('bAlt').textContent=live?'机を並べ直して、撮る':'最初の画面へ';$('bAlt').onclick=()=>{A.ui(1);if(live){run={w:wv,n:5,kill:0,lost:0,shots:0,spot:0,t:0,tut:1};toAim('物を動かして、壁を作る')}else home()}}}
 // ---- 指
 const pt=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-const hitU=(x,y,team,rad)=>{let b=null,bd=rad;for(const u of war.mates(team)){const p=scr(u.x,u.y+S*.45,u.z);if(!p)continue;if(team=='o'&&!canSee(u))continue;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;b=u}}return b};
 const canSee=u=>{const c=camPos(pose);return hitRay(F,u.x,u.y+S*.6,u.z,c[0],c[1],c[2])>1};
 const dest=(x,y)=>{const q=ground(x,y);if(!q)return null;const s=war.snap(q.x,q.z);if(s)return{...s,s};const n=war.near(q.x,q.z,.16);return n?{...n,s:null}:null};
-$('gl').addEventListener('pointerdown',e=>{if(mode!='play'||paused)return;e.preventDefault();try{$('gl').setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pt(e);A.audio();
+// 指が触れた所から体（足元〜頭）までの距離。指先は見た目より少し下に当たるので、その分を上へ直す
+const FY=7;
+const dpx=(u,x,y)=>{const a=scr(u.x,u.y,u.z),b=scr(u.x,u.y+S*(u.post=='prone'?.3:u.post=='duck'?.6:.95),u.z);if(!a||!b)return 1e9;y-=FY;const X=b[0]-a[0],Y=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*X+(y-a[1])*Y)/(X*X+Y*Y||1)));return Math.hypot(a[0]+X*t-x,a[1]+Y*t-y)};
+const near1=(team,x,y,r)=>{let b=null,bd=r;for(const u of war.mates(team)){let d=dpx(u,x,y);if(d>r)continue;if(team=='o')d+=!canSee(u)?22:war.sniper(u)?0:8;if(d<bd){bd=d;b=u}}return[b,bd]};
+const REACHPX=88;let pid=null;
+// 近いほうを選ぶ。どちらとも取れるときは敵を狙い始め、指がすぐ動いたら味方の移動に切り替える
+function pickAt(x,y){const[b,db]=near1('b',x,y,REACHPX),[o,d]=near1('o',x,y,72);if(!b&&!o)return{};if(!o)return{b};if(!b)return{o};if(Math.abs(db-d)<20&&db<64)return{o,alt:b};return d<db?{o,alt:db<44?b:null}:{b}}
+const grabU=(u,x,y)=>{sel=u;drag={u,x,y,x0:x,y0:y,m:false,d:null};A.ui()};
+$('gl').addEventListener('pointerdown',e=>{if(mode!='play'||paused)return;e.preventDefault();const[x,y]=pt(e);A.audio();if(pid!==null&&(drag||nade||aim&&!aim.stick))return;
+  pid=e.pointerId;try{$('gl').setPointerCapture(pid)}catch(_){}
   if(arm){nade={x,y,p:blast(x,y)};return}
-  const u=hitU(x,y,'b',Math.max(38,f*S/1.4*.5)),o=nearO(x,y,58);
-  if(o&&(!u||dpx(o,x,y)<dpx(u,x,y))){startAim(o,x,y);return}
-  if(u){sel=u;drag={u,x,y,x0:x,y0:y,m:false,d:null};return}
-  if(sel&&!sel.dead)drag={u:sel,x,y,x0:x,y0:y,m:true,d:dest(x,y)}});
-const dpx=(u,x,y)=>{const p=scr(u.x,u.y+S*.45,u.z);return p?Math.hypot(p[0]-x,p[1]-y):1e9};
-const nearO=(x,y,r)=>{let b=null,bd=r;for(const o of war.mates('o')){const d=dpx(o,x,y)+(canSee(o)?0:14);if(d<bd){bd=d;b=o}}return b};
-$('gl').addEventListener('pointermove',e=>{const[x,y]=pt(e);if(nade){nade={x,y,p:blast(x,y)};return}
-  if(aim){aim.x=x;aim.y=y;const o=nearO(x,y,46);if(o&&o!==aim.o&&dpx(o,x,y)+16<dpx(aim.o,x,y)&&Math.hypot(x-aim.x0,y-aim.y0)>22)startAim(o,x,y);return}
-  if(!drag)return;drag.x=x;drag.y=y;if(Math.hypot(x-drag.x0,y-drag.y0)>14)drag.m=true;if(drag.m)drag.d=dest(x,y)});
+  const p=pickAt(x,y);
+  if(aim&&aim.stick){ // ポンと押して狙い中: 別の敵なら狙い直し、味方なら移動、それ以外はどこを押しても発射
+    if(p.o&&p.o!==aim.o&&dpx(p.o,x,y)<34&&dpx(aim.o,x,y)>dpx(p.o,x,y)+12){startAim(p.o,x,y);return}
+    if(p.b&&dpx(p.b,x,y)<24){war.release();aim=null;grabU(p.b,x,y);return}
+    pid=null;shoot();return}
+  if(p.o){startAim(p.o,x,y);aim.alt=p.alt||null;return}
+  if(p.b)grabU(p.b,x,y);else pid=null});
+$('gl').addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const[x,y]=pt(e);if(nade){nade={x,y,p:blast(x,y)};return}
+  if(aim&&!aim.stick){const mv=Math.hypot(x-aim.x0,y-aim.y0);if(aim.alt&&aim.t<.4&&mv>13){const u=aim.alt,X=aim.x0,Y=aim.y0;war.release();aim=null;grabU(u,X,Y)}
+    else{aim.x=x;aim.y=y;if(mv>12){const[o,d]=near1('o',x,y,REACHPX);if(o&&o!==aim.o&&d+8<dpx(aim.o,x,y)){startAim(o,x,y);aim.sw=1}}return}}
+  if(!drag)return;drag.x=x;drag.y=y;if(Math.hypot(x-drag.x0,y-drag.y0)>12)drag.m=true;if(drag.m)drag.d=dest(x,y)});
 // 長押しで狙い、離して撃つ
 function startAim(o,x,y){war.release();aim={o,x,y,x0:x,y0:y,k:0,full:0,t:0,sh:null,see:false};for(const b of war.mates('b'))b.focus=o;A.ui()}
 function aimStep(dt){const a=aim,o=a.o;if(o.dead){war.release();aim=null;return}a.t+=dt;a.rt=(a.rt||0)-dt;if(a.rt<=0||!a.sh||a.sh.dead||a.sh.st!='hold'){a.rt=.3;const s=war.sniper(o,a.sh);if(s!==a.sh){war.release();a.sh=s}if(s)s.aim=o}
@@ -133,15 +143,15 @@ function aimStep(dt){const a=aim,o=a.o;if(o.dead){war.release();aim=null;return}
 function shoot(){const a=aim;aim=null;if(!a)return;if(a.sh&&a.see&&a.t>.12){const p=a.k>=1&&a.full<.45,h=war.snipe(a.sh,a.o,a.k,p);if(h)hitm={o:a.o,t:0,p};if(tut==2&&h)next(3)}else A.ui(2);war.release()}
 let hitm=null;
 const blast=(x,y)=>{const q=ground(x,y);if(!q)return null;let c={x:q.x,z:q.z};if(arm=='frag'){const o=war.mates('o').filter(o=>Math.hypot(o.x-c.x,o.z-c.z)<.13);if(o.length){c={x:0,z:0};for(const u of o){c.x+=u.x/o.length;c.z+=u.z/o.length}}}c=war.near(c.x,c.z,.2)||c;const b=thrower(c);if(b){const d=Math.hypot(c.x-b.x,c.z-b.z);if(d>REACH)c={x:b.x+(c.x-b.x)/d*REACH,z:b.z+(c.z-b.z)/d*REACH}}return c};
-const upE=()=>{if(nade){const p=nade.p;nade=null;if(p)throwAt(p);return}if(aim){shoot();return}if(!drag)return;const d=drag;drag=null;if(!d.m||d.u.dead||mode!='play')return;if(d.d&&war.move(d.u,d.d.x,d.d.z,d.d.s)){A.ui(1);if(tut==1)tutG=d.u}else A.ui(2)};
-$('gl').addEventListener('pointerup',upE);$('gl').addEventListener('pointercancel',()=>{drag=null;nade=null;if(aim){aim=null;war&&war.release()}});$('gl').addEventListener('contextmenu',e=>e.preventDefault());
+const upE=e=>{if(e&&e.pointerId!==pid)return;pid=null;if(nade){const p=nade.p;nade=null;if(p)throwAt(p);return}if(aim){if(aim.stick)return;if(aim.t<.24&&!aim.sw){aim.stick=1;return}shoot();return}if(!drag)return;const d=drag;drag=null;if(!d.m||d.u.dead||mode!='play')return;if(d.d&&war.move(d.u,d.d.x,d.d.z,d.d.s)){A.ui(1);if(tut==1)tutG=d.u}else A.ui(2)};
+$('gl').addEventListener('pointerup',upE);$('gl').addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;pid=null;drag=null;nade=null;if(aim){aim=null;war&&war.release()}});$('gl').addEventListener('contextmenu',e=>e.preventDefault());
 let fl=null,tutG=null;
 const REACH=1.15;
 function thrower(q){let b=null,bd=1e9;for(const u of war.mates('b')){if(u.st=='throw')continue;const d=Math.hypot(u.x-q.x,u.z-q.z)+(u.st=='move'?.3:0)-(u===sel?.2:0);if(d<bd){bd=d;b=u}}return b}
 function throwAt(p){const b=thrower(p);if(!b)return;war.toss(b,p.x,p.z,arm);arm=='frag'?run.fr--:run.sm--;arm=null;hud()}
 // ---- 練習は最初の1回だけ：引っぱって隠れる → 長押しで狙って撃つ
 function next(k){tut=k;tutT=0;if(k==3){run.tut=1;learn(1);tip('');war.freeze=false;war.mates('o').forEach((o,i)=>o.think=2+i*.7);setTimeout(()=>{if(war)war.easy=false},2000);tut=0;hud()}}
-function tutor(dt){tutT+=dt;if(tut==1){tip('青い兵士を、物の陰へ引っぱる');if(tutG&&tutG.st=='hold')next(2)}else if(tut==2)tip(aim?(aim.k>=1?'離す！':'輪が閉じるまで待つ'):'敵を長押しして狙う')}
+function tutor(dt){tutT+=dt;if(tut==1){tip('青い兵士を、物の陰へ引っぱる');if(tutG&&tutG.st=='hold')next(2)}else if(tut==2)tip(aim?(aim.k>=1?(aim.stick?'もう一度押す！':'離す！'):'輪が閉じるまで待つ'):'敵を押して狙う')}
 // ---- 毎フレーム
 const nearObs=u=>{let b=null,bd=.16;for(const s of war.spots){const d=Math.hypot(s.x-u.x,s.z-u.z);if(d<bd){bd=d;b=s}}return b&&F.obs.find(o=>o.id==b.o)};
 const rel=(u,o)=>{const c=camPos(pose),dx=o.x-c[0],dz=o.z-c[2],l=Math.hypot(dx,dz),a=((u.x-o.x)*dx+(u.z-o.z)*dz)/l,b=(-(u.x-o.x)*dz+(u.z-o.z)*dx)/l;return Math.abs(a)>Math.abs(b)?(a>0?'裏':'手前'):b>0?'右':'左'};
@@ -161,7 +171,9 @@ export function frame(dt){now+=dt;if(live)track();if(mode=='aim'&&(now*4|0)!=((n
 const shield=(x,y,r,a=1,fill='rgba(56,182,255,.9)')=>{g.save();g.globalAlpha*=a;g.translate(x,y);g.scale(r,r);g.beginPath();g.moveTo(0,-1);g.quadraticCurveTo(.5,-.75,.85,-.7);g.quadraticCurveTo(.9,.5,0,1.1);g.quadraticCurveTo(-.9,.5,-.85,-.7);g.quadraticCurveTo(-.5,-.75,0,-1);g.fillStyle=fill;g.fill();g.lineWidth=.16;g.strokeStyle='#fff';g.stroke();g.restore()};
 const ringW=(x,y,z,r,c,w,a=1)=>{g.beginPath();let n=0;for(let i=0;i<=24;i++){const q=i/24*6.283,p=scr(x+Math.cos(q)*r,y,z+Math.sin(q)*r);if(!p)return;n++?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.stroke();g.globalAlpha=1};
 // 狙いの拡大鏡。指で隠れないよう、指の横か上に出す
-function scope(){const a=aim,o=a.o,p=scr(o.x,o.y+S*.5,o.z);if(!p)return;const R0=66,Z=Math.max(2,Math.min(4,R0*.95/(f*S/p[2]))),top=54;let x=a.x,y=a.y-R0-58;if(y<top+R0){y=Math.max(top+R0,a.y);x=a.x>W/2?a.x-R0-64:a.x+R0+64}x=Math.max(R0+8,Math.min(W-R0-8,x));
+function scope(){const a=aim,o=a.o,p=scr(o.x,o.y+S*.5,o.z);if(!p)return;const R0=66,Z=Math.max(2,Math.min(4,R0*.95/(f*S/p[2]))),top=54;if(!a.lens||a.lo!==o){ // 敵と指に重ならない所を選んで、狙っている間は動かさない
+    const E=war.mates('o').map(u=>scr(u.x,u.y+S*.5,u.z)).filter(Boolean);let bc=1e9;for(const X of[R0+8,W*.33,W/2,W*.67,W-R0-8])for(const Y of[top+R0+30,H*.36,H*.46,H*.56]){let c=Math.hypot(X-p[0],Y-p[1])*.006;for(const q of E)if(Math.hypot(q[0]-X,q[1]-Y)<R0+20)c+=2;if(Math.hypot(a.x-X,a.y-Y)<R0+42)c+=5;if(c<bc){bc=c;a.lens=[X,Y]}}a.lo=o}
+  const[x,y]=a.lens;
   if(a.sh){const s=scr(a.sh.x,a.sh.y+S*.7,a.sh.z);ringW(a.sh.x,a.sh.y+.003,a.sh.z,.052,'#fff',3);if(s){g.strokeStyle=a.see?'rgba(255,255,255,.85)':'rgba(255,255,255,.35)';g.lineWidth=2;g.setLineDash([4,6]);g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(p[0],p[1]);g.stroke();g.setLineDash([])}}
   const c=$('gl'),q=c.width/W,r=R0/Z;g.save();g.beginPath();g.arc(x,y,R0,0,7);g.fillStyle='#0c1013';g.fill();g.clip();g.imageSmoothingQuality='high';g.drawImage(c,(p[0]-r)*q,(p[1]-r)*q,2*r*q,2*r*q,x-R0,y-R0,R0*2,R0*2);if(!a.see){g.fillStyle='rgba(8,11,13,.45)';g.fillRect(x-R0,y-R0,R0*2,R0*2)}g.restore();
   const full=a.k>=1,hot=full&&a.full<.45,rr=R0*(1-a.k*.66);g.lineWidth=4;g.strokeStyle='#f3efe6';g.beginPath();g.arc(x,y,R0,0,7);g.stroke();g.strokeStyle=hot?'#ff5a1c':full?'#ffd060':'#fff';g.lineWidth=hot?6:3;if(a.see){g.beginPath();g.arc(x,y,rr,0,7);g.stroke();g.fillStyle=g.strokeStyle;g.beginPath();g.arc(x,y,3,0,7);g.fill()}
@@ -171,6 +183,8 @@ function draw(){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!pose)re
   if(!war||mode!='play')return;const B=war.mates('b'),O=war.mates('o');
   for(const u of B){const p=scr(u.x,u.y+S*(u.post=='duck'?.78:u.post=='prone'?.5:1.1),u.z);if(!p)continue;for(let i=0;i<3;i++){g.fillStyle=i<u.hp?(u.hp==1?'#ff5a3a':'#6fd0ff'):'rgba(0,0,0,.5)';g.fillRect(p[0]-13+i*9,p[1]-9,7.500,4)}if(!canSee(u)){const q=scr(u.x,u.y+S*.5,u.z),r=7;g.fillStyle='rgba(56,182,255,.9)';g.beginPath();g.moveTo(q[0],q[1]+r);g.lineTo(q[0]-r,q[1]-r*.6);g.lineTo(q[0]+r,q[1]-r*.6);g.fill();g.strokeStyle='#fff';g.lineWidth=1.500;g.stroke()}if(u===sel)ringW(u.x,u.y+.003,u.z,.052,'#fff',2.500,.95);if(u.path&&u.st=='move'){const e=u.path[u.path.length-1];ringW(e.x,.003,e.z,.026,'#6fd0ff',2,.8)}}
   if(tut==1&&!drag&&B.length){const u=B[(B.length/2)|0],a=scr(u.x,S*.4,u.z);let s=null,sd=1e9;for(const q of war.spots){if(q.nz<0&&q.h>.06)continue;const d=Math.abs(Math.hypot(q.x-u.x,q.z-u.z)-.22);const p=scr(q.x,0,q.z);if(p&&p[0]>40&&p[0]<W-40&&q.z<u.z-.06&&d<sd&&q.nz>.3){sd=d;s=q}}if(a&&s){const b=scr(s.x,0,s.z),t=(tutT%2.2)/2.2,k=Math.min(1,Math.max(0,(t-.15)/.6)),e=k*k*(3-2*k),x=a[0]+(b[0]-a[0])*e,y=a[1]+(b[1]-a[1])*e;g.setLineDash([7,7]);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([]);shield(b[0],b[1]-20,13);g.globalAlpha=t>.9?(1-t)*10:1;g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(x,y,26,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x,y,13,0,7);g.fill();g.globalAlpha=1}}
+  if(!drag&&!aim&&!nade&&!arm){for(const u of B)if(u!==sel)ringW(u.x,u.y+.003,u.z,.044,'#4fc0ff',2,.6);for(const o of O)if(canSee(o))ringW(o.x,o.y+.003,o.z,.044,'#ff7a3a',2,.6)}
+  if(aim&&!aim.o.dead)ringW(aim.o.x,aim.o.y+.003,aim.o.z,.056,'#ff5a1c',4,1);
   if(tut==2&&!aim){const o=O.filter(o=>canSee(o)).sort((a,b)=>dpx(a,W/2,H/3)-dpx(b,W/2,H/3))[0],p=o&&scr(o.x,o.y+S*.5,o.z);if(p){const t=(tutT%1.6)/1.6;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(p[0],p[1],20+(1-t)*26,0,7);g.stroke()}}
   if(aim)scope();
   if(hitm){hitm.t+=.016;const p=scr(hitm.o.x,hitm.o.y+S*.5,hitm.o.z),k=hitm.t/.4;if(k>=1||!p)hitm=null;else{g.strokeStyle=hitm.p?'#ff6a24':'#fff';g.lineWidth=hitm.p?4:3;g.globalAlpha=1-k;const a=8+k*10,b=a+(hitm.p?13:9);g.beginPath();for(const[i,j]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(p[0]+i*a,p[1]+j*a);g.lineTo(p[0]+i*b,p[1]+j*b)}g.stroke();g.globalAlpha=1}}
@@ -182,6 +196,6 @@ function draw(){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!pose)re
       if(d.s&&O.length){g.font='400 13px KT,KB,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(bl+'/'+O.length,p[0],p[1]-54)}}}
   if(DBG&&trk){g.fillStyle='#0f0';g.font='12px monospace';g.textAlign='left';g.fillText(`inl ${trk.inl}/${trk.vis} err ${(trk.err||0).toFixed(2)} kf ${trk.kfs.length} pts ${trk.pts.length} ${gw}x${gh} up ${up&&up.map(v=>v.toFixed(2))} fps ${fps|0}`,8,H-110);for(const p of trk.pts){const q=scr(...p.X);if(q)g.fillRect(q[0]-1,q[1]-1,3,3)}}}
 let fps=0,pv=0,man=false;const loop=t=>{const d=Math.min(.05,(t-pv)/1000||0);pv=t;fps+=(1/Math.max(d,.001)-fps)*.05;if(!man)try{frame(d)}catch(e){console.error(e)}requestAnimationFrame(loop)};
-window.__k={get s(){return{mode,war,trk,F,pose,run,tut,sel,arm,aim,nade,fx,up,mu:man,sm}},frame,scr,setUp:u=>{up=u;upN=99},manual:v=>man=v,ground,startWave,finish:v=>finish(v),KIND,canSee,setRun:r=>run=r};
+window.__k={get s(){return{mode,war,trk,F,pose,run,tut,sel,arm,aim,nade,fx,up,mu:man,sm}},frame,scr,setUp:u=>{up=u;upN=99},manual:v=>man=v,ground,startWave,finish:v=>finish(v),KIND,canSee,pickAt,setRun:r=>run=r};
 size();show('title');Promise.all([loadSoldier(base),sample()]).then(()=>{if(mode=='title')demo();requestAnimationFrame(loop);document.body.dataset.ready=1}).catch(e=>{console.error(e);document.querySelector('.note').textContent='読み込めませんでした。通信を確認して、開き直してください。'});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live&&cam.srcObject)cam.play().catch(()=>{})});
