@@ -5766,7 +5766,8 @@ async function loadStage(n) {
   let got = 0;
   const tick = () => {
     got++;
-    bar.style.width = Math.min(100, 30 + (got / (OPT.stage === 3 ? 6 : OPT.stage === 2 ? 7 : 8)) * 70) + '%';
+    bar.style.animation = 'none';
+bar.style.width = Math.min(100, 30 + (got / (OPT.stage === 3 ? 6 : OPT.stage === 2 ? 7 : 8)) * 70) + '%';
   };
   const tl = new T.TextureLoader(),
     load = (u) =>
