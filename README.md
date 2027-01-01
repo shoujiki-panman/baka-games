@@ -4,7 +4,7 @@
 
 遊ぶ: https://shoujiki-panman.github.io/baka-games/
 
-- [ひつじみくじ](https://shoujiki-panman.github.io/baka-games/mikuji/): 箱を指で振ると、おみくじが出る。2027年の運勢と、歌つき。たまに、おみくじではない物も出る。
+- [ひつじみくじ](https://shoujiki-panman.github.io/baka-games/mikuji/): 箱を指で振ると、2027年のおみくじが出る。紙の裏には、今年買うとよい物と、作るとよい物。AIに渡す一言もコピーできる。
 - [四百メートル](https://shoujiki-panman.github.io/baka-games/400m/): 村の水が、給水車ごと奪われた。丘の上から、400メートル先を狙う。撃つか、撃たないかで、結末が変わる。全4話、結末は3つ。
 - [言ったもん勝ち](https://shoujiki-panman.github.io/baka-games/ittamon/): 考えた術が、言葉にすると本当に出る。忍者の里で、せんべいと鮭を投げ合い、最後の1人になる。AIの忍者を助けて勝つ遊び方もある。
 - [机上作戦](https://shoujiki-panman.github.io/baka-games/kijo/): カメラに映った自分の机が、戦場になる。ティッシュ箱は城壁、ボトルは塔。物の陰に隠れて撃ち合うAR。全3波。

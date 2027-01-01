@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>ひつじみくじ</title>
-<meta name="description" content="箱を指で振ると、おみくじが出ます。大吉が出ると、運が2,027たまります。使い道はまだありません。">
-<meta property="og:title" content="ひつじみくじ"><meta property="og:description" content="箱を指で振ると、おみくじが出ます。大吉が出ると、運が2,027たまります。使い道はまだありません。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/mikuji/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/mikuji/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ひつじみくじ"><meta name="twitter:description" content="箱を指で振ると、おみくじが出ます。大吉が出ると、運が2,027たまります。使い道はまだありません。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/mikuji/thumb.jpg">
+<meta name="description" content="箱を指で振ると、おみくじが出ます。紙の裏には、今年買うとよい物と、作るとよい物。AIに渡す一言つき。">
+<meta property="og:title" content="ひつじみくじ"><meta property="og:description" content="箱を指で振ると、おみくじが出ます。紙の裏には、今年買うとよい物と、作るとよい物。AIに渡す一言つき。"><meta property="og:type" content="website"><meta property="og:url" content="https://shoujiki-panman.github.io/baka-games/mikuji/"><meta property="og:image" content="https://shoujiki-panman.github.io/baka-games/mikuji/thumb.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ひつじみくじ"><meta name="twitter:description" content="箱を指で振ると、おみくじが出ます。紙の裏には、今年買うとよい物と、作るとよい物。AIに渡す一言つき。"><meta name="twitter:image" content="https://shoujiki-panman.github.io/baka-games/mikuji/thumb.jpg">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#c98a5c">
@@ -21,19 +21,12 @@ html,body{height:100%;margin:0;background:#3d2d25;color:#fbf1de;overflow:hidden;
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #title{position:absolute;right:5%;top:21%;margin:0;writing-mode:vertical-rl;font:400 clamp(34px,11vmin,58px)/1.12 "Yuji Syuku",serif;letter-spacing:.04em;text-shadow:0 2px 16px #2a0d06e6,0 0 5px #2a0d06d9,0 0 2px #2a0d06;transition:opacity .6s}
 #say{position:absolute;left:0;right:0;bottom:max(3.4%,24px);text-align:center;font-size:23px;white-space:pre-line;line-height:1.6;letter-spacing:.06em;text-shadow:0 1px 12px #1c0a05,0 0 5px #1c0a05,0 0 2px #1c0a05;transition:opacity .35s;pointer-events:none;padding:0 20px}
-#act{position:absolute;left:0;right:0;bottom:max(2.4%,14px);display:flex;gap:10px;justify-content:center;padding:0 58px 0 12px;transition:opacity .3s}
+#act{position:absolute;left:0;right:0;bottom:max(2.4%,14px);display:flex;gap:8px;justify-content:center;padding:0 58px 0 10px;transition:opacity .3s}
 button.b{min-height:52px;padding:0 20px;border:0;border-radius:3px;background:#a81d17;color:#fff6e6;font:400 19px/1.1 "Yuji Syuku",serif;letter-spacing:.05em;box-shadow:0 6px 24px #0008;white-space:nowrap}
 button.b.k{background:#1a1310;box-shadow:inset 0 0 0 1.5px #d9a24a,0 6px 24px #0008;color:#ffdf9c}
 button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid #ffd98a;outline-offset:3px}
 #lyr{background:radial-gradient(ellipse 46% 62% at 50% 50%,#1c0a0599,#1c0a0500);padding:7px 0;margin-bottom:-7px;position:absolute;left:0;right:0;bottom:calc(max(2.4%,14px) + 60px);text-align:center;font:400 19px/1.3 "Yuji Syuku",serif;color:#ffe9bf;text-shadow:0 1px 10px #1c0a05,0 0 5px #1c0a05,0 0 2px #1c0a05;transition:opacity .25s;pointer-events:none}
-#hud::before{content:'';position:absolute;left:-14px;right:-14px;top:-10px;height:96px;background:linear-gradient(#2a0d068c,#2a0d0600);z-index:-1}
-#hud{position:absolute;z-index:1;gap:12px;left:14px;right:14px;top:10px;display:flex;justify-content:space-between;align-items:baseline;pointer-events:none;font:400 17px/1.2 "Yuji Syuku",serif;text-shadow:0 1px 10px #1c0a05,0 0 5px #1c0a05,0 0 2px #1c0a05;transition:opacity .4s}
-#luck{font-size:32px;font-variant-numeric:tabular-nums;color:#ffd77f;margin-left:.3em;display:inline-block}
-#junk span{white-space:nowrap}
-#junk{display:inline;font-style:normal;font-size:17px;line-height:1.4;color:#fff3da;margin-left:.45em;transform-origin:left}
-#hud>span:first-child{flex:1}#chain{white-space:nowrap}
-#chain{font-size:27px;color:#ff8d6b;display:inline-block;transform-origin:right}
-.pop{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}#junk.pop{animation-name:popj}@keyframes popj{0%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes pop{0%{transform:scale(1.9)}100%{transform:scale(1)}}
+.pop{animation:pop .5s cubic-bezier(.2,1.8,.4,1)}@keyframes pop{0%{transform:scale(1.9)}100%{transform:scale(1)}}
 #hot{position:absolute;left:0;right:0;top:15%;text-align:center;font:400 clamp(56px,20vmin,110px)/1 "Yuji Syuku",serif;color:#ffe27a;text-shadow:0 0 26px #ff5a1f,0 0 6px #b21,0 4px 0 #7a1208;pointer-events:none;opacity:0}
 #hot.go{animation:hot 1.25s cubic-bezier(.15,1.5,.35,1) both}@keyframes hot{0%{opacity:0;transform:scale(3.2) rotate(-7deg)}22%{opacity:1;transform:scale(1) rotate(-3deg)}78%{opacity:1;transform:scale(1.04) rotate(-3deg)}100%{opacity:0;transform:scale(1.25) rotate(-3deg)}}
 #plea{position:absolute;z-index:3;left:0;right:0;bottom:0;background:#120d0bf2;border-top:2px solid #b98538;padding:18px 16px max(16px,env(safe-area-inset-bottom));transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .3s}
@@ -54,7 +47,7 @@ button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid
 #load i{display:block;width:160px;height:2px;background:#fff5;margin-top:14px}#load b{display:block;height:2px;width:0;background:#fff6e2;transition:width .3s}
 #say.up{bottom:auto;top:calc(15% + clamp(56px,20vmin,110px) + 26px);font-size:21px;font-weight:700;color:#7c150b;text-wrap:balance;text-shadow:0 0 3px #fff4dc,0 0 8px #fff4dc,0 0 14px #fff4dc,0 0 22px #fff4dc}
 .off{opacity:0!important;pointer-events:none}
-@media(min-aspect-ratio:1/1){#hud{left:8%;right:8%}#hud::before{left:-10%;right:-10%}#credb{left:7.5%}#snd{right:8%}#title{right:7.5%}}
+@media(min-aspect-ratio:1/1){#credb{left:7.5%}#snd{right:8%}#title{right:7.5%}}
 #act,#plea{transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1),visibility .35s}#act.off,#plea.off{visibility:hidden}
 #say.note{bottom:calc(max(2.4%,14px) + 76px);font-size:20px;padding:10px 20px;background:radial-gradient(ellipse 60% 70% at 50% 50%,#1c0a05d9,#1c0a0500)}
 #turn{display:none}@media(orientation:landscape) and (max-height:480px){#turn{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#3d2d25f2;font:400 24px/1.6 "Yuji Syuku","Hiragino Mincho ProN",serif;text-align:center}}
@@ -72,6 +65,13 @@ button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid
 #hand{position:absolute;left:50%;top:70%;width:78px;height:78px;margin:-20px 0 0 -30px;pointer-events:none;transition:opacity .25s;animation:hd 1.5s ease-in-out infinite;filter:drop-shadow(0 4px 10px #1c0a05b0)}@keyframes hd{0%,54%,100%{transform:none}9%,27%,45%{transform:translate(-64px,-10px) rotate(-9deg)}18%,36%{transform:translate(64px,-10px) rotate(9deg)}}
 @media(min-aspect-ratio:1/1){#howb{left:8%}}@media(max-height:600px){#how li{padding:5px 0;font-size:16px}#how svg{height:56px}#how p{margin-bottom:10px}#how>div{padding:16px 20px}}
 @media(prefers-reduced-motion:reduce){#how .sh,#hand{animation:none}}
+/* 裏の「AIに頼む」 */
+#act .b{padding:0 clamp(10px,3.6vw,20px)}#act .b[hidden]{display:none}#ai{order:-1}#act:has(#pro:not([hidden])){gap:6px}#act:has(#pro:not([hidden])) .b{padding:0 clamp(8px,2.4vw,18px);font-size:clamp(16px,4.6vw,19px);letter-spacing:.01em}
+#sheet{position:absolute;z-index:3;left:0;right:0;bottom:0;background:#f3ead6;color:#1d1613;border-top:5px solid #a3241c;padding:20px 20px max(18px,env(safe-area-inset-bottom));transition:transform .35s cubic-bezier(.2,.9,.3,1),visibility .35s;text-align:left}#sheet.off{transform:translateY(100%);visibility:hidden}
+#sheet h2{margin:0 0 10px;font:400 23px/1.35 "Yuji Syuku",serif;color:#a3241c}
+#pr{margin:0 0 14px;padding:13px 14px;background:#fffaf0;border:1px solid #a3241c59;font:500 16px/1.7 "Zen Old Mincho",serif;max-height:38vh;overflow:auto;user-select:text;-webkit-user-select:text}
+#sheet .row{display:flex;gap:10px}#sheet .b{box-shadow:none;padding:0 16px}#cp{flex:1}#sheet .b.k{background:none;box-shadow:inset 0 0 0 1.5px #1d161380;color:#1d1613}
+#sheet .ln{display:flex;gap:22px;margin-top:8px}#sheet a{min-height:44px;display:flex;align-items:center;font:700 15px/1.3 "Zen Old Mincho",serif;color:#a3241c;text-underline-offset:4px}#sheet a[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -80,10 +80,10 @@ button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid
   <canvas id="c" aria-label="おみくじの箱。ドラッグして振ると、棒が出ます"></canvas>
   <h1 id="title">ひつじみくじ</h1>
   <div id="say" aria-live="polite"></div>
-  <div id="hud" class="off"><span>たまった運<b id="luck" style="font-weight:400">0</b><i id="junk"></i></span><span id="chain"></span></div>
   <div id="hot" aria-hidden="true">激アツ</div>
   <div id="lyr" class="off"></div>
-  <div id="act" class="off"><button id="again" class="b">もう一本</button><button id="pro" class="b k" hidden>神に抗議する</button></div>
+  <div id="act" class="off"><button id="flip" class="b">裏を見る</button><button id="ai" class="b" hidden>AIに頼む</button><button id="again" class="b k">引き直す</button><button id="pro" class="b k" hidden>抗議する</button></div>
+  <div id="sheet" class="off" role="dialog" aria-label="AIに頼む"><h2>この一言を、いつものAIに渡す</h2><p id="pr"></p><div class="row"><button class="b" id="cp">一言をコピー</button><button class="b k" id="sx">とじる</button></div><div class="ln"><a id="lk1" target="_blank" rel="noopener">この道具を調べる</a><a id="lk2" target="_blank" rel="noopener">Xに書く</a></div></div>
   <form id="plea" class="off" aria-label="神さまへの抗議"><h2>言い分を聞こう。</h2><textarea id="arg" maxlength="300" placeholder="例：昨日、五円玉を側溝に落とした"></textarea><div id="chips"></div><div class="row"><label id="ph" hidden><input type="file" id="file" accept="image/*"><span id="pht">証拠写真</span></label><button class="b k" type="button" id="no" style="flex:0 0 auto">やめる</button><button class="b" type="submit">申し立てる</button></div></form>
   <button id="credb">歌声</button>
   <div id="cred" class="off">歌声　VOICEVOX:麒ヶ島宗麟　VOICEVOX:玄野武宏　VOICEVOX:白上虎太郎　VOICEVOX:ずんだもん　VOICEVOX:春日部つむぎ　VOICEVOX:九州そら　VOICEVOX:四国めたん</div>
@@ -93,12 +93,12 @@ button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid
   <div id="how" class="off" role="dialog" aria-label="遊び方"><div><h2>ひつじみくじの遊び方</h2><ol>
     <li><svg viewBox="0 0 84 72" aria-hidden="true"><path d="M8 24c-4 7-4 15 0 22M76 24c4 7 4 15 0 22" fill="none" stroke="#a3241c" stroke-width="2.600" stroke-linecap="round"/><g class="sh"><path d="M28 10h28l6 4v42l-6 5H28l-6-5V14z" fill="#9c4a22"/><path d="M33 14h18v47H33z" fill="#b9602c"/><path d="M21 14h42v6H21zM21 50h42v6H21z" fill="#d9a24a"/><g transform="translate(34 30) scale(.56)"><path d="M22 46V17a6 6 0 0 1 12 0v17l15 3.4c5 1.2 8 5 7.400 10L54 62c-.8 5-4.600 8-9.600 8H32c-4 0-6.600-1.500-9-4.500L10.500 50.500c-3-4 1.500-9 6-6.500z" fill="#fff8ea" stroke="#1d1613" stroke-width="2.600" stroke-linejoin="round"/></g></g></svg><span>箱をつかんで、<br>左右に振る。</span></li>
     <li><svg viewBox="0 0 84 72" aria-hidden="true"><path d="M8 34h22l4 3v31H4V37z" fill="#9c4a22"/><path d="M11 37h16v31H11z" fill="#b9602c"/><path d="M3 37h32v6H3z" fill="#d9a24a"/><path d="M15 10h8v24h-8z" fill="#e8cf9c" stroke="#1d1613" stroke-width="1.600"/><path d="M15 10h8v7h-8z" fill="#a3241c"/><path d="M48 4h32v64H48z" fill="#fffaf0" stroke="#a3241c" stroke-width="2"/><text x="64" y="27" text-anchor="middle" font-family="Yuji Syuku,serif" font-size="21" fill="#a3241c">吉</text><path d="M73 36v22M67 36v17M61 36v24M55 36v14" stroke="#1d1613" stroke-width="2"/></svg><span>棒が出ると、<br>運勢の紙が下りてくる。</span></li>
-    <li><svg viewBox="0 0 84 72" aria-hidden="true"><g transform="translate(24 22)"><circle r="15" fill="#d9a24a" stroke="#8a5a14" stroke-width="2"/><circle r="5" fill="#f3ead6" stroke="#8a5a14" stroke-width="2"/><path d="M-9-6a11 11 0 0 1 7-5" fill="none" stroke="#ffe9b0" stroke-width="2.400" stroke-linecap="round"/></g><g transform="translate(60 26)"><circle r="15" fill="#d9a24a" stroke="#8a5a14" stroke-width="2"/><circle r="5" fill="#f3ead6" stroke="#8a5a14" stroke-width="2"/><path d="M-9-6a11 11 0 0 1 7-5" fill="none" stroke="#ffe9b0" stroke-width="2.400" stroke-linecap="round"/></g><g transform="translate(41 51)"><circle r="15" fill="#d9a24a" stroke="#8a5a14" stroke-width="2"/><circle r="5" fill="#f3ead6" stroke="#8a5a14" stroke-width="2"/><path d="M-9-6a11 11 0 0 1 7-5" fill="none" stroke="#ffe9b0" stroke-width="2.400" stroke-linecap="round"/></g></svg><span>吉なら運がたまる。<br>凶で半分、大凶でゼロ。</span></li>
+    <li><svg viewBox="0 0 84 72" aria-hidden="true"><path d="M30 6h42v60H30z" fill="#fffaf0" stroke="#a3241c" stroke-width="2"/><path d="M39 20h24M39 30h24M39 54h18" stroke="#1d1613" stroke-width="2.600"/><path d="M39 42h24" stroke="#a3241c" stroke-width="5"/><path d="M22 14C6 22 4 44 18 56" fill="none" stroke="#a3241c" stroke-width="3" stroke-linecap="round"/><path d="M9 56h11V45" fill="none" stroke="#a3241c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>紙の裏に、今年<br>買うとよい物と、作る物。</span></li>
   </ol><button class="b" id="go">はじめる</button></div></div>
   <div id="load"><div id="wait">初日の出を待っています<i><b id="bar"></b></i></div><div id="fail"><span>うまく読み込めませんでした。</span><button class="b" id="reload">もう一度ひらく</button></div></div>
 </div>
 <div id="turn">縦にすると、引けます</div>
 <script>(function(){var d=document,f=function(){if(d.documentElement.dataset.ready)return;d.getElementById("wait").style.display="none";d.getElementById("fail").style.display="grid"};d.getElementById("reload").onclick=function(){location.reload()};setTimeout(f,40000);addEventListener("unhandledrejection",f);addEventListener("error",function(e){if(!e.target||e.target===window||e.target.tagName==="SCRIPT")f()},true)})();</script>
-<!--js--><link rel="modulepreload" href="../assets/mikuji-QUMTWEEP.js"><script type="module" src="../assets/mikuji-QUMTWEEP.js"></script><!--/js-->
+<!--js--><link rel="modulepreload" href="../assets/mikuji-IO2M6OI4.js"><script type="module" src="../assets/mikuji-IO2M6OI4.js"></script><!--/js-->
 </body>
 </html>
