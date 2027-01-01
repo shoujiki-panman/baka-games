@@ -1,0 +1,1 @@
+import './kyusei/game.js';
