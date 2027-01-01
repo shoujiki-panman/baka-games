@@ -106,6 +106,10 @@ const MAX=24,clean=t=>[...String(t||'').replace(/[\s\u0000-\u001f\u200b-\u200f\u
 let mine='',proxy='';try{proxy=mine=clean(new URLSearchParams(location.search).get('y'))}catch{}
 const why=()=>mine||RE[G.why][0],bare=()=>why().replace(/。$/,'');
 const newWhy=()=>{G.why=Math.random()*RE.length|0;$('wi').placeholder=RE[G.why][0]};
+/* 記録は靴までのcm。?b= で来た人は、友だちの記録と勝負する */
+const len=c=>c<100?`${c}cm`:c<1000?`${(c/100).toFixed(2)}m`:`${(c/100).toFixed(1)}m`,num=v=>/^\d{1,6}$/.test(v??'')&&+v<=END*100?+v:null;
+let best=null,rival=null;try{rival=num(new URLSearchParams(location.search).get('b'))}catch{}try{best=num(localStorage.getItem('dogeza-best'))}catch{}
+if(rival!==null){$('gl').textContent=`友だちは靴まで${len(rival)}。もっと近くで止まれ。`;$('gl').className='rv'}else if(best!==null)$('gl').textContent=`自己ベスト ${len(best)}。社長の靴の直前で止まれ。`;
 $('wi').value=mine;if(proxy)$('wl').textContent='友だちのやらかしを、代わりに謝る';
 $('wi').addEventListener('input',()=>{mine=clean($('wi').value);$('wl').textContent='やらかしたこと'});$('wi').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)$('wi').blur()});
 const hint=t=>{if($('hint').textContent!==t)$('hint').textContent=t;$('hint').classList.toggle('on',!!t)};
@@ -146,10 +150,13 @@ function poster(){const c=shot(K,G.ko?{up:.06,wide:4}:{up:.17,wide:15}),x=c.getC
  x.font=`900 38px ${SYS}`;x.fillText(r.s,58,H-226);
  const st=[['靴まで',r.g],['最高時速',r.v],['弁償額',r.y]];let px=58;for(const [a,b] of st){x.font=`900 25px ${SYS}`;x.fillStyle='#ffd24a';x.fillText(a,px,H-160);x.font=`44px ${F}`;x.fillStyle='#fff';x.fillText(b,px,H-110);px+=Math.max(x.measureText(b).width,110)+52}
  x.font=`30px ${F}`;x.fillStyle='#fff';x.fillText('超音速土下座',58,H-44);x.textAlign='right';x.font=`700 25px ${SYS}`;x.fillStyle='#ffffffcc';x.fillText('shoujiki-panman.github.io/baka-games/dogeza',W-56,H-44);return c}
-const said=()=>{const r=G.res;return `「${bare()}」を、時速${r.v.replace('km/h','')}kmの土下座で謝りました。\n${G.ko?'社長の靴を越えて':`社長の靴まで${r.g}で`}、判定は「${r.t}」。\n#超音速土下座`};
-const ready=shareButtons($('sh'),$('xp'),()=>({canvas:G.card,text:said(),url:'https://shoujiki-panman.github.io/baka-games/dogeza/'+(mine?'?y='+encodeURIComponent(mine):''),name:'dogeza'}));
+const said=()=>{const r=G.res;return `「${bare()}」を、時速${r.v.replace('km/h','')}kmの土下座で謝りました。\n${G.ko?'社長の靴を越えて':`社長の靴まで${r.g}で`}、判定は「${r.t}」。${r.win?`\n友だちの${len(rival)}に勝ちました。`:''}${G.ko?'':'\nもっと近づけますか？'}\n#超音速土下座`};
+const ready=shareButtons($('sh'),$('xp'),()=>({canvas:G.card,text:said(),url:'https://shoujiki-panman.github.io/baka-games/dogeza/'+(q=>q?'?'+q:'')([mine&&'y='+encodeURIComponent(mine),!G.ko&&'b='+G.res.cm].filter(Boolean).join('&')),name:'dogeza'}));
 function results(){G.mode='over';const gap=END-G.s,cm=Math.round(gap*100);let t,s;if(G.ko&&G.kv<16){t='惜しい出禁';s='あと少しで、許されていた。'}else if(G.ko){t='出禁';s='社長は、今も上昇している。'}else if(gap<.06){t='昇進';s='近すぎる土下座に、社長が泣いた。'}else if(gap<2&&G.yen>=3.5e7){t='許すが払え';s='土下座は満点。請求書は別。'}else if(gap<.35){t='許された';s='靴の艶に、自分の顔が映った。'}else if(gap<2){t='契約継続';s='近い。近すぎて、少し引かれた。'}else if(gap<8){t='保留';s='誠意は届いた。声は届かなかった。'}else if(gap<40){t='却下';s='社長「誰か、あそこで倒れてるぞ」'}else{t='気づかれない';s='遠すぎて、誰も見ていなかった。'}
- G.res={t,g:G.ko?'越えた':cm<100?`${cm}cm`:`${gap.toFixed(1)}m`,v:`${Math.round(G.top*12.6)}km/h`,y:G.yen.toLocaleString('ja-JP')+'円',s};G.card=poster();ready();$('ow').textContent=`「${bare()}」の件`;$('ot').textContent=t;$('os').textContent=s;$('o1').textContent=G.res.g;$('o2').textContent=G.res.v;$('o3').textContent=G.res.y;show('over');hint('');if(!G.ko&&gap<2){[5,7,9].forEach((n,i)=>pluck(n,now()+i*.12,.6))}else osc(200,now(),.7,.2,'sawtooth',90)}
+ G.res={t,g:G.ko?'越えた':len(cm),cm,win:rival!==null&&!G.ko&&cm<rival,v:`${Math.round(G.top*12.6)}km/h`,y:G.yen.toLocaleString('ja-JP')+'円',s};G.card=poster();ready();$('ow').textContent=`「${bare()}」の件`;$('ot').textContent=t;$('os').textContent=s;$('o1').textContent=G.res.g;$('o2').textContent=G.res.v;$('o3').textContent=G.res.y;
+ const old=best,up=!G.ko&&(old===null||cm<old);if(up){best=cm;try{localStorage.setItem('dogeza-best',cm)}catch{}}
+ $('rec').textContent=rival!==null?(G.res.win?`友だちの${len(rival)}に勝った`:!G.ko&&cm===rival?`友だちと同じ${len(rival)}`:`友だちの${len(rival)}に負けた`):up?(old===null?'最初の記録':`自己ベスト更新（前は${len(old)}）`):best!==null?`自己ベストは${len(best)}`:'';
+ show('over');hint('');if(!G.ko&&gap<2){[5,7,9].forEach((n,i)=>pluck(n,now()+i*.12,.6))}else osc(200,now(),.7,.2,'sawtooth',90)}
 function frame(rdt){const dt=rdt*G.slow;K.uT.value+=rdt;tick(dt);
  me.position.set(G.x,G.y,-G.s);const slope=G.air?clamp(G.vy/60,-.35,.35):G.s>RA&&G.s<RB?.24:0;man.rotation.x=lerp(man.rotation.x,slope+(G.air?Math.sin(G.t*2)*.05:0),.2);man.rotation.y=lerp(man.rotation.y,-(G.tx-G.x)*.09+(G.air?G.t*0:0),.2);man.rotation.z=(G.tx-G.x)*-.06+(G.v>5&&!G.air?Math.sin(G.t*60)*.008:0);me.position.y+=G.v>5&&!G.air?Math.abs(Math.sin(G.t*47))*.015:0;
  {const p=tie.geometry.attributes.position,k=clamp(G.v/50);for(let i=0;i<p.count;i++){const j=i>>1,t=j/14,sd=i%2?1:-1;p.setXYZ(i,sd*.05*(1+.5*t)*(t>.93?.3:1)+Math.sin(t*7-G.t*26)*.08*t*k,.06+t*.42*k+Math.sin(t*9-G.t*30)*.06*t*k,-.06+t*(.25+.95*k))}p.needsUpdate=true;tie.geometry.computeVertexNormals()}
