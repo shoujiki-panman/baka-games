@@ -4,6 +4,7 @@
 
 遊ぶ: https://shoujiki-panman.github.io/baka-games/
 
+- [ひつじみくじ](https://shoujiki-panman.github.io/baka-games/mikuji/): 箱を指で振ると、おみくじが出る。2027年の運勢と、歌つき。たまに、おみくじではない物も出る。
 - [四百メートル](https://shoujiki-panman.github.io/baka-games/400m/): 村の水が、給水車ごと奪われた。丘の上から、400メートル先を狙う。撃つか、撃たないかで、結末が変わる。全4話、結末は3つ。
 - [言ったもん勝ち](https://shoujiki-panman.github.io/baka-games/ittamon/): 考えた術が、言葉にすると本当に出る。忍者の里で、せんべいと鮭を投げ合い、最後の1人になる。AIの忍者を助けて勝つ遊び方もある。
 - [机上作戦](https://shoujiki-panman.github.io/baka-games/kijo/): カメラに映った自分の机が、戦場になる。ティッシュ箱は城壁、ボトルは塔。物の陰に隠れて撃ち合うAR。全3波。
@@ -59,3 +60,5 @@ python3 tools/blender/arashi.py arashi/models.js
 言ったもん勝ち（`ittamon/`、`src/ittamon/`）は three.js で描いています。人の体と動きは three.js の見本データ `Soldier.glb`（[Mixamo](https://www.mixamo.com/) の素材）を軽くして数字の表（`player.json`）にしたもの、芝の写真も three.js の見本データです。空の写真は [Poly Haven](https://polyhaven.com/) の Spruit Sunrise（CC0）です。言葉から術を選ぶ部分は、AIを使わず `src/ittamon/mods.js` の言葉の表で決めています。
 
 四百メートル（`400m/`）は three.js で描いています。車・銃・岩・遺跡の形、砂丘、爆発と煙の動き、効果音は、自作のプログラムで計算して作りました（`tools/400m/`。手元のパスが書かれたままです）。人の体は [MakeHuman / MPFB](https://github.com/makehumancommunity/mpfb2) の CC0 モデルに Blender で服を着せたもの、走る・歩く動きは [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu/) のデータです。白い布は、座った人の体に Blender で布をかぶせて計算した形です。無線の声は [Open JTalk](https://open-jtalk.sp.nitech.ac.jp/) と HTS Voice "Mei"（名古屋工業大学 MMDAgent Project Team、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）で作り、無線機の音に加工しました。形・地形・動き・音は `400m/assets/data.bin` と `story.bin` にまとめて入れています。
+
+ひつじみくじ（`mikuji/`、`src/mikuji/`）は three.js で描いています。朝の境内は Blender で描いた絵で、提灯の明かりごとに分けて重ねています。木や板の質感は [Poly Haven](https://polyhaven.com/)（CC0）です。伴奏は自作のプログラムで計算した音、歌声は [VOICEVOX](https://voicevox.hiroshiba.jp/)（VOICEVOX:麒ヶ島宗麟、玄野武宏、白上虎太郎、ずんだもん、春日部つむぎ、九州そら、四国めたん）です。運勢の文は、公開されている2027年の占いを参考にした創作です。恵方と吉日は実際のものです。
