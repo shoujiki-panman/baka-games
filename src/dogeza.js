@@ -1,5 +1,6 @@
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {T,V,clamp,lerp,ss,R1,pick,rv,calm,lite,NOISE,inject,studio,points,debris,S as Snd,audio,now,osc,hiss,pluck,taiko,drone,$,show,call,copyBtn,tex,mat,mesh,group,sph,cyl,caps,lathe,limb,fonts} from './kit.js';
+import {T,V,clamp,lerp,ss,R1,pick,rv,calm,lite,NOISE,inject,studio,points,debris,S as Snd,audio,now,osc,hiss,pluck,taiko,drone,$,show,call,tex,mat,mesh,group,sph,cyl,caps,lathe,limb,fonts} from './kit.js';
+import {shot,wrap,shareButtons} from './share.js';
 const K=studio($('c'),70,52),{scene,cam,fin}=K,rb=(w,h,d,r=.05)=>new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2.1,h/2.1,d/2.1)),hp=Math.PI/2;
 await fonts('Dela Gothic One');
 const F='"Dela Gothic One","Noto Sans CJK JP",sans-serif';
@@ -100,7 +101,13 @@ let wind,screech;const RE=[['見積書のゼロを、三つ多く打った。',1
 const G={mode:'home',s:0,v:0,x:0,tx:0,y:0,vy:0,air:0,top:0,yen:0,t:0,shake:0,slow:1,brake:0,held:false,mach:false,heat:0,why:0};let auto=true,cp=V(),cl=V(),snap=true,beat=0,bt=0;
 function reset(){Object.assign(G,{s:0,v:0,x:0,tx:0,y:0,vy:0,air:0,top:0,yen:0,t:0,shake:0,slow:1,brake:0,held:false,mach:false,heat:0,stop:0,ko:null,ga:0,smash:false,res:null,hc:0});for(const p of props){p.hit=false;p.v=null;p.g.visible=true;p.g.position.set(p.x,p.y0,-p.s);p.g.rotation.set(0,p.ry,0);p.g.scale.setScalar(1)}for(const d of doors){d.done=false;d.g.visible=true}glass.visible=true;boss.position.set(0,0,-END-.05);boss.rotation.set(0,0,0);bits.clear();shards.clear();sparks.clear();smoke.clear();snap=true;man.rotation.set(0,0,0)}
 const glass=mesh(scene,new T.PlaneGeometry(18,4.6),mat('#d8f0fa',.03,{transparent:true,opacity:.28,side:T.DoubleSide}),0,2.3,-OFF,{c:0});
-const newWhy=()=>{G.why=Math.random()*RE.length|0;$('wt').textContent=RE[G.why][0]};
+/* やらかしは自分で書ける。空なら例のまま謝る。?y= で来た人は、友だちのやらかしを代わりに謝る */
+const MAX=24,clean=t=>[...String(t||'').replace(/[\s\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g,' ').trim()].slice(0,MAX).join('');
+let mine='',proxy='';try{proxy=mine=clean(new URLSearchParams(location.search).get('y'))}catch{}
+const why=()=>mine||RE[G.why][0],bare=()=>why().replace(/。$/,'');
+const newWhy=()=>{G.why=Math.random()*RE.length|0;$('wi').placeholder=RE[G.why][0]};
+$('wi').value=mine;if(proxy)$('wl').textContent='友だちのやらかしを、代わりに謝る';
+$('wi').addEventListener('input',()=>{mine=clean($('wi').value);$('wl').textContent='やらかしたこと'});$('wi').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)$('wi').blur()});
 const hint=t=>{if($('hint').textContent!==t)$('hint').textContent=t;$('hint').classList.toggle('on',!!t)};
 const boom=(p,n,k,cs,sz)=>{for(let i=0;i<n;i++)bits.add(p.clone().add(V(R1(-1,1),R1(0,1.6),R1(-1,1))),V(R1(-9,9),R1(3,14),-k*R1(.5,1.15)),V(R1(.05,sz),R1(.05,sz),R1(.03,sz*.5)),pick(cs))};
 function cards(n){for(let i=0;i<n;i++)bits.add(V(G.x+R1(-.4,.4),G.y+.6,-G.s+1.2),V(R1(-5,5),R1(2,8),-G.v*R1(.25,.7)),V(.22,.012,.13),'#fffdf6',2.4,7)}
@@ -121,15 +128,28 @@ function tick(dt){G.t+=dt;const prev=G.s;
   for(const d of doors)if(!d.done&&G.s>d.s){d.done=true;d.g.visible=false;G.yen+=280000;G.shake=.42;for(let i=0;i<34;i++){const wd=Math.random()<.45;bits.add(V(G.x*.3+R1(-5,5),R1(.2,7),-d.s),V(R1(-7,7),R1(0,9),-G.v*R1(.3,1.1)),wd?V(.09,R1(.4,1.7),.07):V(R1(.3,.9),R1(.3,.9),.012),wd?'#6a3f1f':'#fffaf0',2.4,14)}hiss(now(),.16,.8,2600,700);taiko(now(),.8)}
   if(G.v>82&&!G.mach&&!hall){G.mach=true;call('音速突破');G.shake=1;fin.rp.value.set(.5,.42,0,.05);G.rip=0;taiko(now(),1.4);osc(60,now(),1.2,.6,'sine',28)}
   if(G.brake>.2&&G.v>2){const P=V(G.x,.12,-G.s);for(let i=0;i<(lite?7:12);i++){const k=R1(-1,1);sparks.add(P,V(k*G.v*.16,R1(1,8),-G.v*R1(.35,.95)),R1(.2,.7),R1(.06,.15),3.2,1.5+Math.random(),.35)}if(Math.random()<.8)smoke.add(P.clone().add(V(0,.2,.8)),V(R1(-2,2),R1(1,3),-G.v*.2),1.4,R1(.6,1.2),.72,.7,.66);G.shake=Math.max(G.shake,.12*G.brake*clamp(G.v/60))}
-  if(!G.ko&&G.s>END+.05&&G.v>.4){G.ko={v:V(R1(-3,3),18+G.v*.5,-G.v*1.1),t:0};G.shake=1.2;G.slow=.22;fin.fl.value=.8;fin.fc.value.set('#fff');boom(V(0,1.5,-END),50,G.v,['#8e1218','#e0b040','#0c0d11','#5a3418'],.7);G.yen+=50000000;call('あっ');taiko(now(),1.6);osc(300,now(),1.4,.3,'triangle',1800);G.stop=.001;G.v*=.25}
+  if(!G.ko&&G.s>END+.05&&G.v>.4){G.kv=G.v;G.ko={v:V(R1(-3,3),18+G.v*.5,-G.v*1.1),t:0};G.shake=1.2;G.slow=.22;fin.fl.value=.8;fin.fc.value.set('#fff');boom(V(0,1.5,-END),50,G.v,['#8e1218','#e0b040','#0c0d11','#5a3418'],.7);G.yen+=50000000;call('あっ');taiko(now(),1.6);osc(300,now(),1.4,.3,'triangle',1800);G.stop=.001;G.v*=.25}
   if(G.s>END+7){G.s=END+7;G.v=0}}
  else{G.stop+=dt;G.brake*=Math.exp(-dt*5);if(G.v>0){G.v*=Math.exp(-dt*5);G.s=Math.min(END+7,G.s+G.v*dt)}if(G.stop>(G.ko?2.6:1.9)&&G.mode==='run')results()}
  if(G.ko){const k=G.ko;k.t+=dt;boss.position.addScaledVector(k.v,dt);boss.position.y=Math.min(boss.position.y,400);boss.rotation.x-=dt*9;boss.rotation.z+=dt*4;if(k.h&&k.t<4)for(let i=0;i<2;i++)smoke.add(boss.position.clone().add(rv(1)),rv(2),2.2,1.8,.95,.95,.95);if(boss.position.y>8.4&&!k.h){k.h=1;for(let i=0;i<60;i++)bits.add(V(R1(-2,2),8.6,boss.position.z),V(R1(-9,9),R1(-6,4),R1(-20,4)),V(R1(.2,1.4),.12,R1(.2,1)),pick(['#6d4522','#8a5a2e','#3c454c']),3);taiko(now(),1.3)}}
  for(const p of props)if(p.v){p.v.y-=20*dt;p.g.position.addScaledVector(p.v,dt);p.g.rotation.x+=p.w.x*dt;p.g.rotation.y+=p.w.y*dt;p.g.rotation.z+=p.w.z*dt;const f=fl(p.g.position);if(p.g.position.y<f&&p.v.y<0){p.g.position.y=f;p.v.y*=-.45;p.v.multiplyScalar(.75);p.w.multiplyScalar(.7)}if(p.g.position.z>-G.s+30)p.g.visible=false}
  if(G.v>40&&Math.random()<.35&&G.mode!=='home')cards(1);
  bits.step(dt,fl);shards.step(dt,fl);G.slow=lerp(G.slow,1,1-Math.exp(-dt*5));if(G.mode==='home'&&G.s>545)reset()}
-function results(){G.mode='over';const gap=END-G.s,cm=Math.round(gap*100);let t,s;if(G.ko){t='出禁';s='社長は、今も上昇している。'}else if(gap<.35){t='許された';s='靴の艶に、自分の顔が映った。';}else if(gap<2){t='契約継続';s='近い。近すぎて、少し引かれた。'}else if(gap<8){t='保留';s='誠意は届いた。声は届かなかった。'}else if(gap<40){t='却下';s='社長「誰か、あそこで倒れてるぞ」'}else{t='気づかれない';s='遠すぎて、誰も見ていなかった。'}
- G.res={t,g:G.ko?'越えた':cm<100?`${cm}cm`:`${gap.toFixed(1)}m`,v:`${Math.round(G.top*12.6)}km/h`,y:G.yen.toLocaleString('ja-JP')+'円'};$('ot').textContent=t;$('os').textContent=s;$('o1').textContent=G.res.g;$('o2').textContent=G.res.v;$('o3').textContent=G.res.y;$('cp').textContent='結果をコピー';show('over');hint('');if(!G.ko&&gap<2){[5,7,9].forEach((n,i)=>pluck(n,now()+i*.12,.6))}else osc(200,now(),.7,.2,'sawtooth',90)}
+/* 投稿用の1枚。上にやらかし、下に判定 */
+const SYS='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP",sans-serif';
+function poster(){const c=shot(K,G.ko?{up:.06,wide:4}:{up:.17,wide:15}),x=c.getContext('2d'),W=c.width,H=c.height,g=(a,b,k)=>{const q=x.createLinearGradient(0,a,0,b);q.addColorStop(0,`rgba(8,6,10,${k})`);q.addColorStop(1,'rgba(8,6,10,0)');x.fillStyle=q;x.fillRect(0,Math.min(a,b),W,Math.abs(b-a))};
+ g(0,400,.78);g(H,H-640,.93);x.textBaseline='alphabetic';x.textAlign='left';
+ x.fillStyle='#e8161c';x.fillRect(56,58,212,58);x.fillStyle='#fff';x.font=`900 34px ${SYS}`;x.fillText('やらかし',94,99);
+ const q=`「${bare()}」`;let z=64;do x.font=`900 ${z}px ${SYS}`;while(x.measureText(q).width>W-100&&--z>45);if(z<46)x.font=`900 62px ${SYS}`;wrap(x,q,W-100).forEach((l,i)=>x.fillText(l,i?60:38,196+i*80));
+ const r=G.res,fit=(t,w,z)=>{do x.font=`${z}px ${F}`;while(x.measureText(t).width>w&&(z-=6)>40);return z};
+ fit(r.t,W-112,214);x.lineJoin='round';x.strokeStyle='#e8161c';x.lineWidth=30;x.strokeText(r.t,52,H-306);x.fillStyle='#fff';x.fillText(r.t,52,H-306);
+ x.font=`900 38px ${SYS}`;x.fillText(r.s,58,H-226);
+ const st=[['靴まで',r.g],['最高時速',r.v],['弁償額',r.y]];let px=58;for(const [a,b] of st){x.font=`900 25px ${SYS}`;x.fillStyle='#ffd24a';x.fillText(a,px,H-160);x.font=`44px ${F}`;x.fillStyle='#fff';x.fillText(b,px,H-110);px+=Math.max(x.measureText(b).width,110)+52}
+ x.font=`30px ${F}`;x.fillStyle='#fff';x.fillText('超音速土下座',58,H-44);x.textAlign='right';x.font=`700 25px ${SYS}`;x.fillStyle='#ffffffcc';x.fillText('shoujiki-panman.github.io/baka-games/dogeza',W-56,H-44);return c}
+const said=()=>{const r=G.res;return `「${bare()}」を、時速${r.v.replace('km/h','')}kmの土下座で謝りました。\n${G.ko?'社長の靴を越えて':`社長の靴まで${r.g}で`}、判定は「${r.t}」。\n#超音速土下座`};
+const ready=shareButtons($('sh'),$('xp'),()=>({canvas:G.card,text:said(),url:'https://shoujiki-panman.github.io/baka-games/dogeza/'+(mine?'?y='+encodeURIComponent(mine):''),name:'dogeza'}));
+function results(){G.mode='over';const gap=END-G.s,cm=Math.round(gap*100);let t,s;if(G.ko&&G.kv<16){t='惜しい出禁';s='あと少しで、許されていた。'}else if(G.ko){t='出禁';s='社長は、今も上昇している。'}else if(gap<.06){t='昇進';s='近すぎる土下座に、社長が泣いた。'}else if(gap<2&&G.yen>=3.5e7){t='許すが払え';s='土下座は満点。請求書は別。'}else if(gap<.35){t='許された';s='靴の艶に、自分の顔が映った。'}else if(gap<2){t='契約継続';s='近い。近すぎて、少し引かれた。'}else if(gap<8){t='保留';s='誠意は届いた。声は届かなかった。'}else if(gap<40){t='却下';s='社長「誰か、あそこで倒れてるぞ」'}else{t='気づかれない';s='遠すぎて、誰も見ていなかった。'}
+ G.res={t,g:G.ko?'越えた':cm<100?`${cm}cm`:`${gap.toFixed(1)}m`,v:`${Math.round(G.top*12.6)}km/h`,y:G.yen.toLocaleString('ja-JP')+'円',s};G.card=poster();ready();$('ow').textContent=`「${bare()}」の件`;$('ot').textContent=t;$('os').textContent=s;$('o1').textContent=G.res.g;$('o2').textContent=G.res.v;$('o3').textContent=G.res.y;show('over');hint('');if(!G.ko&&gap<2){[5,7,9].forEach((n,i)=>pluck(n,now()+i*.12,.6))}else osc(200,now(),.7,.2,'sawtooth',90)}
 function frame(rdt){const dt=rdt*G.slow;K.uT.value+=rdt;tick(dt);
  me.position.set(G.x,G.y,-G.s);const slope=G.air?clamp(G.vy/60,-.35,.35):G.s>RA&&G.s<RB?.24:0;man.rotation.x=lerp(man.rotation.x,slope+(G.air?Math.sin(G.t*2)*.05:0),.2);man.rotation.y=lerp(man.rotation.y,-(G.tx-G.x)*.09+(G.air?G.t*0:0),.2);man.rotation.z=(G.tx-G.x)*-.06+(G.v>5&&!G.air?Math.sin(G.t*60)*.008:0);me.position.y+=G.v>5&&!G.air?Math.abs(Math.sin(G.t*47))*.015:0;
  {const p=tie.geometry.attributes.position,k=clamp(G.v/50);for(let i=0;i<p.count;i++){const j=i>>1,t=j/14,sd=i%2?1:-1;p.setXYZ(i,sd*.05*(1+.5*t)*(t>.93?.3:1)+Math.sin(t*7-G.t*26)*.08*t*k,.06+t*.42*k+Math.sin(t*9-G.t*30)*.06*t*k,-.06+t*(.25+.95*k))}p.needsUpdate=true;tie.geometry.computeVertexNormals()}
@@ -151,7 +171,7 @@ function frame(rdt){const dt=rdt*G.slow;K.uT.value+=rdt;tick(dt);
   hint(G.stop?'':G.s<130?'左右になぞって曲がる':G.s<OFF+110&&G.s>OFF?'赤い言葉をくぐると加速':G.s>HALL+20&&!G.held&&G.s>END-330?'長押しで、おでこブレーキ':'');
   if(Snd.m&&Snd.A.state==='running'&&!G.stop){const st=60/(150+sp*40)/4;if(bt<now()-.5)bt=now();while(bt<now()+.12){const b=beat%16;if(b%4===0)taiko(bt,.5);if(b%4===2)hiss(bt,.04,.2,7000);const R=[0,-1,0,3,-1,5,-1,3,0,-1,0,3,5,-1,6,7][b];if(R>=0)pluck(R+(beat%64>31?2:0),bt,.38);beat++;bt+=st}}}}
 function start(){audio();wind??=drone(600,.7);screech??=drone(1800,7);reset();auto=false;G.mode='run';beat=0;show('hud');hint('');call('誠に');hiss(now(),.5,.4,300,1800)}
-$('go').onclick=start;$('re').onclick=()=>{newWhy();start()};copyBtn($('cp'),()=>`超音速土下座\nやらかし：${RE[G.why][0]}\n判定：${G.res.t}\n社長の靴まで ${G.res.g} / 最高 ${G.res.v}\n弁償額 ${G.res.y}\nhttps://shoujiki-panman.github.io/baka-games/dogeza/`);
+$('go').onclick=start;$('re').onclick=()=>{newWhy();start()};
 const cv=$('c');let id=null,px=0;cv.addEventListener('pointerdown',e=>{id=e.pointerId;cv.setPointerCapture(id);px=e.clientX;G.held=true});cv.addEventListener('pointermove',e=>{if(e.pointerId!==id||G.mode!=='run'||G.s>HALL+20)return;G.tx=clamp(G.tx+(e.clientX-px)/Math.min(K.W,520)*15,-5.6,5.6);px=e.clientX});const rel=e=>{if(e.pointerId===id){id=null;G.held=false}};cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
 const key={};addEventListener('keydown',e=>{if(G.mode!=='run'||!['ArrowLeft','ArrowRight',' ','ArrowDown'].includes(e.key))return;e.preventDefault();key[e.key]=1;if(e.key===' '||e.key==='ArrowDown')G.held=true});addEventListener('keyup',e=>{key[e.key]=0;if(e.key===' '||e.key==='ArrowDown')G.held=false});
 newWhy();reset();await K.warm();document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='謝りに行く';
