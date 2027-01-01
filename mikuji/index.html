@@ -68,6 +68,7 @@ button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid
 /* 裏の「AIに頼む」 */
 #act .b{padding:0 clamp(10px,3.6vw,20px)}#act .b[hidden]{display:none}#ai{order:-1}#act:has(#pro:not([hidden])){gap:6px}#act:has(#pro:not([hidden])) .b{padding:0 clamp(8px,2.4vw,18px);font-size:clamp(16px,4.6vw,19px);letter-spacing:.01em}
 #sheet{position:absolute;z-index:3;left:0;right:0;bottom:0;background:#f3ead6;color:#1d1613;border-top:5px solid #a3241c;padding:20px 20px max(18px,env(safe-area-inset-bottom));transition:transform .35s cubic-bezier(.2,.9,.3,1),visibility .35s;text-align:left}#sheet.off{transform:translateY(100%);visibility:hidden}
+@media(min-aspect-ratio:1/1){#sheet{left:8%;right:8%}}
 #sheet h2{margin:0 0 10px;font:400 23px/1.35 "Yuji Syuku",serif;color:#a3241c}
 #pr{margin:0 0 14px;padding:13px 14px;background:#fffaf0;border:1px solid #a3241c59;font:500 16px/1.7 "Zen Old Mincho",serif;max-height:38vh;overflow:auto;user-select:text;-webkit-user-select:text}
 #sheet .row{display:flex;gap:10px}#sheet .b{box-shadow:none;padding:0 16px}#cp{flex:1}#sheet .b.k{background:none;box-shadow:inset 0 0 0 1.5px #1d161380;color:#1d1613}
