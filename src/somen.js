@@ -1,4 +1,5 @@
-import {copy} from './inapp.js';
+import './inapp.js';
+import {sharer,shot} from './share.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -104,7 +105,7 @@ const trail=s=>{const i=clamp(s*4,0,TR-2),k=i|0,q=i-k;return[lerp(tx[k],tx[k+1],
 function takeAway(chop,s0,len,strands){const l=lost.reduce((a,b)=>a.life>b.life?a:b);l.visible=true;l.life=0;l.chop=chop;l.len=Math.max(3.4,Math.min(len,13));l.strands(strands);l.u.uL.value=l.len;l.u.uFat.value=me.u.uFat.value*.8;return l}
 function hurt(k,flash){S.L*=k;S.st=Math.max(9,S.st*Math.sqrt(k));S.v*=.72;S.shake=.5;fin.uniforms.fc.value.set('#fff');fin.uniforms.fl.value=flash;if(navigator.vibrate)navigator.vibrate(40);if(S.L<3.2)end('ちぎれた','細切れになって流れていった。')}
 function end(t,why){if(S.mode!=='run'||S.over)return;S.over=.001;S.why=[t,why];}
-function results(){S.mode='over';const cm=Math.round(S.L*10),pc=Math.round(S.s/LAST*100);$('ot').textContent=S.why[0];$('big').textContent=S.done?`${cm}cm`:`${pc}%`;$('os').textContent=S.why[1]+(S.near?` 間一髪${S.near}回。`:'');const i=S.done?0:S.s>1375?2:S.s>700?1:0;from=CP[i];$('ck').hidden=!i;$('ck').textContent=['','夕焼けから続ける','花火から続ける'][i];$('cp').textContent='結果をコピー';show('over');hint('')}
+function results(){S.mode='over';const cm=Math.round(S.L*10),pc=Math.round(S.s/LAST*100);$('ot').textContent=S.why[0];$('big').textContent=S.done?`${cm}cm`:`${pc}%`;$('os').textContent=S.why[1]+(S.near?` 間一髪${S.near}回。`:'');const i=S.done?0:S.s>1375?2:S.s>700?1:0;from=CP[i];$('ck').hidden=!i;$('ck').textContent=['','夕焼けから続ける','花火から続ける'][i];show('over');mkShare();hint('')}
 function jump(){if(S.mode==='run'&&S.h<=.02&&!S.over){S.vh=9.2;sfx.jump();worldAt(S.s,S.a,0,f2.p);at(S.s,f);splash(f2.p,f.u,f.f,16,4)}}
 
 /* ---------- one tick ---------- */
@@ -186,7 +187,9 @@ function frame(rdt){const dt=rdt*S.slow*(S.caught&&S.over<1?.55:1);U.uT.value+=d
 /* ---------- hands on ---------- */
 let from=0;const CP=[0,700,1375];function start(at0=0){audio();reset();auto=false;if(at0){S.s=at0;S.L=11;S.st=22;for(const e of evs)if(e.s<at0+14)e.done=true}S.mode='run';show('hud');hint('');beat=0}
 $('go').onclick=()=>start();$('re').onclick=()=>start();$('ck').onclick=()=>start(from);
-$('cp').onclick=async()=>{$('cp').textContent=await copy(`逃げそうめん\n${S.done?`完走。${Math.round(S.L*10)}cmのまま器に着いた`:`${Math.round(S.s/LAST*100)}%地点で${S.why[0]}`}\n間一髪 ${S.near}回\nhttps://shoujiki-panman.github.io/baka-games/somen/`)?'コピーしました':'コピーできませんでした'};
+const mkShare=sharer({path:'somen',title:'逃げそうめん',font:'"Reggae One"',col:'#b3141a',bg:()=>shot({R,cam,comp,fin:fin.uniforms,size:()=>{size();cam.updateProjectionMatrix()}},{}),
+ card:()=>({head:S.done?`完走 ${$('big').textContent}`:`${$('big').textContent}で終了`,sub:S.done?S.why[1]:`${S.why[0]}。${S.why[1]}`,st:[['麺の長さ',`${Math.round(S.L*10)}cm`],['間一髪',`${S.near}回`]]}),
+ text:()=>`逃げそうめん\n${S.done?`完走。${Math.round(S.L*10)}cmのまま器に着いた`:`${Math.round(S.s/LAST*100)}%地点で${S.why[0]}`}\n間一髪 ${S.near}回`});
 let pid=null,px=0,py=0,pt=0,fired=false;
 cv.addEventListener('pointerdown',e=>{pid=e.pointerId;cv.setPointerCapture(pid);px=e.clientX;py=e.clientY;pt=performance.now();fired=false});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||S.mode!=='run')return;const dx=e.clientX-px;px=e.clientX;S.tg=clamp(S.tg+dx/Math.min(Wd,520)*4.3,-1.25,1.25);const now=performance.now();if(now-pt>140){py=e.clientY;pt=now}if(!fired&&py-e.clientY>34){fired=true;jump()}if(e.clientY-py>8)fired=false});

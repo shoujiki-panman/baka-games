@@ -1,11 +1,12 @@
 // ちょっと散歩: a shiba goes for a run. Its owner is on the other end of the lead, and he is the wrecking ball.
-import {T,V,clamp,lerp,ss,R1,pick,rv,calm,lite,studio,points,debris,S as Snd,audio,now,osc,hiss,pluck,taiko,drone,$,show,call,copyBtn,mat,fonts} from './kit.js';
+import {T,V,clamp,lerp,ss,R1,pick,rv,calm,lite,studio,points,debris,S as Snd,audio,now,osc,hiss,pluck,taiko,drone,$,show,call,mat,fonts} from './kit.js';
 import {TINT,LAMP,SMEAR,WET,sharpen} from './sanpo-photo.js';
 import {L,CURB,FAR,TRAIN,SETS,HOURS,ENVS,kit,ROAD,weather} from './sanpo-set.js';
 import {LIT,PULSE,dog as makeDog,man as makeMan,lead,shade,worn} from './sanpo-cast3.js';
 await fonts('Yusei Magic');
 const {items}=await import('./sanpo-items.js');
 import {ST,LIST,SEASON,book,found,has,hintFor,now_,wear,hat} from './sanpo-secret.js';
+import {sharer,shot} from './share.js';
 const K=studio($('c'),62,42),{scene,cam,fin}=K;cam.far=1200;cam.near=.12;K.sky.gd.value=0;
 /* ---------- hours ---------- */
 const envs=ENVS.map(k=>K.env(HOURS[k])),hemi=new T.HemisphereLight('#fff','#999',1),sun=new T.DirectionalLight('#fff',2);sun.position.set(-7,8,-6);scene.add(hemi,sun,sun.target,ROAD.M,FAR.g,TRAIN);scene.fog=new T.Fog('#fff',30,140);const c1=new T.Color(),c2=new T.Color();
@@ -142,7 +143,7 @@ function tick(dt){G.t+=dt;LIT.uNow.value+=dt;const run=G.mode==='run',on=!G.end;
 const w_=()=>Math.abs(G.ev.z);
 /* ---------- the bill ---------- */
 const RANK=[[1e4,'おこづかいで払える'],[1e5,'今月は、もやし'],[5e5,'ボーナスが消えた'],[1.5e6,'中古車1台ぶん'],[4e6,'新車1台ぶん'],[1e7,'年収が消えた'],[3e7,'家が建つ'],[1e8,'商店街を買える'],[1e9,'駅が建つ'],[1e10,'町の予算をこえた'],[1e99,'犬の勝ち']],kd=s=>s<1000?`${Math.round(s)}m`:`${(s/1000).toFixed(2)}km`,load=()=>{try{return JSON.parse(localStorage.sanpo4||'null')||{}}catch{return{}}};
-function results(){G.mode='over';const o=load(),y=G.yen,nb=y>(o.y||0);if(nb)o.y=y;try{localStorage.sanpo4=JSON.stringify(o)}catch{}const top=Object.entries(G.kind).sort((a,b)=>b[1][1]-a[1][1]).slice(0,4),rk=RANK.find(r=>y<r[0])[1];G.res={y:yen(y),d:kd(G.s-G.z0),rk,top};$('ot').textContent=yen(y);$('ot').style.fontSize=Math.min(76,(Math.min(innerWidth-40,360)-48)/(yen(y).replace(/,/g,'').length*.56+(yen(y).match(/,/g)||[]).length*.22))+'px';$('os').textContent=rk;$('bill').innerHTML=top.length?top.map(([n,[c,v]])=>`<dt>${n}　×${c}</dt><dd>${yen(v)}</dd>`).join(''):'<dt>何も壊していない</dt><dd>¥0</dd>';$('o1').textContent=G.res.d;$('o3').textContent=G.broke+'個';$('rec').textContent=nb?'自己ベスト':o.y?`自己ベスト ${yen(o.y)}`:'';$('cp').textContent='結果をコピー';$('o4').textContent=G.loops?`大回転 ${G.loops}回`:'';nbs();const hh=hintFor();$('hi').textContent=hh?`ひみつのヒント：${hh}`:'';hint('');show('over');const t=now()+.1;for(let i=0;i<6;i++)hiss(t+i*.07,.03,.3,3000);osc(1568,t+.5,.5,.2,'sine');bark(.8)}
+function results(){G.mode='over';const o=load(),y=G.yen,nb=y>(o.y||0);if(nb)o.y=y;try{localStorage.sanpo4=JSON.stringify(o)}catch{}const top=Object.entries(G.kind).sort((a,b)=>b[1][1]-a[1][1]).slice(0,4),rk=RANK.find(r=>y<r[0])[1];G.res={y:yen(y),d:kd(G.s-G.z0),rk,top};$('ot').textContent=yen(y);$('ot').style.fontSize=Math.min(76,(Math.min(innerWidth-40,360)-48)/(yen(y).replace(/,/g,'').length*.56+(yen(y).match(/,/g)||[]).length*.22))+'px';$('os').textContent=rk;$('bill').innerHTML=top.length?top.map(([n,[c,v]])=>`<dt>${n}　×${c}</dt><dd>${yen(v)}</dd>`).join(''):'<dt>何も壊していない</dt><dd>¥0</dd>';$('o1').textContent=G.res.d;$('o3').textContent=G.broke+'個';$('rec').textContent=nb?'自己ベスト':o.y?`自己ベスト ${yen(o.y)}`:'';$('o4').textContent=G.loops?`大回転 ${G.loops}回`:'';nbs();const hh=hintFor();$('hi').textContent=hh?`ひみつのヒント：${hh}`:'';hint('');show('over');mkShare();const t=now()+.1;for(let i=0;i<6;i++)hiss(t+i*.07,.03,.3,3000);osc(1568,t+.5,.5,.2,'sine');bark(.8)}
 const TIP=['指で、犬を動かす<br>飼い主は、遅れて飛んでくる','勢いをつけて、ぶつける','左右に振りつづけると、もっと飛ぶ','赤い自販機と、白い軽トラは<br><b>よける</b>'];
 function frame(rdt){G.slow=lerp(G.slow,1,1-Math.exp(-rdt*(G.end?4:15)));G.kick*=Math.exp(-rdt*5);const dt=rdt*G.slow;K.uT.value+=dt;tick(dt);const por=K.por,home=G.mode==='home',foc=G.end?G.ez:G.s;
  const nq=sec(foc+16);if(nq!==G.nq){G.pq=SEC.includes(G.nq)?G.nq:nq;G.nq=nq;G.bk=G.nq===G.pq?1:0}G.bk=Math.min(1,G.bk+rdt*.55);light(G.pq.h,G.nq.h,ss(0,1,G.bk));
@@ -160,7 +161,7 @@ function frame(rdt){G.slow=lerp(G.slow,1,1-Math.exp(-rdt*(G.end?4:15)));G.kick*=
  if(hum){hum.g.setTargetAtTime(G.mode==='run'&&!G.end?.05+.0045*G.v+Math.abs(G.om)*.008:0,now(),.1);hum.f.setTargetAtTime(420+62*G.v+Math.abs(G.om)*90,now(),.12)}}
 const wipe=()=>{for(const g of live.values())for(const c of g)c.visible=c.used=false;live.clear();SEC.length=0};
 function start(){audio();hum??=drone(700,.5);auto=false;uTgt=0;if(G.mode==='over'){wipe();G.nq=G.q=null;reset(0);G.cam=0}else{const z=G.s;SEC[SEC.length-1].i1=Math.max(SEC[SEC.length-1].i1,Math.floor(z/L)+7);const q=SEC[SEC.length-1];while(q.a.length<q.i1-q.i0){q.a.push(...deal(q.k,1));q.b.push(...deal(SETS[q.k].l||q.k,1))}const m={ph:G.ph,th:G.th,om:G.om,be:G.be,bo:G.bo,fh:G.fh};reset(z);Object.assign(G,m)}G.tut=plays<2?0:9;G.mode='run';G.q=null;plays++;try{localStorage.sanpo4N=plays}catch{}show('hud');$('call').textContent='';$('br').className='k';$('gr').dataset.n='';$('ye').textContent=yen(0);beat=0;bark();if(new Date().getHours()===2)setTimeout(()=>G.mode==='run'&&find('ushi'),900);call(plays<2?'えっ':pick(['えっ','待って','あっ','ちょっと']))}
-$('go').onclick=start;$('re').onclick=start;copyBtn($('cp'),()=>`犬の散歩で、弁償 ${G.res.y}（${G.res.rk}）\n${G.res.top.map(([n,[c]])=>`${n}×${c}`).join('、')}\n${G.res.d} 引きずられた${G.loops?`、大回転${G.loops}回`:''}\nhttps://shoujiki-panman.github.io/baka-games/sanpo/`);
+$('go').onclick=start;$('re').onclick=start;const mkShare=sharer({path:'sanpo',title:'ちょっと散歩',font:'"Yusei Magic"',col:'#e02434',ink:'#fff',bg:()=>shot(K,{up:.08,wide:2}),card:()=>({head:`弁償 ${G.res.y}`,sub:`${G.res.rk}。${G.res.d} 引きずられた。`,st:G.res.top.slice(0,3).map(([n,[c]])=>[n,'×'+c])}),text:()=>`犬の散歩で、弁償 ${G.res.y}（${G.res.rk}）\n${G.res.top.map(([n,[c]])=>`${n}×${c}`).join('、')}\n${G.res.d} 引きずられた${G.loops?`、大回転${G.loops}回`:''}`});
 /* the finger is where the dog goes. looking down the road, right is minus x */
 /* secrets: a stamp lands on the screen, and whatever it gives is put on at once */
 const cap=worn(man.g,hat());cap.position.set(0,.265,-.60);cap.rotation.x=-.55;

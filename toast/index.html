@@ -22,10 +22,11 @@ em{color:#d56b2d;font-style:normal}p{font-size:14px;font-weight:700;line-height:
 button:active{transform:translateY(4px)}footer{font-size:12px;margin-top:20px;color:#92785b}
 #art{width:190px;height:100px;margin:auto}[hidden]{display:none!important}
 @media(max-height:510px){article{padding:10px}#art{display:none}h1{font-size:23px;margin:5px}p{margin:5px;line-height:1.4}footer{margin-top:10px}}
+.sr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sr button{min-width:0;white-space:nowrap;min-height:46px;border-radius:14px;background:#5b7a52;font-size:15px;padding:6px 2px}.sr button:disabled{opacity:.6}.sr{margin-top:16px}#shr a{display:inline-block;color:#6a4a2a;font-size:14px;padding:12px 14px 0;text-underline-offset:4px;pointer-events:auto}footer{margin-top:12px}
 </style>
 <canvas id=game></canvas><header><div id=score>🍞 0 / 8</div><div id=clock>0:45</div><button id=pause hidden>Ⅱ</button></header>
 <div id=banner></div><div id=hint hidden>指を滑らせて移動</div><button id=dash hidden></button>
-<section id=overlay><article><small id=kicker>BREAKFAST ON THE RUN</small><canvas id=art width=380 height=200></canvas><h1 id=title>朝ごはんが<br><em>逃げた。</em></h1><p id=desc>焼いたパンに足が生えた！<br>45秒以内に8枚ぜんぶ捕まえよう。<br>庭まで逃げるぞ！</p><button id=start>追いかける！</button><footer id=best>スワイプで移動 ／ ダッシュで突撃</footer></article></section>
+<section id=overlay><article><small id=kicker>BREAKFAST ON THE RUN</small><canvas id=art width=380 height=200></canvas><h1 id=title>朝ごはんが<br><em>逃げた。</em></h1><p id=desc>焼いたパンに足が生えた！<br>45秒以内に8枚ぜんぶ捕まえよう。<br>庭まで逃げるぞ！</p><button id=start>追いかける！</button><div id=shr hidden><div class="sr"><button id="sh" disabled>画像を準備中</button><button id="xp">Xに投稿</button></div><a href="../">ほかのゲーム</a></div><footer id=best>スワイプで移動 ／ ダッシュで突撃</footer></article></section>
 <script>
 const $=id=>document.getElementById(id),cv=$('game'),ctx=cv.getContext('2d'),bg=document.createElement('canvas'),PI=Math.PI,rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 let c=ctx,W,H,S,D,t=0,last=0,state='intro',left=45,score=0,level=1,target=8,combo=0,chain=0,notice=0,player,breads,particles,words,trails,keys,stick,best=0;
@@ -128,7 +129,7 @@ $('dash').style.opacity=player.cd>0?.55:1;
 let label=player.cd>0?'<b>'+player.cd.toFixed(1)+'</b>回復中':'<b>➜</b>ダッシュ';
 if($('dash').innerHTML!==label)$('dash').innerHTML=label}
 function say(s,d=1){$('banner').textContent=s;notice=d}
-function screen(mode){state=mode;stick=null;keys={};$('overlay').hidden=state==='play';$('pause').hidden=$('dash').hidden=state!=='play';$('hint').hidden=true;say('',0)}
+function screen(mode){state=mode;stick=null;keys={};$('overlay').hidden=state==='play';$('pause').hidden=$('dash').hidden=state!=='play';$('hint').hidden=true;$('shr').hidden=mode!=='won'&&mode!=='lost';say('',0)}
 function finish(win){
 screen(win?'won':'lost');
 $('kicker').textContent=win?'BREAKFAST SAVED!':'BREAKFAST ESCAPED';
@@ -136,7 +137,7 @@ $('title').innerHTML=win?'朝ごはん、<br><em>確保！</em>':'パンに<br><
 $('desc').innerHTML=win?(48-left).toFixed(1)+'秒で'+target+'枚を捕獲！<br>'+(level<3?'次はもっと元気なパンが出現。':'全3ステージクリア！'):target+'枚中'+score+'枚を捕獲。<br>残り'+(target-score)+'枚は自由を手に入れた。';
 $('start').textContent=win&&level<3?'次の朝へ！':'もう一度！';
 if(win){best=Math.max(best,level);try{localStorage.setItem('toast_best_v1',best)}catch{}}
-$('best').textContent='最高記録　ステージ '+best+' クリア'}
+$('best').textContent='最高記録　ステージ '+best+' クリア';window.shareOn?.()}
 $('start').onclick=()=>{let prev=state;screen('play');if(prev==='paused')return;if(prev==='won')level=level<3?level+1:1;reset();$('hint').hidden=false;say('朝ごはんを取り戻せ！',1.6);hud()};
 function pause(){if(state!=='play')return;screen('paused');$('kicker').textContent='PAUSE';$('title').textContent='ひと休み。';$('desc').textContent='パンも休憩中。';$('start').textContent='つづける';$('best').textContent='ステージ '+level}
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -202,4 +203,7 @@ for(let i=0;i<3;i++)line(7,45+i*10,25-i*3,45+i*10,'#d9bd8c',2);
 c.save();c.translate(62,83);c.scale(1.4,1.4);cat(0,0,1,true);c.restore();c.save();c.translate(142,79);c.scale(1.4,1.4);toast(0,0,1,1,true);c.restore();txt('!',173,19,23,'#ed7736');c=ctx}}
 function frame(now){let dt=Math.min(.035,(now-last)/1000||.016);last=now;if(state!=='paused')t+=dt;if(state==='play')update(dt);draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
-</script></html>
+</script><script type="module">import {sharer} from '../src/share.js';
+window.shareOn=sharer({path:'toast',title:'朝ごはんが逃げた。',font:'"Hiragino Sans"',wt:900,col:'#d56b2d',on:()=>state==='won'||state==='lost',bg(){const c=document.createElement('canvas');c.width=1080;c.height=1350;W=540;H=675;D=2;S=.91;cv.width=1080;cv.height=1350;draw();c.getContext('2d').drawImage(cv,0,0);resize();draw();return c},
+card:()=>({head:state==='won'?'朝ごはん、確保！':'パンに逃げられた',sub:state==='won'?`${(48-left).toFixed(1)}秒で、${target}枚ぜんぶ捕まえた。`:`残り${target-score}枚は、自由を手に入れた。`,st:[['捕まえたパン',`${score} / ${target}枚`],['ステージ',`${level} / 3`]]}),
+text:()=>state==='won'?`朝ごはんが逃げた。\nステージ${level}：${(48-left).toFixed(1)}秒で、${target}枚ぜんぶ捕まえた`:`朝ごはんが逃げた。\nステージ${level}：${target}枚中${score}枚しか捕まえられず、残りは自由を手に入れた`})</script></html>

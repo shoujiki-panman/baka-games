@@ -1,8 +1,9 @@
 // 徒歩5分（広告による）: 指を左右に振ると、そのまま腰が振れて歩く。速く振りすぎると「走り」になる。
-import {T,V,clamp,lerp,ss,R1,pick,calm,lite,studio,points,debris,S as Snd,audio,now,osc,hiss,pluck,taiko,drone,$,show,call,copyBtn,tex,mat,mesh,group,sph,cyl,caps,lathe,fonts} from './kit.js';
+import {T,V,clamp,lerp,ss,R1,pick,calm,lite,studio,points,debris,S as Snd,audio,now,osc,hiss,pluck,taiko,drone,$,show,call,tex,mat,mesh,group,sph,cyl,caps,lathe,fonts} from './kit.js';
 import {people} from './people.js';
 import {town,pos,head,slope,LEN,HW,SIG,TRK,kitbash,car,truck,bike,cone,cat,train} from './toho-town.js';
 import {VERDICT} from './toho-verdict.js';
+import {sharer,shot} from './share.js';
 const K=studio($('c'),70,52),{scene,cam,fin}=K,hp=Math.PI/2,F='"Dela Gothic One","Noto Sans CJK JP",sans-serif';cam.far=1400;fin.ex.value=1.16;fin.vg.value=.26;
 await fonts('Dela Gothic One');
 /* ---------- a clear winter afternoon ---------- */
@@ -91,7 +92,7 @@ function warn(){G.warn++;G.sus=0;G.gr=1.5;const n=now();osc(2100,n,.28,.2,'squar
 function finish(){G.end=1e-3;G.et=G.t;G.time=Math.round(G.t*6);G.mode='end';const n=now();if(hum)hum.g.setTargetAtTime(0,n,.1);SAY.className='';$('hand').className='';if(!G.fail){[2,4,5,7,9].forEach((i,k)=>pluck(i,n+k*.09,.4));taiko(n,.8);call('着きました')}else{osc(180,n,.6,.3,'sawtooth',70);if(G.fail==='run')call('走りました')}setTimeout(over,G.fail?1700:2500)}
 const mmss=s=>`${s/60|0}分${String(s%60).padStart(2,'0')}秒`;
 function over(){const g=G,t=g.time,ok=!g.fail&&t<=300,all=VERDICT.filter(v=>v.if(g,t)).map(v=>[v,v.w+(v.w<16?R1(-2.4,2.4):0)+(saved.seen.includes(v.id)?0:3.2)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]),m=all[0],rest=all.slice(1).filter(v=>v.w>1).slice(0,2);if(!saved.seen.includes(m.id)){saved.seen.push(m.id);$('new').hidden=false}else $('new').hidden=true;const best=!g.fail&&(!saved.best||t<saved.best);if(best)saved.best=t;try{localStorage.setItem('baka-toho',JSON.stringify(saved))}catch{}
- const tx=v=>typeof v.t==='function'?v.t(g,t):v.t;g.quote=tx(m);$('ol').textContent=g.fail?'判定':'実測';$('ot').textContent=g.fail==='bus'?'着きませんでした':g.fail?'徒歩ではない':mmss(t);$('oq').textContent='「'+g.quote+'」';$('os').replaceChildren(...rest.map(v=>{const p=document.createElement('p');p.textContent='「'+tx(v)+'」';return p}));g.deal=g.fail==='run'?'広告を取り下げました':g.fail?'お客様は帰りました':ok&&!g.ch&&!g.h.person&&!g.red&&!g.wet&&!g.warn?'その場で契約':ok?'持ち帰って検討':t<=360?'家賃を下げて、もう一度':'他社で決めました';$('od').textContent=g.deal;$('on').textContent=`お客様の声 ${saved.seen.length} / ${VERDICT.length}`;$('rec').textContent=best&&saved.best?'自己ベスト':saved.best?`自己ベスト ${mmss(saved.best)}`:'';G.mode='over';show('over')}
+ const tx=v=>typeof v.t==='function'?v.t(g,t):v.t;g.quote=tx(m);$('ol').textContent=g.fail?'判定':'実測';$('ot').textContent=g.fail==='bus'?'着きませんでした':g.fail?'徒歩ではない':mmss(t);$('oq').textContent='「'+g.quote+'」';$('os').replaceChildren(...rest.map(v=>{const p=document.createElement('p');p.textContent='「'+tx(v)+'」';return p}));g.deal=g.fail==='run'?'広告を取り下げました':g.fail?'お客様は帰りました':ok&&!g.ch&&!g.h.person&&!g.red&&!g.wet&&!g.warn?'その場で契約':ok?'持ち帰って検討':t<=360?'家賃を下げて、もう一度':'他社で決めました';$('od').textContent=g.deal;$('on').textContent=`お客様の声 ${saved.seen.length} / ${VERDICT.length}`;$('rec').textContent=best&&saved.best?'自己ベスト':saved.best?`自己ベスト ${mmss(saved.best)}`:'';G.mode='over';show('over');mkShare()}
 /* ---------- each frame ---------- */
 const q1=new T.Quaternion(),q2=new T.Quaternion(),m1=new T.Matrix4(),m2=new T.Matrix4(),v1=V(),v2=V(),v3=V(),v4=V(),one=V(1,1,1),eu=new T.Euler(0,0,0,'YXZ');
 const face=(w,s,x,y,f=Math.PI)=>{pos(s,x,y,v1);w.x=v1.x;w.y=v1.y;w.z=v1.z;w.ry=f-head(s)+Math.PI*0};
@@ -172,6 +173,6 @@ function draw(dt,t){const run=G.mode==='run',sNow=G.s,cad=G.cad;
  if(run){const cs=Math.round(G.t*6);if(cs!==G.cs){G.cs=cs;$('ck').textContent=mmss(cs)}const di=Math.max(0,Math.ceil(LEN-G.s));if(di!==G.di){G.di=di;$('di').textContent=di+'m'}$('gf').style.width=clamp((cad/ (5.8+clamp(sl*7,-.9,.9)))*.74)*100+'%';$('ga').className=G.sus>.62?'w':G.sus>.12||cad>5.8?'d':'';$('gs').style.opacity=clamp(G.sus*1.3)}}
 let T0=0;const tick=dt=>{T0+=dt;if(G.mode==='run'){sim(dt);if(G.mode!=='run')G.t0e=T0}draw(dt,T0)};
 const start=()=>{audio();if(!hum)hum=drone(400,.5);for(const p of TW.POLE)p.h=0;reset();G.mode='run';G.l1=G.l2=0;G.l3=saved.seen.length>3?1:0;G.hh=0;$('ck').classList.remove('l');$('ht').textContent='指を左右に振って、歩く';$('hand').className='on';show('hud')};
-$('go').onclick=start;$('re').onclick=start;copyBtn($('cp'),()=>`「徒歩5分」の物件まで案内したら、${G.fail==='run'?'走っているのがバレた':G.fail?'着かなかった':'実測 '+mmss(G.time)+' でした'}。\nお客様の声「${G.quote}」\n\n徒歩5分（広告による）\nhttps://shoujiki-panman.github.io/baka-games/toho/`);
+$('go').onclick=start;$('re').onclick=start;const mkShare=sharer({path:'toho',title:'徒歩5分（広告による）',font:'"Dela Gothic One"',col:'#e8161c',ink:'#fff',bg:()=>shot(K,{}),card:()=>({head:G.fail?$('ot').textContent:`実測 ${$('ot').textContent}`,sub:`お客様の声「${G.quote}」`,st:[['結果',G.deal]]}),text:()=>`「徒歩5分」の物件まで案内したら、${G.fail==='run'?'走っているのがバレた':G.fail?'着かなかった':'実測 '+mmss(G.time)+' でした'}。\nお客様の声「${G.quote}」\n\n徒歩5分（広告による）`});
 reset();G.mode='home';draw(.016,0);if(!window.__still){await K.warm().catch(()=>0)}K.comp.render();document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='ご案内します';if(!window.__still)K.loop(tick);
 window.game={G,K,I0,tick,start,dn,mv,up,E:()=>E,W,TW,over,render:()=>K.comp.render(),reset,VERDICT};

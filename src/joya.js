@@ -1,5 +1,6 @@
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {T,V,clamp,lerp,ss,R1,pick,rv,calm,lite,NOISE,inject,studio,points,debris,S as Snd,audio,now,osc,hiss,pluck,taiko,drone,$,show,call,copyBtn,tex,mat,mesh,group,sph,cyl,caps,lathe,limb,fonts} from './kit.js';
+import {T,V,clamp,lerp,ss,R1,pick,rv,calm,lite,NOISE,inject,studio,points,debris,S as Snd,audio,now,osc,hiss,pluck,taiko,drone,$,show,call,tex,mat,mesh,group,sph,cyl,caps,lathe,limb,fonts} from './kit.js';
+import {sharer,shot} from './share.js';
 const K=studio($('c'),58,40),{scene,cam,fin}=K,rb=(w,h,d,r=.05)=>new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2.1,h/2.1,d/2.1)),hp=Math.PI/2;
 await fonts('Yuji Boku');const F='"Yuji Boku","Noto Serif CJK JP",serif';
 const D=V(.42,0,.907).normalize(),SIDE=V(D.z,0,-D.x),HIT=D.clone().multiplyScalar(1.44).setY(2.75),AY=Math.atan2(D.x,D.z);
@@ -101,7 +102,7 @@ function tick(dt){G.t+=dt;G.pt+=dt;const run=G.mode!=='over';
  for(const w of words){if(w.l<=0)continue;if(w.dl>0){w.dl-=dt;continue}w.a+=dt;w.l-=dt;w.v.multiplyScalar(Math.exp(-dt*1.5));w.p.addScaledVector(w.v,dt);w.m.visible=true;w.m.position.copy(w.p);w.m.quaternion.copy(cam.quaternion);w.m.rotateZ(w.rz);w.m.scale.setScalar(ss(0,.35,w.a)*(K.por?.66:.9));w.m.material.opacity=clamp(w.l*1.6);if(w.l<=0)w.m.visible=false}
  const fz=p=>gy(clamp(p.x,-70,70),clamp(p.z,-70,70))+.1;chunks.step(dt,fz);planks.step(dt,fz);G.slow=lerp(G.slow,1,1-Math.exp(-dt*6));
  if(num!==G.left){num+=Math.sign(G.left-num)*Math.max(1,Math.ceil(Math.abs(G.left-num)*.12));$('n').textContent=num}}
-function results(){G.mode='over';const l=G.left,rest=words.filter(w=>!w.gone).slice(0,3).map(w=>w.w);for(const w of [...SINS].sort(()=>Math.random()-.5))if(rest.length<Math.min(3,l)&&!rest.includes(w))rest.push(w);G.rest=l?rest:[];$('ot').textContent=l?`残り${l}`:'無';$('os').textContent=l?'あなたに残った煩悩':'煩悩108個、全滅。月も。';$('left').innerHTML='';for(const w of G.rest){const d=document.createElement('div');d.textContent=w;$('left').append(d)}$('cp').textContent='結果をコピー';show('over');[0,3,5,7].forEach((n,i)=>pluck(n,now()+i*.16,.5))}
+function results(){G.mode='over';const l=G.left,rest=words.filter(w=>!w.gone).slice(0,3).map(w=>w.w);for(const w of [...SINS].sort(()=>Math.random()-.5))if(rest.length<Math.min(3,l)&&!rest.includes(w))rest.push(w);G.rest=l?rest:[];$('ot').textContent=l?`残り${l}`:'無';$('os').textContent=l?'あなたに残った煩悩':'煩悩108個、全滅。月も。';$('left').innerHTML='';for(const w of G.rest){const d=document.createElement('div');d.textContent=w;$('left').append(d)}show('over');mkShare();[0,3,5,7].forEach((n,i)=>pluck(n,now()+i*.16,.5))}
 function frame(rdt){const dt=rdt*G.slow;K.uT.value+=rdt;tick(dt);
  const por=K.por,az=AY-(por?.2:.6),ap=G.r===4&&(G.st==='fly'||G.st==='aim'||G.st==='wait')&&!G.end;let d=por?18.5:15,p=V(Math.sin(az)*d,3.6,Math.cos(az)*d),l=V(0,por?3.9:3.7,0);
  if(G.mode==='home'){const a=az+Math.sin(G.t*.12)*.12;p=V(Math.sin(a)*(d+1),3.0,Math.cos(a)*(d+1));l.y=por?4.6:4.2}
@@ -117,7 +118,7 @@ function frame(rdt){const dt=rdt*G.slow;K.uT.value+=rdt;tick(dt);
  snow.step(dt,cam,K.H*K.dpr);flakes.step(dt,cam,K.H*K.dpr);spark.step(dt,cam,K.H*K.dpr);if(hum)hum.g.setTargetAtTime(.035,now(),.3);
  if(G.mode==='run')hint(G.st==='aim'&&G.r===0?'輪が重なったらタップ':G.st==='aim'&&G.r===4?'最後は、あれで突く':'')}
 function start(){audio();hum??=drone(260,.8);reset();num=108;$('n').textContent=108;auto=false;G.mode='run';show('hud')}
-$('go').onclick=start;$('re').onclick=start;copyBtn($('cp'),()=>`除夜の鐘、月で突く\n${G.left?`煩悩 残り${G.left}\n消えなかったもの：${G.rest.join('、')}`:'煩悩108個、全滅'}\n会心 ${G.perfect}/5\nhttps://shoujiki-panman.github.io/baka-games/joya/`);
+$('go').onclick=start;$('re').onclick=start;const mkShare=sharer({path:'joya',title:'除夜の鐘、月で突く',font:'"Yuji Boku"',col:'#8a1c1c',ink:'#fff',bg:()=>shot(K,{}),card:()=>({head:G.left?`煩悩、残り${G.left}`:'煩悩、全滅',sub:G.left?`消えなかったもの：${G.rest.join('、')}`:'108個、ぜんぶ消えた。月も。',st:[['消した煩悩',`${108-G.left}個`],['会心',`${G.perfect} / 5`]]}),text:()=>`除夜の鐘、月で突く\n${G.left?`煩悩 残り${G.left}\n消えなかったもの：${G.rest.join('、')}`:'煩悩108個、全滅'}\n会心 ${G.perfect}/5`});
 $('c').addEventListener('pointerdown',tap);addEventListener('keydown',e=>{if(e.key===' '&&G.mode==='run'){e.preventDefault();tap()}});
 reset();hits.forEach(h=>h.visible=true);words.forEach(w=>w.m.visible=true);await K.warm();reset();document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='突く';
 K.loop(frame);

@@ -67,12 +67,14 @@ button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid
 @media(prefers-reduced-motion:reduce){#how .sh,#hand{animation:none}}
 /* 裏の「AIに頼む」 */
 #act .b{padding:0 clamp(10px,3.6vw,20px)}#act .b[hidden]{display:none}#ai{order:-1}#act:has(#pro:not([hidden])){gap:6px}#act:has(#pro:not([hidden])) .b{padding:0 clamp(8px,2.4vw,18px);font-size:clamp(16px,4.6vw,19px);letter-spacing:.01em}
-#sheet{position:absolute;z-index:3;left:0;right:0;bottom:0;background:#f3ead6;color:#1d1613;border-top:5px solid #a3241c;padding:20px 20px max(18px,env(safe-area-inset-bottom));transition:transform .35s cubic-bezier(.2,.9,.3,1),visibility .35s;text-align:left}#sheet.off{transform:translateY(100%);visibility:hidden}
-@media(min-aspect-ratio:1/1){#sheet{left:8%;right:8%}}
-#sheet h2{margin:0 0 10px;font:400 23px/1.35 "Yuji Syuku",serif;color:#a3241c}
+#sheet,.sheet{position:absolute;z-index:3;left:0;right:0;bottom:0;background:#f3ead6;color:#1d1613;border-top:5px solid #a3241c;padding:20px 20px max(18px,env(safe-area-inset-bottom));transition:transform .35s cubic-bezier(.2,.9,.3,1),visibility .35s;text-align:left}#sheet.off,.sheet.off{transform:translateY(100%);visibility:hidden}
+@media(min-aspect-ratio:1/1){#sheet,.sheet{left:8%;right:8%}}
+#sheet h2,.sheet h2{margin:0 0 10px;font:400 23px/1.35 "Yuji Syuku",serif;color:#a3241c}
 #pr{margin:0 0 14px;padding:13px 14px;background:#fffaf0;border:1px solid #a3241c59;font:500 16px/1.7 "Zen Old Mincho",serif;max-height:38vh;overflow:auto;user-select:text;-webkit-user-select:text}
-#sheet .row{display:flex;gap:10px}#sheet .b{box-shadow:none;padding:0 16px}#cp{flex:1}#sheet .b.k{background:none;box-shadow:inset 0 0 0 1.5px #1d161380;color:#1d1613}
-#sheet .ln{display:flex;gap:22px;margin-top:8px}#sheet a{min-height:44px;display:flex;align-items:center;font:700 15px/1.3 "Zen Old Mincho",serif;color:#a3241c;text-underline-offset:4px}#sheet a[hidden]{display:none}
+#sheet .row,.sheet .row{display:flex;gap:10px}#sheet .b,.sheet .b{box-shadow:none;padding:0 16px}#cp{flex:1}#sheet .b.k{background:none;box-shadow:inset 0 0 0 1.5px #1d161380;color:#1d1613}
+#sheet .ln,.sheet .ln{display:flex;gap:22px;margin-top:8px}#sheet a,.sheet a{min-height:44px;display:flex;align-items:center;font:700 15px/1.3 "Zen Old Mincho",serif;color:#a3241c;text-underline-offset:4px}#sheet a[hidden]{display:none}
+.sheet .b{flex:1;padding:0 6px!important}.sheet .ln{justify-content:space-between}
+#act:has(#mis:not([hidden])),#act:has(#ai:not([hidden])){gap:6px}#act:has(#mis:not([hidden])) .b,#act:has(#ai:not([hidden])) .b{padding:0 clamp(7px,3.2vw,18px);font-size:clamp(15.5px,4.7vw,19px);letter-spacing:.01em}
 </style>
 </head>
 <body>
@@ -83,8 +85,9 @@ button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid
   <div id="say" aria-live="polite"></div>
   <div id="hot" aria-hidden="true">激アツ</div>
   <div id="lyr" class="off"></div>
-  <div id="act" class="off"><button id="flip" class="b">裏を見る</button><button id="ai" class="b" hidden>AIに頼む</button><button id="again" class="b k">引き直す</button><button id="pro" class="b k" hidden>抗議する</button></div>
+  <div id="act" class="off"><button id="flip" class="b">裏を見る</button><button id="ai" class="b" hidden>AIに頼む</button><button id="again" class="b k">引き直す</button><button id="mis" class="b k">見せる</button><button id="pro" class="b k" hidden>抗議する</button></div>
   <div id="sheet" class="off" role="dialog" aria-label="AIに頼む"><h2>この一言を、いつものAIに渡す</h2><p id="pr"></p><div class="row"><button class="b" id="cp">一言をコピー</button><button class="b k" id="sx">とじる</button></div><div class="ln"><a id="lk1" target="_blank" rel="noopener">この道具を調べる</a><a id="lk2" target="_blank" rel="noopener">Xに書く</a></div></div>
+  <div id="shs" class="sheet off" role="dialog" aria-label="おみくじを見せる"><h2>このおみくじを、見せる</h2><div class="row"><button class="b" id="sh">画像で見せる</button><button class="b" id="xp">Xに投稿</button></div><div class="ln"><a href="../">ほかのゲーム</a><a id="shx" href="#">とじる</a></div></div>
   <form id="plea" class="off" aria-label="神さまへの抗議"><h2>言い分を聞こう。</h2><textarea id="arg" maxlength="300" placeholder="例：昨日、五円玉を側溝に落とした"></textarea><div id="chips"></div><div class="row"><label id="ph" hidden><input type="file" id="file" accept="image/*"><span id="pht">証拠写真</span></label><button class="b k" type="button" id="no" style="flex:0 0 auto">やめる</button><button class="b" type="submit">申し立てる</button></div></form>
   <button id="credb">歌声</button>
   <div id="cred" class="off">歌声　VOICEVOX:麒ヶ島宗麟　VOICEVOX:玄野武宏　VOICEVOX:白上虎太郎　VOICEVOX:ずんだもん　VOICEVOX:春日部つむぎ　VOICEVOX:九州そら　VOICEVOX:四国めたん</div>
@@ -100,6 +103,6 @@ button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid
 </div>
 <div id="turn">縦にすると、引けます</div>
 <script>(function(){var d=document,f=function(){if(d.documentElement.dataset.ready)return;d.getElementById("wait").style.display="none";d.getElementById("fail").style.display="grid"};d.getElementById("reload").onclick=function(){location.reload()};setTimeout(f,40000);addEventListener("unhandledrejection",f);addEventListener("error",function(e){if(!e.target||e.target===window||e.target.tagName==="SCRIPT")f()},true)})();</script>
-<!--js--><link rel="modulepreload" href="../assets/mikuji-IO2M6OI4.js"><script type="module" src="../assets/mikuji-IO2M6OI4.js"></script><!--/js-->
+<!--js--><link rel="modulepreload" href="../assets/mikuji-SDSQ6EMD.js"><script type="module" src="../assets/mikuji-SDSQ6EMD.js"></script><!--/js-->
 </body>
 </html>

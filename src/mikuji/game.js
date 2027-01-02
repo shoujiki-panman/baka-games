@@ -11,6 +11,7 @@ import {makeSheep} from './sheep.js';
 import * as God from './god.js';
 import SONGS from './songs.js';
 import {Sound} from './sound.js';
+import {shareButtons,cover} from '../share.js';
 
 const $=id=>document.getElementById(id), V=(x,y,z)=>new T.Vector3(x,y,z), {min,max,abs,sin,cos,PI,exp,random,hypot}=Math;
 const clamp=(x,a=0,b=1)=>min(b,max(a,x)), mixf=(a,b,t)=>a+(b-a)*t, ease=t=>(t=clamp(t),t*t*(3-2*t)), damp=(a,b,k,dt)=>a+(b-a)*(1-exp(-k*dt)), pick=a=>{const q=BAG.get(a)||[];if(!q.length){const l=[...a];for(let i=l.length-1;i>0;i--){const j=random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}if(l.length>1&&l[l.length-1]===LASTP.get(a))l.unshift(l.pop());q.push(...l)}const v=q.pop();BAG.set(a,q);LASTP.set(a,v);return v};const BAG=new Map(),LASTP=new Map();
@@ -165,14 +166,14 @@ function commit(){S.ev=0;set('fly');S.stop=.09;S.shk=1;S.p=max(S.p,S.commit);S.v
 function reveal(){const k=S.rank,t=RANK[k].t;rec.n++;rec.hint++;rec.got[k]=(rec.got[k]||0)+1;paintPaper(k,S.no);paintBack();side(0);rain({大吉:90,中吉:40,吉:30,小吉:20,末吉:14}[k]||0);store.set(rec);mood(k);
  if(k==='大凶'){snd.mood('stop');sing(k,1.5)}else{snd.mood('off');sing(k,k==='大吉'?.75:.45)}}
 function side(n){S.side=n;S.fl=0;const m=paper.material;m.map=m.emissiveMap=n?qT:pT;btns()}
-function btns(){const b=!!S.side;$('flip').textContent=b?'表へ':'裏を見る';$('flip').classList.toggle('k',b);$('ai').hidden=!b;$('pro').hidden=b||!godOn||!!S.pleaded}
+function btns(){const b=!!S.side;$('flip').textContent=b?'表へ':'裏を見る';$('flip').classList.toggle('k',b);$('ai').hidden=!b;$('pro').hidden=b||!godOn||!!S.pleaded;$('mis').hidden=b||!$('pro').hidden}
 function flip(){if(S.st!=='read'||S.ask||S.fl||S.t<.8)return;snd.start();snd.paper();S.fl=.0001;S.to=S.side?0:1;say('')}
 function mood(k){const t=RANK[k].t;if(k==='大吉'){S.target=[1.35,1.35,1.35];S.amb=1.34;S.shk=1.4;snd.daikichi();burst(240,3.6,3.5,3.4)}
  else if(k==='大凶'){S.target=[0,0,0];S.amb=.42;S.flash=1;S.shk=1.6;snd.daikyo()}
  else if(t==='b'){S.target=[.3,.3,.3];S.amb=.7;snd.low()} else {S.target=[.8,.8,.8];S.amb=1.22;snd.good()}}
 function dance(){const n=S.rank==='大吉'?3:max(1,S.sheep);flock.forEach((q,i)=>{if(i<n||q.m!=='off'){q.m='dance';q.t=-i*.12;q.g.visible=true}})}
 /* ---------- 神に抗議する ---------- */
-let photo=null,godOn=false;God.ready.then(ok=>{godOn=ok;if(!S.side)$('pro').hidden=!ok});God.extra.then(()=>{$('ph').hidden=!God.canPhoto()});
+let photo=null,godOn=false;God.ready.then(ok=>{godOn=ok;if(!S.side){$('pro').hidden=!ok;$('mis').hidden=ok}});God.extra.then(()=>{$('ph').hidden=!God.canPhoto()});
 $('pro').onclick=()=>{if(S.st!=='read')return;snd.start();snd.duck(1);$('act').classList.add('off');$('lyr').classList.add('off');$('plea').classList.remove('off');S.ask=1;const b=[...PLEA].sort(()=>random()-.5).slice(0,3);if(S.odd)b[0]=S.odd+'は、たのんでいません';$('chips').replaceChildren(...b.map(x=>{const e=document.createElement('button');e.type='button';e.textContent=x;e.onclick=()=>{$('arg').value=x};return e}))};
 const closePlea=()=>{$('plea').classList.add('off');$('arg').blur();S.ask=0};
 $('no').onclick=()=>{closePlea();snd.duck(0);$('act').classList.remove('off')};
@@ -202,6 +203,11 @@ $('flip').onclick=flip;
 const sheet=v=>{$('sheet').classList.toggle('off',!v);S.ask=v?1:0;$('act').classList.toggle('off',!!v)};
 $('ai').onclick=()=>{if(S.st!=='read'||S.ask)return;const b=S.good;$('pr').textContent=b.p;$('cp').textContent='一言をコピー';$('lk1').hidden=!b.q;$('lk1').href='https://www.google.com/search?q='+encodeURIComponent(b.q);$('lk2').href='https://x.com/intent/post?text='+encodeURIComponent(`今年、買うとよい物：${b.n}\n今年、作るとよい物：${b.m}\n\n#ひつじみくじ\nhttps://shoujiki-panman.github.io/baka-games/mikuji/`);sheet(1)};
 $('sx').onclick=()=>sheet(0);
+// 見せる：いま見ている面の紙を、箱の前に立てた1枚の絵にする
+const pic=()=>{comp.render(.016);const c=cover([canvas],.7),g=c.getContext('2d');g.fillStyle='#1c0a0599';g.fillRect(0,0,1080,1350);const h=1262,w=h*PW/PH;g.shadowColor='#000c';g.shadowBlur=46;g.shadowOffsetY=12;g.drawImage(S.side?qCv:pCv,(1080-w)/2,26,w,h);g.shadowColor='transparent';g.textAlign='center';g.fillStyle='#ffe9bf';g.font='700 27px "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif';g.fillText('ひつじみくじ　shoujiki-panman.github.io/baka-games/mikuji',540,1328);return c};
+let card=null;const mk=shareButtons($('sh'),$('xp'),()=>({canvas:card,text:S.side?`今年、買うとよい物：${S.good.n}\n今年、作るとよい物：${S.good.m}\n\n#ひつじみくじ`:`2027年のおみくじは「${S.rank}」でした。\n\n#ひつじみくじ`,url:'https://shoujiki-panman.github.io/baka-games/mikuji/',name:'mikuji'}),['画像を準備中','画像で見せる']);
+const shs=v=>{$('shs').classList.toggle('off',!v);S.ask=v?1:0;$('act').classList.toggle('off',!!v)};
+$('mis').onclick=()=>{if(S.st!=='read'||S.ask||S.fl)return;card=pic();mk();shs(1)};$('shx').onclick=e=>{e.preventDefault();shs(0)};
 $('cp').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText($('pr').textContent);ok=true}catch{const q=getSelection(),g=document.createRange();g.selectNodeContents($('pr'));q.removeAllRanges();q.addRange(g);try{ok=document.execCommand('copy')}catch{}if(ok)q.removeAllRanges()}$('cp').textContent=ok?'コピーした。AIに貼る':'上の文を長押しでコピー';if(ok)snd.coin?.(.8,0)};
 $('snd').onclick=()=>{snd.start();const m=snd.toggle();if(m)God.hush();$('wv').style.display=m?'none':'';$('mt').style.display=m?'':'none'};
 document.addEventListener('visibilitychange',()=>{const c=snd.c;if(!c)return;if(document.hidden){God.hush();c.suspend?.().catch?.(()=>{})}else c.resume?.().catch?.(()=>{})});

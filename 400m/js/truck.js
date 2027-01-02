@@ -1,6 +1,6 @@
 // 車：走る・跳ねる・壊れる・燃える
 import * as THREE from '../three.module.min.js';
-import { loadMesh, weathered } from './mat.js?v=16'; import { height, roadZ } from './world.js?v=16';
+import { loadMesh, weathered } from './mat.js?v=17'; import { height, roadZ } from './world.js?v=17';
 const V = THREE.Vector3;
 export const TY = [
   { ax: [1.36, -1.40], tz: .70, R: .37, w: 'w0', hinge: [.80, .83], L: [-2.3, 2.2], eng: [.88, 2.15, .45, 1.06], cab: [-.62, .88, .45, 1.67], bed: [-2.3, -.62, .45, 1.08], fuel: [-.98, -.30, .34, .66], floor: .74, seat: [-.18, .60], sw: [.44, 1.08], cabTop: 1.68, mg: [-1.32, 1.62], hw: .83, bedPos: [[-1.98, .74, .50], [-1.98, .74, -.50]] },

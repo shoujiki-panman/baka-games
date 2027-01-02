@@ -1,6 +1,7 @@
 // 試合の進行、AI、操作、カメラ
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { sharer, cover as crop } from '../share.js';
 import { buildWorld, bunkers, PAINT, FX, FZ, STAGE, tex } from './world.js';
 import { free, over, low, links, solids, hitAt, blocked, normal, push as shove, path, findSpots, reach, ground, roofUp, nearby, surf } from './solid.js';
 import { Body, gunGeos, makeGun, ninjaHand, ninjaTool } from './players.js';
@@ -1583,6 +1584,7 @@ function quit() {
   document.body.classList.remove('play', 'spec', 'prac', 'watch');
   $('big').className = '';
   $('ttl').textContent = '言ったもん勝ち';
+  $('shr').hidden = true;
   $('sub').innerHTML = SUBS();
   closeMod();
   document.body.classList.remove('md');
@@ -2588,6 +2590,8 @@ function result() {
     .slice(0, 3);
   $('sub').innerHTML = `${G.score[0]} − ${G.score[1]}<br>` + b.map((p) => `<b class="t${p.s}">${p.name}</b> ${p.k}人アウトにした`).join('<br>');
   $('menu').className = 'on';
+  $('shr').hidden = false;
+  mkShare();
 }
 
 /* ---------- 改造バトル ---------- */
@@ -4250,6 +4254,31 @@ function endMD(w) {
   $('big').innerHTML = `${esc(w.name)}${w === me && !G.watch ? '、' : ' '}優勝！<small>${esc(w.mod.name)}</small>`;
   $('big').className = 'on';
 }
+const whose = () => (G.watch && !G.mine ? `${JA('優勝の改造', '優勝の術')}「${G.win.mod.name}」` : `${JA('私の改造', '私の術')}「${me.mod.name}」`);
+const team = () => STAGE < 2;
+const mkShare = sharer({
+  path: 'ittamon',
+  title: '言ったもん勝ち',
+  font: '"Dela Gothic One"',
+  col: '#e4572e',
+  on: () => G.phase === 'menu',
+  bg: () => {
+    draw(1 / 60);
+    return crop([rd.domElement], 0.5);
+  },
+  card: () => ({
+    head: $('ttl').textContent,
+    sub: team() ? `藍 ${G.score[0]} − ${G.score[1]} 緋` : whose(),
+    st: team()
+      ? P.filter((p) => p.k)
+          .sort((a, b) => b.k - a.k)
+          .slice(0, 3)
+          .map((p) => [p.name, p.k + '人アウト'])
+      : [[G.watch && !G.mine ? '優勝者がアウトにした' : 'アウトにした', (G.watch && !G.mine ? G.win : me).k + '人']],
+  }),
+  text: () =>
+    `言ったもん勝ち\n${$('ttl').textContent}${team() ? `（${G.score[0]} − ${G.score[1]}）` : `\n${whose()}${G.watch && !G.mine ? '' : `で、${me.k}人アウトにした`}`}`,
+});
 function resultMD() {
   $('go').textContent = '自分で戦う';
   G.phase = 'menu';
@@ -4261,6 +4290,8 @@ function resultMD() {
   $('ttl').textContent = w === me && (!G.watch || G.mine) ? '優勝！' : G.watch && !G.mine ? `${w.name}の優勝` : `${me.rank}位`;
   $('sub').innerHTML = `優勝：<b>${esc(w.name)}</b>（${esc(w.mod.name)}）<br>${JA('あなたの改造', 'あなたの術')}：${esc(me.mod.name)}　${me.k}人アウトにした`;
   $('menu').className = 'on';
+  $('shr').hidden = false;
+  mkShare();
 }
 /* 拾った改造データ */
 function showCard(st) {

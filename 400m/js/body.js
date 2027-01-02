@@ -1,6 +1,6 @@
 // 丘の上の自分の体：走る・伏せる・岩に隠れる・乗り出す・乗り越える
 import * as THREE from '../three.module.min.js';
-import { height, POSTS } from './world.js?v=16'; import { POSE } from './human.js?v=16';
+import { height, POSTS } from './world.js?v=17'; import { POSE } from './human.js?v=17';
 const V = THREE.Vector3, cl = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ss = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
 const rc = new THREE.Raycaster(), DN = new V(0, -1, 0);
 export class Body {

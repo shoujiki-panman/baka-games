@@ -4,6 +4,7 @@
 
 遊ぶ: https://shoujiki-panman.github.io/baka-games/
 
+- [超音速土下座](https://shoujiki-panman.github.io/baka-games/dogeza/): 自分のやらかしを入れて、時速1200kmの土下座で謝る。社長の靴の直前で止まれ。
 - [九星の朝](https://shoujiki-panman.github.io/baka-games/kyusei/): 雲の上の盤を回して、生まれ年の星を選ぶ2027年の占い。今年はどんな年か、これまでの年からの助言、この先への備え、十二か月の動きどきまで読める。
 - [ひつじみくじ](https://shoujiki-panman.github.io/baka-games/mikuji/): 箱を指で振ると、2027年のおみくじが出る。紙の裏には、今年買うとよい物と、作るとよい物。AIに渡す一言もコピーできる。
 - [四百メートル](https://shoujiki-panman.github.io/baka-games/400m/): 村の水が、給水車ごと奪われた。丘の上から、400メートル先を狙う。撃つか、撃たないかで、結末が変わる。全4話、結末は3つ。
@@ -14,7 +15,6 @@
 - [布団から出社](https://shoujiki-panman.github.io/baka-games/futon/): 始業60秒前。布団から出ずに、腕だけを会社まで伸ばす。つかんだ物は、全部部屋に帰ってくる。称号は32種類。
 - [徒歩5分（広告による）](https://shoujiki-panman.github.io/baka-games/toho/): 「徒歩5分」と書いてしまった不動産屋が、本当に5分で着く。走ったら失格。お客様の声は41種類。
 - [逃げそうめん](https://shoujiki-panman.github.io/baka-games/somen/): そうめんになって、空から降ってくる巨大な箸から逃げ切れ。
-- [超音速土下座](https://shoujiki-panman.github.io/baka-games/dogeza/): 時速1200kmで滑って、社長の靴の直前で止まれ。
 - [除夜の鐘、月で突く](https://shoujiki-panman.github.io/baka-games/joya/): 丸太、マグロ、軽トラ、新幹線。最後は月で突く。
 - [宇宙鏡餅](https://shoujiki-panman.github.io/baka-games/mochi/): 鏡餅を積んで、雲を抜けて、月まで行け。
 - [猫が膝にいるので](https://shoujiki-panman.github.io/baka-games/neko/): 動けないので、腕だけ伸ばして用事を済ませる。

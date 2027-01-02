@@ -66,6 +66,7 @@ button:disabled{opacity:.4}
 @media(max-height:520px){#bar{left:auto;bottom:calc(env(safe-area-inset-bottom) + 12px);right:calc(env(safe-area-inset-right) + 12px);grid-template-columns:120px}#bar .main{order:-1;min-height:76px}#bar button{padding:6px}#tip{bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:60vw}#title{flex-direction:row;align-items:center;gap:20px}}
 #done{position:fixed;inset:0;background:var(--sun);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 16px)}
 #done video{max-width:100%;max-height:66vh;border:4px solid var(--ink);border-radius:18px;background:#000}
+#done a{color:var(--ink);font-weight:700;font-size:15px;padding:8px 14px;text-underline-offset:4px}
 #done div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 </style>
 <section id="hud" hidden>
@@ -77,6 +78,7 @@ button:disabled{opacity:.4}
 <section id="done" hidden>
   <video id="clip" controls playsinline loop></video>
   <div><button id="bSave" class="main">保存・シェア</button><button id="bBack">つづける</button></div>
+  <a href="../">ほかのゲーム</a>
 </section>
 <video id="cam" playsinline muted autoplay style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0"></video>
 
@@ -637,7 +639,7 @@ $('bRec').onclick=()=>{if(rec){rec.stop();return}audio();const st=cv.captureStre
     rec.start(500);recT=now;$('bRec').classList.add('on')}catch(e){rec=null;say('このブラウザでは録画できません')}};
 setInterval(()=>{if(rec)$('bRec').textContent='停止 '+Math.floor((now-recT)/1000)+'秒'},250);
 $('bSave').onclick=async()=>{const n='rakugaki-hassha.'+(blob.type.includes('mp4')?'mp4':'webm'),f=new File([blob],n,{type:blob.type});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'らくがき発車。落書きが、本当に走る。\nhttps://shoujiki-panman.github.io/baka-games/rakugaki/'});return}catch(e){if(e.name=='AbortError')return}}
   const a=document.createElement('a');a.href=$('clip').src;a.download=n;a.click()};
 $('bBack').onclick=()=>{$('clip').pause();URL.revokeObjectURL($('clip').src);$('done').hidden=true};
 if(window.top!==window){$('bCam').disabled=true;$('bCam').textContent='カメラは公開版で使えます'}

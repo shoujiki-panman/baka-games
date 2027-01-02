@@ -39,7 +39,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:3px}
 #st{flex:none;border:3px solid var(--red);color:var(--red);padding:5px 10px;border-radius:4px;transform:rotate(-4deg);font:900 21px/1.1 var(--g)}
 #end h2{margin:12px 0 2px;font:800 clamp(30px,9vw,44px)/1.15 var(--m);text-wrap:balance}#why{margin:0 0 12px;font:700 15px/1.5 var(--g)}
 #say{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}#say li{background:#fff;padding:8px 12px;border-radius:4px;font:500 15px/1.5 var(--g)}#say b{display:block;font:700 13px/1.4 var(--g);color:#5a6475}
-#got{margin:16px 0 0;font:500 14px/1.7 var(--g)}#end .b{display:flex;gap:10px}#end .b button{flex:1}#cp{background:#dcd2b8;border-radius:6px;font:900 16px/1.2 var(--g);min-height:58px}
+#got{margin:16px 0 0;font:500 14px/1.7 var(--g)}#end .b{display:flex;gap:10px}#end .b button{flex:1}.b2{margin-top:10px}.b2 button{background:#dcd2b8;border-radius:6px;font:900 16px/1.2 var(--g);min-height:58px}
 @media(orientation:landscape) and (max-height:560px){#end{left:auto;width:min(480px,56%);max-height:100%;height:100%;border-top:0}#msg{top:34%}h1{font-size:64px}#ttl{padding-top:4vh}#hint{bottom:12%}}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:3px}
 <div id="film" hidden></div>
 <div id="ttl"><div><h1>布団から<br>出社</h1><p>始業60秒前。布団からは出ない。<br>腕だけ、会社まで伸ばす。</p></div>
 <div><p id="how" style="margin-bottom:16px">なぞって曲がる。指を離すと跳びつく。<br>何かをつかむと、引っぱって加速する。</p><button class="go" id="go" disabled>読み込み中</button><div id="best"></div></div></div>
-<div id="end" hidden><div><div class="t"><span id="tm"></span><span id="st"></span></div><h2 id="nm"></h2><p id="why"></p><ul id="say"></ul><div class="b"><button class="go" id="re">もう一回寝る</button><button id="cp">結果をコピー</button></div><p id="got"></p><p style="margin:12px 0 0"><a href="../" style="color:var(--dark);font:700 15px/2.6 var(--g)">ほかのバカゲー</a></p></div></div>
+<div id="end" hidden><div><div class="t"><span id="tm"></span><span id="st"></span></div><h2 id="nm"></h2><p id="why"></p><ul id="say"></ul><div class="b"><button class="go" id="re">もう一回寝る</button></div><div class="b b2"><button id="sh" disabled>画像を準備中</button><button id="xp">Xに投稿</button></div><p id="got"></p><p style="margin:12px 0 0"><a href="../" style="color:var(--dark);font:700 15px/2.6 var(--g)">ほかのゲーム</a></p></div></div>
 <button id="snd">音 入</button><div id="fl"></div>
-<!--in--><script>addEventListener('error',e=>{var g=document.getElementById('go');if(g&&g.disabled)g.textContent='開けません。Safariなどで開いてください'},true);setTimeout(function(){var g=document.getElementById('go');if(g&&g.disabled)g.textContent='時間がかかっています…'},12000)</script><!--/in--><!--js--><link rel="modulepreload" href="../assets/futon-OBMALAWC.js"><script type="module" src="../assets/futon-OBMALAWC.js"></script><!--/js-->
+<!--in--><script>addEventListener('error',e=>{var g=document.getElementById('go');if(g&&g.disabled)g.textContent='開けません。Safariなどで開いてください'},true);setTimeout(function(){var g=document.getElementById('go');if(g&&g.disabled)g.textContent='時間がかかっています…'},12000)</script><!--/in--><!--js--><link rel="modulepreload" href="../assets/futon-XR374SSU.js"><script type="module" src="../assets/futon-XR374SSU.js"></script><!--/js-->
 </body></html>

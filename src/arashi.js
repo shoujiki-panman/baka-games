@@ -1,5 +1,5 @@
 // 嵐喰い：飛ばされた鯉のぼりが、食べて、げっぷして、竜になる
-import * as THREE from 'three';import {copy} from './inapp.js';
+import * as THREE from 'three';import './inapp.js';import {sharer} from './share.js';
 const T=THREE,MODELS=window.MODELS;
 const $=i=>document.getElementById(i),{sin,cos,PI,abs,min,max,hypot,atan2,exp,random,floor,sqrt,sign}=Math;
 const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rnd=(a=1,b)=>b===undefined?random()*a:a+random()*(b-a);
@@ -149,13 +149,13 @@ void main(){vec2 c=uv0-.5;float r=length(c*vec2(asp,1.)/max(asp,1.));vec3 a=pq>.
  a=mix(a,dot(a,vec3(.35,.5,.15))*vec3(1.04,.95,.78)+.03,memo);a*=.975+.05*h2(floor(uv0/px*.5));gl_FragColor=vec4(a,1.);}`);
 const run=(m,rt)=>{quad.material=m;R.setRenderTarget(rt);R.render(quadS,quadC)};
 let W=0,H=0,Q=1,hud=$('hud'),g=hud.getContext('2d'),dpr=1;
-function size(){W=innerWidth;H=innerHeight;dpr=min(devicePixelRatio||1,2);
+function size(w0=innerWidth,h0=innerHeight,d0=devicePixelRatio||1){W=w0;H=h0;dpr=min(d0,2);
   const s=min(dpr,1.6)*mix(.62,1,Q),w=max(2,floor(W*s)),h=max(2,floor(H*s));R.setPixelRatio(1);R.setSize(w,h,false);
   hud.width=W*dpr;hud.height=H*dpr;rtA.setSize(w,h);rtB.setSize(w,h);mOut.uniforms.px.value.set(1.15/w,1.15/h);mOut.uniforms.pq.value=Q>.3?1:0;
   const k=mix(.36,.62,Q)*sqrt(min(1,420*900/(W*H)));const cw=max(2,floor(W*k)),ch=max(2,floor(H*k));rtC.setSize(cw,ch);mComp.uniforms.cs.value.set(cw,ch);
   b1.setSize(w>>2,h>>2);b2.setSize(w>>2,h>>2);b3.setSize(w>>4,h>>4);b4.setSize(w>>4,h>>4);
   cam.aspect=W/H;cam.fov=W<H?66:50;cam.updateProjectionMatrix();DEP.ndc.value.set(cam.near,cam.far)}
-addEventListener('resize',size);
+addEventListener('resize',()=>size());
 function draw(){
   sky.position.copy(cam.position);cam.updateMatrixWorld();const t=Math.tan(cam.fov*PI/360);mCloud.uniforms.tan.value.set(t*cam.aspect,t);
   R.setRenderTarget(rtA);R.clear();R.render(scene,cam);
@@ -683,8 +683,9 @@ let resT='';
 function finish(win){if(mode==='end')return;mode='end';$('msg').style.opacity=$('hint').style.opacity=$('talk').style.opacity=0;const sc=Math.round(st.score+st.lv*200+(win?20000+max(0,900-st.t)*20:0));if(!best||sc>best)best=sc,store.set('arashi-koi',best);
   $('eh').textContent=win?'おかえり':'ほどけた';$('rank').textContent=win?'竜':['布','緋','鉄','角','竜','布','縫'][me.f];const t=floor(st.t/60)+'分'+String(floor(st.t%60)).padStart(2,'0')+'秒';
   const rows=[['得点',sc.toLocaleString()],['自己最高',best.toLocaleString()],['姿',win?'縫い目の竜':me.o.name],['レベル',st.lv],['食べた数',st.eat.toLocaleString()+'体'],['最大連続',st.mc],['時間',t],...(win?[]:[['とどめ',st.why||'']])];$('sum').replaceChildren(...rows.flatMap(q=>q.map((x,i)=>{const e=document.createElement(i?'b':'span');e.textContent=x;return e})));
-  resT=win?`嵐喰い　飛ばされた鯉のぼりが、竜になって帰ってきた\n${st.eat}体食べて、おなかいっぱい。${t}`:`嵐喰い　${CH[st.ch].n}「${CH[st.ch].t}」でほどけた\n${me.o.name}になって、${st.eat}体食べた`;$('again').textContent=win?'もう一度':'この章からやり直す';$('again').onclick=win?begin:retry;$('top').hidden=win;$('end').hidden=false;$('ctl').hidden=true;$('copy').textContent='結果をコピー'}
-$('copy').onclick=async()=>{$('copy').textContent=await copy(resT+'\nhttps://shoujiki-panman.github.io/baka-games/arashi/')?'コピーした':'コピーできなかった'};
+  resT=win?`嵐喰い　飛ばされた鯉のぼりが、竜になって帰ってきた\n${st.eat}体食べて、おなかいっぱい。${t}`:`嵐喰い　${CH[st.ch].n}「${CH[st.ch].t}」でほどけた\n${me.o.name}になって、${st.eat}体食べた`;$('again').textContent=win?'もう一度':'この章からやり直す';$('again').onclick=win?begin:retry;$('top').hidden=win;$('end').hidden=false;$('ctl').hidden=true;mkShare()}
+const snap=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1350;size(1080,1350,1.6);camera(0);cam.rotateX(.16);render();c.getContext('2d').drawImage(R.domElement,0,0,1080,1350);size();camera(0);render();return c};
+const mkShare=sharer({path:'arashi',over:'end',title:'嵐喰い',font:'"Yuji Boku"',col:'#b3141a',bg:snap,card:()=>({head:me.clear?'おかえり':`${CH[st.ch].n}でほどけた`,sub:me.clear?'飛ばされた鯉のぼりが、竜になって帰ってきた。':`「${CH[st.ch].t}」まで。${st.why?`とどめは、${st.why}。`:''}`,st:[['姿',me.clear?'縫い目の竜':me.o.name],['食べた数',st.eat.toLocaleString()+'体'],['最大連続',''+st.mc],['レベル',''+st.lv]]}),text:()=>resT});
 function begin(){snd.on();clearAll();st=fresh();initMe();me.clear=0;me.rain=0;me.full=0;me.memo=0;me.adm=0;setForm(0);me.home=1;me.wet=1;skyTo(5,9);storm.set(120,0,430);$('title').hidden=$('end').hidden=true;story(PRO,()=>{me.home=0;me.wet=undefined;if(lineI>5||me.p.y<40){initMe()}initMe();skyTo(0,1.5);startCh(0)})}
 function retry(){snd.on();me.try=(me.try||0)+1;const s=JSON.parse(snapS);clearAll();st=s;me.home=0;me.wet=undefined;initMe();setForm(st.form);st.hp=maxHp();storm.set(120,0,430);$('end').hidden=true;startCh(st.ch,1)}
 $('start').onclick=$('top').onclick=begin;

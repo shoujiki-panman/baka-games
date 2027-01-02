@@ -43,6 +43,8 @@ h1{font:400 clamp(58px,19vw,104px)/1 KT,KB,sans-serif;letter-spacing:.01em;text-
 #lost{position:absolute;inset:0;pointer-events:none;background:rgba(8,11,13,.35)}#lost img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}#lost p{position:absolute;left:20px;right:20px;top:40%;text-align:center;font-size:20px;text-shadow:0 0 8px #000}
 .st{display:grid;grid-template-columns:1fr auto;gap:4px 16px;font-size:16px;border-top:1px solid rgba(243,239,230,.3);padding-top:10px}.st b{font:400 20px/1.4 KT,sans-serif;text-align:right}
 @media (orientation:landscape) and (max-height:520px){h1{font-size:52px}.pn{left:auto;width:330px;padding-top:30px;height:100%;align-content:end;background:linear-gradient(90deg,transparent,rgba(8,11,13,.85) 30%)}.act{width:62px;height:62px}}
+.sr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sr button{min-width:0;white-space:nowrap;min-height:48px;border-radius:4px;background:rgba(12,16,19,.62);box-shadow:inset 0 0 0 1.5px rgba(243,239,230,.55);padding:6px 2px;font-size:15px;text-align:center}.sr button:disabled{opacity:.6}#shr a{display:block;text-align:center;color:var(--pa);font-size:15px;padding:12px 0 0;text-underline-offset:4px}
+@media(orientation:landscape) and (max-height:520px){#end .pn{position:fixed;left:0;right:0;bottom:0;margin:auto;width:min(700px,100%);height:100%;align-content:center;padding:12px 24px;background:rgba(8,11,13,.78);grid-template-columns:1fr 1fr;gap:8px 22px;align-items:end}#eT{grid-area:1/1}#eP{grid-area:2/1}#eS{grid-area:3/1/5/2}#bNext{grid-area:1/2/3/3}#bAlt{grid-area:3/2}#shr{grid-area:4/2}}
 </style></head><body>
 <div id="stage" class="still"><canvas id="gl"></canvas><canvas id="ov"></canvas><video id="cam" playsinline muted autoplay></video>
 <section id="title"><div class="top"><h1>机上作戦</h1><p>あなたの机が、戦場になる。</p></div>
@@ -54,7 +56,7 @@ h1{font:400 clamp(58px,19vw,104px)/1 KT,KB,sans-serif;letter-spacing:.01em;text-
 <div class="row"><button class="act" id="bN"><span>手榴弾<b id="nN">3</b></span></button><button class="act" id="bW"><span>土のう<b id="nW">3</b></span></button><button class="act" id="bS"><span>煙幕<b id="nS">2</b></span></button></div></section>
 <div id="say"></div><p id="tip" hidden></p>
 <section id="lost" hidden><img id="ghost" alt=""><p>机を見失いました。<br>うっすら見える景色に合わせてください</p></section>
-<section id="end" hidden><div class="pn"><h2 id="eT"></h2><p id="eP"></p><div class="st" id="eS"></div><button class="big" id="bNext"></button><button class="sub" id="bAlt"></button></div></section>
+<section id="end" hidden><div class="pn"><h2 id="eT"></h2><p id="eP"></p><div class="st" id="eS"></div><button class="big" id="bNext"></button><button class="sub" id="bAlt"></button><div id="shr" hidden><div class="sr"><button id="sh" disabled>画像を準備中</button><button id="xp">Xに投稿</button></div><a href="../">ほかのゲーム</a></div></div></section>
 </div>
-<!--js--><link rel="modulepreload" href="../assets/kijo-X7ILKXUU.js"><script type="module" src="../assets/kijo-X7ILKXUU.js"></script><!--/js-->
+<!--js--><link rel="modulepreload" href="../assets/kijo-XSJTQH4S.js"><script type="module" src="../assets/kijo-XSJTQH4S.js"></script><!--/js-->
 </body></html>

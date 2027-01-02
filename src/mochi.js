@@ -1,5 +1,6 @@
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {T,V,clamp,lerp,ss,R1,pick,rv,calm,lite,NOISE,inject,studio,points,S as Snd,audio,now,osc,hiss,pluck,taiko,drone,$,show,call,copyBtn,tex,mat,mesh,group,sph,cyl,caps,lathe,limb,fonts} from './kit.js';
+import {T,V,clamp,lerp,ss,R1,pick,rv,calm,lite,NOISE,inject,studio,points,S as Snd,audio,now,osc,hiss,pluck,taiko,drone,$,show,call,tex,mat,mesh,group,sph,cyl,caps,lathe,limb,fonts} from './kit.js';
+import {sharer,shot} from './share.js';
 const K=studio($('c'),46,34),{scene,cam,fin}=K,rb=(w,h,d,r=.05)=>new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2.1,h/2.1,d/2.1)),hp=Math.PI/2;
 await fonts('Potta One');
 // sky from sunrise to space, keyed by how many mochi are stacked
@@ -77,7 +78,7 @@ function tick(dt){G.t+=dt;G.alt=lerp(G.alt,ALT(G.n),1-Math.exp(-dt*6));G.vn=lerp
  const e=ss(21,28,n);earth.visible=halo.visible=e>0;const sc=lerp(1,.16,ss(29,50,n));earth.scale.setScalar(sc);halo.scale.setScalar(sc);earth.position.set(0,top-ER*sc-lerp(16,62,ss(24,50,n)),-lerp(60,110,ss(28,50,n))*1);halo.position.copy(earth.position);earth.material.uniforms.a.value=e;halo.material.uniforms.a.value=ss(26,32,n);earth.rotation.y=G.t*.004;
  moon.visible=n>37;{const k=ss(38,MOONN,n);moon.position.set(4.1+k*0,top+lerp(46,-1.5,k),-3.2-lerp(60,0,k));moon.rotation.y=.62}{const p=Math.abs(Math.sin(G.t*3));moon.mal.rotation.x=.45-p*1.5;moon.b.position.y=-.15+(1-p)*.1}}
 const LUCK=[[8,'凶','床の間から出られなかった。'],[13,'末吉','近所では、いちばん高い。'],[18,'小吉','洗濯物が日陰になった。'],[23,'吉','航空局から電話が来た。'],[31,'中吉','餅が、凍りはじめている。'],[40,'大吉','地球が、丸見えになった。'],[50,'超大吉','うさぎが、弟子入りを希望。'],[99,'神','月のうさぎと、餅でつながった。']];
-function results(){G.mode='over';const L=LUCK.find(l=>G.n<l[0]),a=fmt(ALT(G.n));G.res={l:L[1],a:a.join('')};$('ot').textContent=L[1];$('oh').textContent=`鏡餅 ${G.res.a}`;$('os').textContent=`${G.n}段。${L[2]}`;$('cp').textContent='結果をコピー';show('over')}
+function results(){G.mode='over';const L=LUCK.find(l=>G.n<l[0]),a=fmt(ALT(G.n));G.res={l:L[1],a:a.join('')};$('ot').textContent=L[1];$('oh').textContent=`鏡餅 ${G.res.a}`;$('os').textContent=`${G.n}段。${L[2]}`;show('over');mkShare()}
 function frame(dt){K.uT.value+=dt;tick(dt);const top=STR.length*HT,H=top+1.4;let p,l;
  if(G.end>1.9&&G.mode!=='home'){const k=ss(1.9,3.9,G.end),d=G.win?lerp(12,K.por?21:16,k):lerp(12,Math.max(13,H*(K.por?1.7:1.75)),k),a=.62+k*.35+G.t*.0;p=V(Math.sin(a)*d,G.win?top+2.6:lerp(top+2.2,H*.5+d*.06,k),Math.cos(a)*d);l=V(G.win?1.4*k:0,G.win?top+1.2*k:lerp(top-1,H*(K.por?.64:.5),k),0)}
  else{const d=K.por?12.5:12,a=.62+(G.mode==='home'?Math.sin(G.t*.15)*.2:0);p=V(Math.sin(a)*d,top+3.3,Math.cos(a)*d);l=V(0,top-(K.por?.9:.5),0)}
@@ -87,7 +88,7 @@ function frame(dt){K.uT.value+=dt;tick(dt);const top=STR.length*HT,H=top+1.4;let
  if(G.mode==='run'){const a=fmt(G.alt);$('h').firstChild.data=a[0];$('h').lastChild.textContent=a[1];const m=MARK.find(m=>m[0]>G.n);const t=m?`次は ${m[1]}（あと${m[0]-G.n}段）`:'';if($('nx').textContent!==t)$('nx').textContent=t;const h=G.n<3&&!G.end?'真上に来たらタップ':'';if($('hint').textContent!==h){$('hint').textContent=h;$('hint').classList.toggle('on',!!h)}
   if(hum)hum.g.setTargetAtTime(.02+.05*ss(14,24,G.vn)*(1-ss(28,34,G.vn)),now(),.3);if(Snd.m&&Snd.A.state==='running'){const st=60/(96+Math.min(50,G.n)*.9)/4;if(bt<now()-.5)bt=now();while(bt<now()+.12){const b=beat%32;if(b%16===0)taiko(bt,.34);if(b%8===4)hiss(bt,.03,.1,6000);const R=[4,-1,-1,-1,5,-1,7,-1,8,-1,7,-1,5,-1,4,-1,2,-1,-1,-1,4,-1,5,-1,4,-1,2,-1,0,-1,-1,-1][b];if(R>=0)pluck(R,bt,.24);beat++;bt+=st}}}}
 function start(){audio();hum??=drone(500,.5);reset();auto=false;G.mode='run';beat=0;show('hud')}
-$('go').onclick=start;$('re').onclick=start;copyBtn($('cp'),()=>`宇宙鏡餅\n高さ ${G.res.a}（${G.n}段）\n来年の運勢：${G.res.l}\nhttps://shoujiki-panman.github.io/baka-games/mochi/`);
+$('go').onclick=start;$('re').onclick=start;const mkShare=sharer({path:'mochi',title:'宇宙鏡餅',font:'"Potta One"',col:'#c8201c',ink:'#fff',bg:()=>shot(K,{}),card:()=>({head:`来年は「${G.res.l}」`,sub:$('os').textContent,st:[['高さ',G.res.a],['積んだ餅',G.n+'段']]}),text:()=>`宇宙鏡餅\n高さ ${G.res.a}（${G.n}段）\n来年の運勢：${G.res.l}`});
 $('c').addEventListener('pointerdown',drop);addEventListener('keydown',e=>{if(e.key===' '&&G.mode==='run'){e.preventDefault();if(!e.repeat)drop()}});
 reset();for(const o of [plane,iss,moon,earth,halo,aur,clouds,mikan])o.visible=true;await K.warm();reset();document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='積む';K.loop(frame);
 window.game={G,K,f:frame,stop:()=>K.go=false,start:()=>{start();auto=true},auto:b=>auto=b,drop,run:(n,d=1/60)=>{for(let i=0;i<n;i++)frame(d);K.comp.render()},to:n=>{let i=0;while(G.n<n&&!G.end&&i++<30000)frame(1/60);for(let j=0;j<50;j++)frame(1/60);K.comp.render();return G.n}};

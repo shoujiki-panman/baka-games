@@ -1,10 +1,11 @@
 // ケーキが乗っています: 画面、操作、音
-import {T,V,clamp,lerp,ss,R1,pick,calm,lite,S as Snd,audio,now,osc,hiss,taiko,pluck,drone,$,show,call,copyBtn} from './kit.js';
+import {T,V,clamp,lerp,ss,R1,pick,calm,lite,S as Snd,audio,now,osc,hiss,taiko,pluck,drone,$,show,call} from './kit.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {RV as RIV,Sim,N,GOAL,NB,pos,th,kap,py,CORNERS} from './cake-sim.js';
 import {world,U} from './cake-world.js';
 import {cake} from './cake-body.js';
 import HDR from '../cake/env.hdr';
+import {sharer} from './share.js';
 const cvs=$('c'),R=new T.WebGLRenderer({canvas:cvs,antialias:true,powerPreference:'high-performance'});R.autoClear=false;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;
 const dg=Math.PI/180,EYE=V(.04,1.25,.16),CF=84,t42=Math.tan(CF/2*dg),PIT=-9;
 const v='?v=1',tl=new T.TextureLoader(),lt=(f,m=true)=>tl.loadAsync(f).then(t=>{t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=m;t.minFilter=m?T.LinearMipmapLinearFilter:T.LinearFilter;t.anisotropy=m?4:1;return t});
@@ -61,7 +62,7 @@ const navi=(s)=>{const {x,w,h}=NV;x.fillStyle='#0a1218';x.fillRect(0,0,w,h);cons
 const meter=s=>{const {x,w,h}=MT;x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#eaf4f8';x.textAlign='right';x.font=`700 118px ${F}`;x.fillText(String(Math.round(s.v*3.6)),w*.46,h*.80);x.textAlign='left';x.font=`700 30px ${F}`;x.fillStyle='#8fb0c2';x.fillText('km/h',w*.48,h*.80);const f=clamp(s.v/33);for(let i=0;i<16;i++){x.fillStyle=i/16<f?(i>12?'#ff5a3a':'#49c8ff'):'#1c2a33';x.fillRect(w*.50+i*13.5,h*.18,10,34)}x.fillStyle='#ffb03a';x.font=`700 27px ${F}`;x.fillText(s.v>1?'制限 40':'P',w*.72,h*.80);MT.t.needsUpdate=true};
 /* ---------- 大きさ ---------- */
 const K={dpr:Math.min(devicePixelRatio||1,lite?1.6:1.75),W:1,H:1,fov:70};
-const size=()=>{K.W=innerWidth;K.H=innerHeight;K.por=K.W/K.H;R.setPixelRatio(K.dpr);R.setSize(K.W,K.H,false);const k=lite?.92:1;rt.setSize(K.W*K.dpr*k|0,K.H*K.dpr*k|0);K.fov=K.por<.8?Math.min(74,Math.atan(Math.tan(20.2*dg)/K.por)/dg*2):K.por<1.3?62:Math.min(50,Math.atan(Math.tan(37*dg)/K.por)/dg*2)};addEventListener('resize',size);size();
+const size=(W=innerWidth,H=innerHeight,d=K.dpr)=>{K.W=W;K.H=H;K.por=K.W/K.H;R.setPixelRatio(d);R.setSize(W,H,false);const k=lite?.92:1;rt.setSize(W*d*k|0,H*d*k|0);K.fov=K.por<.8?Math.min(74,Math.atan(Math.tan(20.2*dg)/K.por)/dg*2):K.por<1.3?62:Math.min(50,Math.atan(Math.tan(37*dg)/K.por)/dg*2)};addEventListener('resize',()=>size());size();
 /* ---------- 遊びの状態 ---------- */
 const s=new Sim(2),G={mode:'home',st:0,held:false,px:0,dx:0,wa:0,fov:50,lx:0,ly:0,ln:0,best:null,hz:0,run:0,endT:0,lost:0,roll:0,pit:0,shk:0,vb:0,side:0,bk:0};
 try{G.best=JSON.parse(localStorage.getItem('cake5')||'null')}catch{}
@@ -97,7 +98,7 @@ function judge(){const p=s.passed,q=s.integ,no=s.rails===0,c=s.best_ch;
  if(p===2)return['終バスに、乗り遅れた','「バスで来たほうが早かったですね」','運転手：「お先に、どうぞと書いてあるだろ」'];
  if(p===1)return['焼き芋より、冷めている','「焼き芋、おいしかったです」','焼き芋屋：「いしや〜きいも〜」'];
  return s.drifts<3?['安全運転','「はい、ありがとうございます。普通だ」','軽トラの人：「それが一番だ」']:['大根より、遅い','「大根は、もう煮えました」','軽トラの人：「朝採りだ」']}
-function result(){G.mode='over';const t=judge();$('ot').textContent=t[0];$('os').textContent=t[1];$('oj').textContent=t[2];const a=[`${s.passed} / 5`,`${s.best_ch}連続`,G.mm>8?'測定なし':cm(G.mm),`${s.integ.toFixed(0)}%`];a.forEach((x,i)=>$('o'+(i+1)).textContent=x);G.res={t,a};const sc=s.passed*1000+s.best_ch*40+Math.round(s.integ)-s.rails*8,n=!G.best||sc>G.best.sc;if(n){G.best={sc,p:s.passed,t:t[0]};try{localStorage.setItem('cake5',JSON.stringify(G.best))}catch{}}$('rec').textContent=n?'自己ベスト更新':`自己ベスト ${G.best.p}台抜き「${G.best.t}」`;show('over');osc(523,now(),.3,.2);osc(659,now()+.12,.3,.2);osc(784,now()+.24,.6,.2)}
+function result(){G.mode='over';const t=judge();$('ot').textContent=t[0];$('os').textContent=t[1];$('oj').textContent=t[2];const a=[`${s.passed} / 5`,`${s.best_ch}連続`,G.mm>8?'測定なし':cm(G.mm),`${s.integ.toFixed(0)}%`];a.forEach((x,i)=>$('o'+(i+1)).textContent=x);G.res={t,a};const sc=s.passed*1000+s.best_ch*40+Math.round(s.integ)-s.rails*8,n=!G.best||sc>G.best.sc;if(n){G.best={sc,p:s.passed,t:t[0]};try{localStorage.setItem('cake5',JSON.stringify(G.best))}catch{}}$('rec').textContent=n?'自己ベスト更新':`自己ベスト ${G.best.p}台抜き「${G.best.t}」`;show('over');mkShare();osc(523,now(),.3,.2);osc(659,now()+.12,.3,.2);osc(784,now()+.24,.6,.2)}
 function reset(){s.r=2*9301+7+G.run*37;s.reset();CK.reset();Object.assign(G,{st:0,held:false,dx:0,ln:0,lost:0,endT:0,side:0,vb:0,bk:0,kick:0,slow:0,ts:1,mm:9});key_.clear()}
 const key_=new Set();
 function start(){audio();sound();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}G.run++;reset();G.mode='run';show('hud');$('hint').classList.add('on');$('hint').innerHTML='カーブで、親指を曲がる方へ大きくずらす。<br><b>横を向いたら、出口ではなす。飛び出す。</b>'}
@@ -135,7 +136,9 @@ cvs.addEventListener('pointerdown',e=>{if(G.mode!=='run')return;id=e.pointerId;t
 cvs.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const sp=span();let x=(e.clientX-G.px)/sp;if(Math.abs(x)>1.1){G.px=e.clientX-Math.sign(x)*1.1*sp;x=Math.sign(x)*1.1}G.dx=clamp(Math.sign(x)*Math.abs(x)**1.15,-1,1)});
 const rel=e=>{if(e.pointerId===id){id=null;G.held=false;G.dx=0}};cvs.addEventListener('pointerup',rel);cvs.addEventListener('pointercancel',rel);
 addEventListener('keydown',e=>{if(G.mode==='run'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Shift'].includes(e.key)){e.preventDefault();key_.add(e.key);G.kb=1}});addEventListener('keyup',e=>key_.delete(e.key));addEventListener('blur',()=>key_.clear());
-$('go').onclick=start;$('re').onclick=start;copyBtn($('cp'),()=>`ケーキが乗っています\n${G.res.t[0]}\nお客さま：${G.res.t[1]}\n${G.res.t[2]}\n抜いた ${G.res.a[0]}台 / 切り返し ${G.res.a[1]} / ガードレールまで ${G.res.a[2]} / ケーキ ${G.res.a[3]}\nhttps://shoujiki-panman.github.io/baka-games/cake/`);
+$('go').onclick=start;$('re').onclick=start;
+const snap=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1350;const f=G.fov;size(1080,1350,1);G.fov=K.fov;frame(.0001);draw();c.getContext('2d').drawImage(R.domElement,0,0,1080,1350);size();G.fov=f;frame(.0001);draw();return c};
+const mkShare=sharer({path:'cake',title:'ケーキが乗っています',font:'"Rounded"',wt:800,col:'#ffd21f',ink:'#1a1a1a',bg:snap,card:()=>({sub:G.res.t[2],st:[['抜いた',G.res.a[0]],['切り返し',G.res.a[1]],['壁まで最短',G.res.a[2]],['ケーキの原形',G.res.a[3]]]}),text:()=>`ケーキが乗っています\n${G.res.t[0]}\nお客さま：${G.res.t[1]}\n${G.res.t[2]}\n抜いた ${G.res.a[0]}台 / 切り返し ${G.res.a[1]} / ガードレールまで ${G.res.a[2]} / ケーキ ${G.res.a[3]}`});
 if(G.best)$('hb').textContent=`自己ベスト ${G.best.p}台抜き「${G.best.t}」`;tRival.forEach(t=>R.initTexture(t));
 reset();G.lx=7.2;G.ly=-9.5;G.fov=46;frame(.016);await Promise.all([R.compileAsync(W.S,cam),R.compileAsync(I,ic)]);draw();document.body.classList.add('ready');$('go').disabled=false;$('go').textContent='配達に出る';
 let last=0,fr=0,sw=0,run=true;const loop=n=>{if(!run)return;const d=(n-last)/1000||0;last=n;frame(Math.min(.05,d));draw();if(d<.2){fr++;if(d>.0235)sw++;if(fr===80){if(sw>44&&K.dpr>.85){K.dpr=Math.max(.85,K.dpr*.82);size()}fr=sw=0}}requestAnimationFrame(loop)};requestAnimationFrame(loop);

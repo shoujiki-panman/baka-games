@@ -1,6 +1,6 @@
 // 人：骨組み・姿勢・銃の構え・倒れ方
 import * as THREE from '../three.module.min.js';
-import { G } from './mat.js?v=16'; import { buf, json } from './pack.js?v=16';
+import { G } from './mat.js?v=17'; import { buf, json } from './pack.js?v=17';
 const V = THREE.Vector3, Q = THREE.Quaternion; let RIG = null; const B = {}; const J = []; let PAR = [];
 export async function loadRig(A) { RIG = json('rig.json'); RIG.bones.forEach((b, i) => B[b] = i); PAR = RIG.par; RIG.joints.forEach(j => J.push(new V(...j))); for (const k in RIG.clips) { const c = RIG.clips[k]; c.q = c.q.map(a => Float32Array.from(a)); } makePoses(); }
 export async function loadSkin(url) {

@@ -1,9 +1,9 @@
 // 占いの結果。紫に染めた紙に、金の字。一画面ずつ切りかえて読む
 import * as D from './data.js';
+import {shareButtons,poster,cover} from '../share.js';
 const SN=s=>D.ST[s][0].slice(0,2);
 const $=i=>document.getElementById(i),KAN=['','一','二','三','四','五','六','七','八','九','十','十一','十二'];
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},lab=k=>D.MP[k][1],NM=s=>D.ST[s][0],ten=a=>a.join('、');
-const URLX=/github\.io$/.test(location.hostname)?'\n\n'+location.origin+location.pathname:'';
 function ban(s){ // 今年の盤（上が南）
  const K=D.kata(s),P={離:[0,-1],坤:[.71,-.71],兌:[1,0],乾:[.71,.71],坎:[0,1],艮:[-.71,.71],震:[-1,0],巽:[-.71,-.71],中:[0,0]},oct=r=>Array.from({length:8},(_,i)=>{const a=Math.PI/8+i*Math.PI/4;return(Math.cos(a)*r).toFixed(1)+','+(Math.sin(a)*r).toFixed(1)}).join(' ');
  let g='';for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,c=Math.cos(a),n=Math.sin(a);g+=`<path d="M${c*33} ${n*33}L${c*100} ${n*100}"/>`}
@@ -19,8 +19,11 @@ function nami(v,top,bot,now,pick,say){const n=v.length,W=n*30,H=104,y=a=>H-12-a*
  const g=el('div','kol'),out=el('p','say'),B=v.map((_,i)=>{const b=el('button',i===now?'now':'');b.append(el('span','tl',top[i]),el('span','bl',bot[i]));b.setAttribute('aria-label',bot[i]+' '+top[i]);b.onclick=()=>set(i);g.append(b);return b}),set=i=>{B.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));out.textContent=say(i)};out.setAttribute('aria-live','polite');w.append(g);set(pick);return[w,out]}
 const gyo=(L,c='')=>{const o=el('div','gyo '+c);for(const[a,...t]of L){const d=el('div');d.append(el('h4','',a));const q=el('div');t.forEach((x,i)=>q.append(el('p',i?'do':'',x)));d.append(q);o.append(d)}return o};
 function kotoshi(s,r){ // 今年をひとことで
- const p=el('section','p1'),e=el('div','e'),i=el('img');i.alt='';i.decoding='async';i.onerror=()=>e.remove();i.src=`a/k${s}.webp`;e.append(i);const x=el('a','bt k','結果をXに書く'),L=[D.YEAR-1,D.YEAR,D.YEAR+1].map(y=>lab(D.at(s,D.starOf(y))));
- x.href='https://x.com/intent/post?text='+encodeURIComponent(`${NM(s)}の2027年は「${r.t}」。\n去年は「${L[0]}」、今年は「${L[1]}」、来年は「${L[2]}」。${URLX}`);x.target='_blank';x.rel='noopener';p.append(el('p','ov','二〇二七年は'),el('h2','',r.t),e,el('p','tx',r.s),x);return p}
+ const p=el('section','p1'),e=el('div','e'),i=el('img');i.alt='';i.decoding='async';i.onerror=()=>e.remove();i.src=`a/k${s}.webp`;e.append(i);const L=[D.YEAR-1,D.YEAR,D.YEAR+1].map(y=>lab(D.at(s,D.starOf(y)))),row=el('div','sr'),sh=el('button','bt k'),xp=el('button','bt k'),go=el('a','ot','ほかのゲーム');go.href='../';row.append(sh,xp);
+ // 絵が届いたら、結果の1枚を作る
+ let c=null;const mk=shareButtons(sh,xp,()=>({canvas:c,text:`${NM(s)}の2027年は「${r.t}」。\n去年は「${L[0]}」、今年は「${L[1]}」、来年は「${L[2]}」。`,url:'https://shoujiki-panman.github.io/baka-games/kyusei/',name:'kyusei'}),['画像を準備中','画像で見せる']);sh.disabled=true;sh.textContent='画像を準備中';xp.textContent='Xに投稿';
+ i.onload=()=>document.fonts.ready.then(()=>{const q=document.createElement('canvas');q.width=i.naturalWidth;q.height=i.naturalHeight;q.getContext('2d').drawImage(i,0,0);c=poster(cover([q]),{title:'九星の朝',font:'"Zen Antique","Shippori Mincho B1"',col:'#5a2a86',head:r.t,sub:`${NM(s)}の2027年`,st:[['去年',L[0]],['今年',L[1]],['来年',L[2]]],path:'kyusei'});mk()});
+ p.append(el('p','ov','二〇二七年は'),el('h2','',r.t),e,el('p','tx',r.s),row,go);return p}
 function riyu(s,r){ // なぜそう言えるか
  const Y=D.YEAR,ys=Array.from({length:11},(_,i)=>Y-9+i),K=ys.map(y=>D.at(s,D.starOf(y))),p=el('section','p2');
  const[w,o]=nami(K.map(k=>D.MP[k][0]),K.map(lab),ys.map(y=>String(y).slice(2)+'年'),9,0,i=>{const y=ys[i],q=D.MP[K[i]];return i===9?`今年は「${q[1]}」。${q[2]}です。`:i===10?`来年は「${q[1]}」。${r.x}。`:i===0?`${y}年も「${q[1]}」年。${q[3]}。`:`${y}年は「${q[1]}」の年。${q[3]}。`});

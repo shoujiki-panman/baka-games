@@ -3,6 +3,7 @@ import {T,Z,END,shape,lerp,clamp,sm,gy,fr,wp,halfW,rng} from './futon-kit.js';
 import {mats,makeMats,sleeve,buildWorld,I,itemMesh} from './futon-world.js';
 import * as S from './futon-snd.js';
 import {judge,TITLES} from './futon-result.js';
+import {sharer,shot} from './share.js';
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const TOTAL=60,H=3.5,CR=17,CAP=52;
 let store={};try{store=JSON.parse(localStorage.getItem('futon')||'{}')}catch(e){}
@@ -137,8 +138,8 @@ function showEnd(){const cnt={};G.got.forEach(i=>cnt[i.k]=(cnt[i.k]||0)+1);const
   $('tm').textContent=G.late?`${L}m伸びたところで9時`:`${fmt(G.left)} 打刻`;$('st').textContent=G.late?'遅刻':'出勤';$('nm').textContent=r.n;$('why').textContent=r.w;
   $('say').replaceChildren(...r.say.map(([a,b])=>{const li=document.createElement('li'),e=document.createElement('b');e.textContent=a;li.append(e,b);return li}));
   const l=Object.entries(cnt).map(([k,n])=>I[k][0]+(n>1?'×'+n:'')).join('、');$('got').textContent=`持ち帰った物 ${G.got.length}個${l?'：'+l:''}。称号 ${Object.keys(store.t).length}/${TITLES.length}${nw?'（新しい称号）':''}`;
-  G.txt=`【布団から出社】\n${G.late?`遅刻。腕は${L}mまで伸びた`:`${fmt(G.left)}に打刻`}\n称号「${r.n}」\n${r.w}\n布団に持ち帰った物：${G.got.length}個\nhttps://shoujiki-panman.github.io/baka-games/futon/`;
-  $('end').hidden=false;$('snd').hidden=true;$('end').scrollTop=0;G.mode='end';G.cp=0;(G.late?S.fx.don:S.fx.stamp)()}
+  G.txt=`【布団から出社】\n${G.late?`遅刻。腕は${L}mまで伸びた`:`${fmt(G.left)}に打刻`}\n称号「${r.n}」\n${r.w}\n布団に持ち帰った物：${G.got.length}個`;
+  $('end').hidden=false;$('snd').hidden=true;$('end').scrollTop=0;G.mode='end';G.cp=0;mkShare();(G.late?S.fx.don:S.fx.stamp)()}
 
 // ---- 配置とカメラ ----
 const cp=V(),cl=V(),tmp=V();let first=true;
@@ -200,7 +201,9 @@ addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keyL=1;if(e.k
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keyL=0;if(e.key==='ArrowRight'||e.key==='d')keyR=0});
 $('go').onclick=()=>{S.start();$('ttl').hidden=true;$('go').blur();store.p=(store.p||0)+1;save();G.t=0;$('film').hidden=false;G.mode='film'};
 $('re').onclick=()=>{S.start();$('end').hidden=true;$('snd').hidden=false;$('re').blur();store.p=(store.p||0)+1;save();begin()};
-$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(G.txt);$('cp').textContent='コピーした'}catch(e){$('cp').textContent='コピーできない'}setTimeout(()=>$('cp').textContent='結果をコピー',1500)};
+const flat={setPixelRatio(){},setSize(){},render:()=>ren.render(scene,cam)};
+const mkShare=sharer({path:'futon',over:'end',title:'布団から出社',font:'"Shippori Mincho B1"',wt:800,col:'#c8201c',bg:()=>shot({R:ren,cam,comp:flat,fin:{asp:{}},size},{}),
+ card:()=>({head:$('nm').textContent,sub:$('why').textContent,st:[[G.late?'遅刻':'打刻',G.late?'9時':$('tm').textContent.replace(/ .*/,'')],['腕の長さ',Math.round(G.s1)+'m'],['持ち帰った物',G.got.length+'個']]}),text:()=>G.txt});
 $('snd').onclick=()=>{store.m=!store.m;save();S.start();S.mute(store.m);$('snd').textContent=store.m?'音 切':'音 入';$('snd').blur()};
 document.addEventListener('visibilitychange',()=>S.pause(document.hidden));
 // ---- 開始 ----
